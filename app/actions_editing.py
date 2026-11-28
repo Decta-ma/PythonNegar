@@ -1,3 +1,4 @@
+
 """اکشن‌های کارت «ویراستاری» (Mixin رابط کاربری)."""
 
 from tkinter import messagebox
@@ -9,39 +10,52 @@ try:  # اجرا به‌صورت پکیج
     from .data_loader import load_group
     from .replace_engine import apply_rules
     from .poetry_formatter import (
-    format_poetry_single_column,
-    format_poetry_two_columns,
-   )
+        format_poetry_single_column,
+        format_poetry_two_columns,
+    )
     from .number_converter import (
-    convert_document_to_persian,
-    convert_document_to_english,
-  )  
+        convert_document_to_persian,
+        convert_document_to_english,
+    )
+    from .revision_engine import review_rules
+
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.glass_dropdown import GlassDropdown
     from app.data_loader import load_group
     from app.replace_engine import apply_rules
     from app.poetry_formatter import (
-    format_poetry_single_column,
-    format_poetry_two_columns,
-   )
+        format_poetry_single_column,
+        format_poetry_two_columns,
+    )
     from app.number_converter import (
-    convert_document_to_persian,
-    convert_document_to_english,
-   )
+        convert_document_to_persian,
+        convert_document_to_english,
+    )
+    from app.revision_engine import review_rules
+
 
 # ساختار منو: (عنوان, [زیرآیتم‌ها] یا None)
 EDITING_MENU = [
-    ("ویراستاری مقدماتی", ["نیم فاصله گذاری", "نشانه گذاری (سجاوندی)", "غلط املایی","زبان معیار"]),
+    (
+        "ویراستاری مقدماتی",
+        [
+            "نیم فاصله گذاری",
+            "نشانه گذاری (سجاوندی)",
+            "غلط املایی",
+            "زبان معیار",
+        ],
+    ),
     ("تبدیل اعداد", ["به فارسی", "به انگلیسی"]),
     ("قالب شعر", ["تک ستونه", "دو ستونه"]),
 ]
 
-# نگاشت «مسیر آیتم» به «نام متد اکشن». هر قابلیت که پیاده شد، اینجا اضافه می‌شود.
+
+# نگاشت مسیر آیتم به نام متد اکشن
 EDITING_HANDLERS = {
     ("ویراستاری مقدماتی", "نیم فاصله گذاری"): "half_space_action",
     ("ویراستاری مقدماتی", "نشانه گذاری (سجاوندی)"): "punctuation_action",
     ("ویراستاری مقدماتی", "غلط املایی"): "spelling_action",
-    ("ویراستاری مقدماتی","زبان معیار",): "standard_language_action",
+    ("ویراستاری مقدماتی", "زبان معیار"): "standard_language_action",
     ("قالب شعر", "تک ستونه"): "poetry_single_column_action",
     ("قالب شعر", "دو ستونه"): "poetry_two_columns_action",
     ("تبدیل اعداد", "به فارسی"): "convert_numbers_to_persian_action",
@@ -50,7 +64,7 @@ EDITING_HANDLERS = {
 
 
 def _norm(text):
-    """یکسان‌سازی نیم‌فاصله/فاصله و ی-ک عربی تا تفاوت نویسه‌ها مانع تطبیق نشود."""
+    """یکسان‌سازی نیم‌فاصله/فاصله و ی-ک عربی."""
     text = text.replace("\u200c", " ").replace("ي", "ی").replace("ك", "ک")
     return " ".join(text.split())
 
@@ -61,9 +75,11 @@ def _norm_path(path):
 
 def _find_handler(path):
     wanted = _norm_path(path)
+
     for key, method_name in EDITING_HANDLERS.items():
         if _norm_path(key) == wanted:
             return method_name
+
     return None
 
 
@@ -71,9 +87,11 @@ class EditingActions:
     """اکشن‌های ویراستاری؛ به‌صورت Mixin به‌همراه ctk.CTk استفاده می‌شود."""
 
     def editing_menu_action(self, card):
-        """باز/بستن منوی شیشه‌ای زیر کارت «ویراستاری»."""
+        """باز/بستن منوی شیشه‌ای زیر کارت ویراستاری."""
+
         try:
             popup = getattr(self, "_editing_popup", None)
+
             if popup is not None and popup.is_open:
                 popup.close()
                 return
@@ -84,27 +102,36 @@ class EditingActions:
                 scale = 1.0
 
             self._editing_popup = GlassDropdown(
-                self, card, EDITING_MENU,
-                on_select=self._on_editing_select, scale=scale,
+                self,
+                card,
+                EDITING_MENU,
+                on_select=self._on_editing_select,
+                scale=scale,
             )
+
             self._editing_popup.open()
+
         except Exception as e:
             messagebox.showerror("خطا", str(e), parent=self)
 
     def _on_editing_select(self, path):
-        """path یک تاپل است، مثل ('تبدیل اعداد', 'به فارسی') یا ('زبان معیار',)."""
+        """اجرای اکشن انتخاب‌شده از منوی ویراستاری."""
+
         handler_name = _find_handler(path)
+
         if handler_name:
             getattr(self, handler_name)()
             return
+
         messagebox.showinfo(
             "ویراستاری",
             "«" + " ← ".join(path) + "»\nاین قابلیت هنوز پیاده‌سازی نشده است.",
             parent=self,
         )
-        
-        # ------------------------------------------------------------
+
+    # ------------------------------------------------------------
     # مدیریت محدوده اعمال عملیات ویراستاری
+    # ------------------------------------------------------------
 
     def _get_editing_range(self):
         """
@@ -134,17 +161,16 @@ class EditingActions:
         if not apply_to_document:
             return None, None
 
-        # کل محتوای اصلی سند
         return doc, doc.Content.Duplicate
 
-    # ------------------------------------------------------------ قواعد CSV
+    # ------------------------------------------------------------
+    # قواعد CSV
+    # ------------------------------------------------------------
+
     def half_space_action(self):
         """اجرای اصلاح نیم‌فاصله روی متن اصلی و بخش‌های انتخاب‌شده."""
 
-        include_footnotes = self._is_editing_option_enabled(
-            "footnotes"
-        )
-
+        include_footnotes = self._is_editing_option_enabled("footnotes")
         include_headers_footers = self._is_editing_option_enabled(
             "headers_footers"
         )
@@ -164,9 +190,10 @@ class EditingActions:
 
     def standard_language_action(self):
         self._run_rule_group("standard", "زبان معیار")
-    
-        # ------------------------------------------------------------
+
+    # ------------------------------------------------------------
     # تبدیل اعداد
+    # ------------------------------------------------------------
 
     def convert_numbers_to_persian_action(self):
         self._run_number_conversion(
@@ -188,7 +215,6 @@ class EditingActions:
 
             doc, target_range = self._get_editing_range()
 
-            # کاربر گزینه «خیر» را انتخاب کرده است.
             if doc is None:
                 self._restore_connected_status()
                 return
@@ -217,7 +243,11 @@ class EditingActions:
                 str(e),
                 parent=self,
             )
-            
+
+    # ------------------------------------------------------------
+    # اجرای گروه قواعد ویراستاری
+    # ------------------------------------------------------------
+
     def _run_rule_group(
         self,
         group,
@@ -239,27 +269,29 @@ class EditingActions:
             if doc is None:
                 self._restore_connected_status()
                 return
-            
-                        # محدوده‌های اضافی که باید در کنار متن اصلی بررسی شوند.
+
+            # محدوده‌های اضافی
             extra_ranges = []
 
-            # --------------------------------------------------------
+            # ----------------------------------------------------
             # پانویس‌ها
-            # --------------------------------------------------------
+            # ----------------------------------------------------
 
             if include_footnotes:
                 try:
                     for index in range(1, doc.Footnotes.Count + 1):
                         footnote = doc.Footnotes(index)
+
                         extra_ranges.append(
                             footnote.Range.Duplicate
                         )
+
                 except Exception:
                     pass
 
-            # --------------------------------------------------------
+            # ----------------------------------------------------
             # سرصفحه و پاصفحه
-            # --------------------------------------------------------
+            # ----------------------------------------------------
 
             if include_headers_footers:
                 try:
@@ -280,6 +312,7 @@ class EditingActions:
                                     extra_ranges.append(
                                         header.Range.Duplicate
                                     )
+
                             except Exception:
                                 pass
 
@@ -290,8 +323,10 @@ class EditingActions:
                                     extra_ranges.append(
                                         footer.Range.Duplicate
                                     )
+
                             except Exception:
                                 pass
+
                 except Exception:
                     pass
 
@@ -304,14 +339,33 @@ class EditingActions:
                     )
                     self.update_idletasks()
 
-            report = apply_rules(
-                self.engine,
-                ruleset.rules,
-                undo_name=title,
-                progress=progress,
-                target_range=target_range,
-                target_ranges=extra_ranges,
-            )
+            # بررسی فعال بودن نمایش پیشنهادهای ویراستاری
+            show_revisions = getattr(
+                self,
+                "editing_settings",
+                {},
+            ).get("show_revisions", True)
+
+            if show_revisions:
+                report = review_rules(
+                    self.engine,
+                    ruleset.rules,
+                    parent=self,
+                    undo_name=title,
+                    progress=progress,
+                    target_range=target_range,
+                    target_ranges=extra_ranges,
+                )
+
+            else:
+                report = apply_rules(
+                    self.engine,
+                    ruleset.rules,
+                    undo_name=title,
+                    progress=progress,
+                    target_range=target_range,
+                    target_ranges=extra_ranges,
+                )
 
             self._restore_connected_status()
 
@@ -333,14 +387,25 @@ class EditingActions:
         finally:
             self._rules_running = False
 
+    # ------------------------------------------------------------
+    # مدیریت وضعیت اتصال
+    # ------------------------------------------------------------
+
     def _restore_connected_status(self):
-        """بازگرداندن نوار وضعیت به «متصل به ...» (بدون قطع اتصال در خطای عملیات متنی)."""
+        """بازگرداندن نوار وضعیت به حالت متصل."""
+
         try:
-            self.update_status("", is_connected=True, doc_name=self.engine.doc.Name)
+            self.update_status(
+                "",
+                is_connected=True,
+                doc_name=self.engine.doc.Name,
+            )
         except Exception:
             pass
-        
-    
+
+    # ------------------------------------------------------------
+    # قالب‌بندی شعر
+    # ------------------------------------------------------------
 
     def poetry_single_column_action(self):
         self._run_poetry_action(
@@ -354,7 +419,6 @@ class EditingActions:
             "قالب شعر - دو ستونه",
         )
 
-   
     def _run_poetry_action(self, formatter, title):
         """اجرای قالب‌بندی شعر روی انتخاب کاربر یا کل سند."""
 
@@ -363,7 +427,6 @@ class EditingActions:
 
             doc, target_range = self._get_editing_range()
 
-            # کاربر گزینه «خیر» را انتخاب کرده است.
             if doc is None:
                 self._restore_connected_status()
                 return
@@ -389,11 +452,14 @@ class EditingActions:
                 str(e),
                 parent=self,
             )
-    
+
+    # ------------------------------------------------------------
+    # تنظیمات ویراستاری
+    # ------------------------------------------------------------
+
     def _is_editing_option_enabled(self, key):
         """بررسی فعال بودن یک گزینه از تنظیمات ویراستاری."""
 
         settings = getattr(self, "editing_settings", {})
 
         return bool(settings.get(key, False))
-
