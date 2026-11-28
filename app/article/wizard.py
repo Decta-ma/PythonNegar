@@ -1,6 +1,9 @@
 from app.article.models import Author, Affiliation, ArticleInfo, UniversityType
 from app.article.validators import normalize_orcid
 from app.article.word_fill import fill_document
+import pywintypes
+
+from .word_session import prepare_word, release_word, show_word
 
 def build_university_type(value):
     value = (value or "").strip()
@@ -49,9 +52,22 @@ def build_article_info(form):
 
 
 def create_article(engine, form, out_path, template_path):
-    """از دیکشنری فرم، سند Word می‌سازد و پر می‌کند. نام سند را برمی‌گرداند."""
+    """سند را می‌سازد، پر می‌کند و دوباره به آن متصل می‌شود. نام سند را برمی‌گرداند."""
     info = build_article_info(form)
-    doc_name = engine.create_new_signed_doc(out_path, template_path=str(template_path))
-    fill_document(engine.doc, info)
-    return doc_name
+
+    prepare_word(engine)
+    try:
+        doc_name = engine.create_new_signed_doc(
+            out_path, template_path=str(template_path)
+        )
+        fill_document(engine.doc, info)  # آخرش doc.Save() دارد
+        show_word(engine)
+    finally:
+        release_word(engine)  # ارجاع قدیمی دور ریخته شود (موفق یا خطا)
+
+    # اتصال تازه؛ اگر نشد، ساخت سند «ناموفق» حساب نمی‌شود
+    try:
+        return engine.connect_to_active()
+    except (RuntimeError, pywintypes.com_error):
+        return doc_name
 

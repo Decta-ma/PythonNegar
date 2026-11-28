@@ -109,9 +109,10 @@ def build_article_document(app, journal, form):
 
         app.update_status(
             "مقاله ساخته و پر شد.",
-            is_connected=True,
+            is_connected=app.engine.doc is not None,
             doc_name=doc_name,
         )
+        
         messagebox.showinfo(
             "ساخت سند",
             f"سند مقاله با قالب «{journal['name']}» ساخته و پر شد.",
