@@ -111,12 +111,6 @@ def show_login_window(parent):
 
                         parent.on_login_success()
 
-                        messagebox.showinfo(
-                            "ورود موفق",
-                            data.get("message", "با موفقیت وارد شدید"),
-                            parent=window
-                        )
-
                         window.destroy()
 
                     else:

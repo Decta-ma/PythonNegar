@@ -99,6 +99,15 @@ class LuxuryWordAssistant(
     EditingActions,
     FootnoteActions,
 ):
+    def logout(self):
+        self.auth_token = None
+        self.auth_user = None
+
+        self.show_tab(self.current_tab)
+
+        self.status_text.configure(
+            text="وضعیت: از حساب کاربری خارج شده‌اید"
+        )
     def on_login_success(self):
         self.show_tab(self.current_tab)
 
@@ -295,6 +304,7 @@ class LuxuryWordAssistant(
             "عنوان شکل": self.insert_figure_caption,
             "جدول عدد": self.insert_table_number,
             "ورود به حساب": self.open_login,
+            "خروج از حساب": self.logout,
             "تغییر نام سند": self.rename_doc_action,
             "ویراستاری": lambda: self.editing_menu_action(
                 self.card_widgets["ویراستاری"]
@@ -316,8 +326,23 @@ class LuxuryWordAssistant(
         logged_in = bool(self.auth_token)
 
         for index, (title, subtitle, enabled) in enumerate(MENU_ITEMS[tab_name]):
+
+            is_auth_item = title == "ورود به حساب"
+
+            card_title = (
+                "خروج از حساب"
+                if is_auth_item and logged_in
+                else title
+            )
+
+            card_subtitle = (
+                "خروج از حساب کاربری"
+                if is_auth_item and logged_in
+                else subtitle
+            )
+
             active = enabled == 1 and (
-                logged_in or title == "ورود به حساب"
+                logged_in or is_auth_item
             )
 
             card_bg = self.panel_light if active else "#1E293B"
@@ -350,22 +375,23 @@ class LuxuryWordAssistant(
 
             ctk.CTkLabel(
                 card,
-                text=title,
+                text=card_title,
                 font=ctk.CTkFont(family="Vazirmatn", size=13, weight="bold"),
                 text_color=accent,
             ).pack(anchor="e", padx=12, pady=(2, 0))
 
             ctk.CTkLabel(
                 card,
-                text=subtitle,
+                text=card_subtitle,
                 font=ctk.CTkFont(family="Vazirmatn", size=10),
                 text_color=subtitle_color,
                 wraplength=210,
                 justify="right",
             ).pack(anchor="e", padx=12, pady=(2, 8))
 
-            command = commands.get(title) if active else None
+            command = commands.get(card_title) if active else None
             card.configure(cursor="hand2" if command else "arrow")
+
             if command:
                 handler = command
                 invoke = lambda event, action=handler: action()
