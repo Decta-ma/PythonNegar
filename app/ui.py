@@ -7,6 +7,7 @@ try:  # اجرا به‌صورت پکیج
     from .actions_document import DocumentActions
     from .actions_editing import EditingActions
     from .actions_figure import FigureActions
+    from .ui_components.login import show_login_window
     from .actions_table import TableActions
     from .actions_footnote import FootnoteActions
     from .ui_components.settings_btn import settings_btn
@@ -29,6 +30,7 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.actions_table import TableActions
     from app.actions_editing import EditingActions
     from app.actions_figure import FigureActions
+    from app.ui_components.login import show_login_window
     from app.actions_footnote import FootnoteActions
     from app.actions_equation import EquationActions
     from app.ui_components.settings_btn import settings_btn
@@ -82,6 +84,7 @@ MENU_ITEMS = {
     ],
     "ابزارها": [
         ("تنظیمات", "تنظیمات برنامه", 0),
+        ("ورود به حساب", "ورود به حساب کاربری", 1),
         ("راهنما", "راهنمای استفاده", 1),
         ("دربارهٔ برنامه", "اطلاعات نسخه", 1),
     ],
@@ -96,10 +99,22 @@ class LuxuryWordAssistant(
     EditingActions,
     FootnoteActions,
 ):
+    def on_login_success(self):
+        self.show_tab(self.current_tab)
+
+        self.status_text.configure(
+            text="وضعیت: وارد حساب کاربری شده‌اید"
+        )
+    def open_login(self):
+        show_login_window(self)
     def __init__(self):
         super().__init__()
         pythoncom.CoInitialize()
         self.engine = WordEngine()
+
+        self.auth_token = None
+        self.auth_user = None
+        self.current_tab = "مقاله‌نگار"
 
         # تنظیمات پنجره
         self.title("دستیار هوشمند ورد | نگارش دانشگاهی")
@@ -219,6 +234,7 @@ class LuxuryWordAssistant(
 
         self.show_tab("مقاله‌نگار")
         self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+        self.after(300, self.open_login)
 
     # ------------------------------------------------------------ وضعیت اتصال
     def update_status(self, text, is_connected=True, doc_name=None):
@@ -278,6 +294,7 @@ class LuxuryWordAssistant(
             "معادله نویسی": self.equation_action,
             "عنوان شکل": self.insert_figure_caption,
             "جدول عدد": self.insert_table_number,
+            "ورود به حساب": self.open_login,
             "تغییر نام سند": self.rename_doc_action,
             "ویراستاری": lambda: self.editing_menu_action(
                 self.card_widgets["ویراستاری"]
@@ -295,8 +312,14 @@ class LuxuryWordAssistant(
             ),
         }
 
+        self.current_tab = tab_name
+        logged_in = bool(self.auth_token)
+
         for index, (title, subtitle, enabled) in enumerate(MENU_ITEMS[tab_name]):
-            active = enabled == 1
+            active = enabled == 1 and (
+                logged_in or title == "ورود به حساب"
+            )
+
             card_bg = self.panel_light if active else "#1E293B"
             accent = "#39FF88" if active else "#64748B"
             subtitle_color = "#A7F3D0" if active else "#64748B"
