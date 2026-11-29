@@ -1,6 +1,9 @@
 """منوی افزودن منبع."""
 
+import tkinter.messagebox as messagebox
+
 from ..glass_dropdown import GlassDropdown
+from ..ui_components.import_source_dialog import ImportSourceDialog
 
 
 def show_add_source_menu(app, anchor):
@@ -18,9 +21,8 @@ def show_add_source_menu(app, anchor):
             add_source_manually(app)
 
         elif selected_item == "ورود خودکار":
-            pass
+            import_sources_automatically(app)
 
-    # جلوگیری از باز شدن چند منو به‌صورت هم‌زمان
     if hasattr(app, "source_dropdown"):
         current_dropdown = app.source_dropdown
 
@@ -41,17 +43,51 @@ def add_source_manually(app):
     """باز کردن پنجره افزودن دستی منبع در Word."""
 
     try:
-        doc = app.engine.ensure_ready()
+        app.engine.ensure_ready()
+
         word = app.engine.word
 
+        # Word Create Source dialog
         dialog = word.Dialogs(1922)
         dialog.Show()
 
     except Exception as exc:
-        import tkinter.messagebox as messagebox
-
         messagebox.showerror(
             "افزودن منبع",
             f"خطا هنگام باز کردن پنجره افزودن منبع:\n{exc}",
+            parent=app,
+        )
+
+
+def import_sources_automatically(app):
+    """نمایش پنجره انتخاب فایل منابع."""
+
+    ImportSourceDialog(
+        parent=app,
+        on_import=lambda file_path: _import_sources(app, file_path),
+    )
+
+
+def _import_sources(app, file_path):
+    """وارد کردن فایل منابع انتخاب‌شده به Master List ورد."""
+
+    try:
+        app.engine.ensure_ready()
+
+        word = app.engine.word
+
+        # بارگذاری فایل Sources.xml در Master List ورد.
+        word.LoadMasterList(file_path)
+
+        messagebox.showinfo(
+            "وارد کردن منابع",
+            "منابع با موفقیت وارد Word شدند.",
+            parent=app,
+        )
+
+    except Exception as exc:
+        messagebox.showerror(
+            "وارد کردن منابع",
+            f"خطا هنگام وارد کردن منابع:\n{exc}",
             parent=app,
         )
