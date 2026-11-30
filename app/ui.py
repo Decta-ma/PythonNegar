@@ -7,6 +7,7 @@ try:  # اجرا به‌صورت پکیج
     from .actions_equation import EquationActions
     from .actions_document import DocumentActions
     from .bug_report import show_bug_report
+    from .profile import show_profile
     from .actions_editing import EditingActions
     from .actions_figure import FigureActions
     from .ui_components.login import show_login_window
@@ -31,6 +32,7 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.actions_document import DocumentActions
     from app.actions_table import TableActions
     from app.actions_editing import EditingActions
+    from app.profile import show_profile
     from app.bug_report import show_bug_report
     from app.actions_figure import FigureActions
     from app.ui_components.login import show_login_window
@@ -88,6 +90,7 @@ MENU_ITEMS = {
     "ابزارها": [
         ("تنظیمات", "تنظیمات برنامه", 0),
         ("ورود به حساب", "ورود به حساب کاربری", 1),
+        ("پروفایل کاربری", "مشاهده و ویرایش اطلاعات حساب", 1),
         ("گزارش باگ", "ثبت و ارسال مشکلات برنامه", 1),
         ("راهنما", "راهنمای استفاده", 1),
         ("دربارهٔ برنامه", "اطلاعات نسخه", 1),
@@ -345,6 +348,7 @@ class LuxuryWordAssistant(
             "خروج از حساب": self.logout,
             "تغییر نام سند": self.rename_doc_action,
             "گزارش باگ": lambda: show_bug_report(self),
+            "پروفایل کاربری": lambda: show_profile(self),
             "ویراستاری": lambda: self.editing_menu_action(
                 self.card_widgets["ویراستاری"]
             ),
