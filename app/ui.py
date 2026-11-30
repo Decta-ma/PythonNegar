@@ -3,8 +3,10 @@
 try:  # اجرا به‌صورت پکیج
     from .config import *  # noqa: F401,F403
     from .word_engine import WordEngine
+    import keyring
     from .actions_equation import EquationActions
     from .actions_document import DocumentActions
+    from .bug_report import show_bug_report
     from .actions_editing import EditingActions
     from .actions_figure import FigureActions
     from .ui_components.login import show_login_window
@@ -29,6 +31,7 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.actions_document import DocumentActions
     from app.actions_table import TableActions
     from app.actions_editing import EditingActions
+    from app.bug_report import show_bug_report
     from app.actions_figure import FigureActions
     from app.ui_components.login import show_login_window
     from app.actions_footnote import FootnoteActions
@@ -85,6 +88,7 @@ MENU_ITEMS = {
     "ابزارها": [
         ("تنظیمات", "تنظیمات برنامه", 0),
         ("ورود به حساب", "ورود به حساب کاربری", 1),
+        ("گزارش باگ", "ثبت و ارسال مشکلات برنامه", 1),
         ("راهنما", "راهنمای استفاده", 1),
         ("دربارهٔ برنامه", "اطلاعات نسخه", 1),
     ],
@@ -99,9 +103,33 @@ class LuxuryWordAssistant(
     EditingActions,
     FootnoteActions,
 ):
+    def save_session(self):
+        if self.auth_token:
+            keyring.set_password(
+                "PyNegar",
+                "auth_token",
+                self.auth_token
+            )
+
+
+    def load_session(self):
+        try:
+            self.auth_token = keyring.get_password(
+                "PyNegar",
+                "auth_token"
+            )
+        except Exception:
+            self.auth_token = None
+
+        self.auth_user = None
     def logout(self):
         self.auth_token = None
         self.auth_user = None
+
+        try:
+            keyring.delete_password("PyNegar", "auth_token")
+        except keyring.errors.PasswordDeleteError:
+            pass
 
         self.show_tab(self.current_tab)
 
@@ -109,6 +137,8 @@ class LuxuryWordAssistant(
             text="وضعیت: از حساب کاربری خارج شده‌اید"
         )
     def on_login_success(self):
+        self.save_session()
+
         self.show_tab(self.current_tab)
 
         self.status_text.configure(
@@ -124,6 +154,8 @@ class LuxuryWordAssistant(
         self.auth_token = None
         self.auth_user = None
         self.current_tab = "مقاله‌نگار"
+
+        self.load_session()
 
         # تنظیمات پنجره
         self.title("دستیار هوشمند ورد | نگارش دانشگاهی")
@@ -242,9 +274,15 @@ class LuxuryWordAssistant(
         ).pack(anchor="e")
 
         self.show_tab("مقاله‌نگار")
-        self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
-        self.after(300, self.open_login)
 
+        self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+
+        if not self.auth_token:
+            self.after(300, self.open_login)
+        else:
+            self.status_text.configure(
+                text="وضعیت: وارد حساب کاربری شده‌اید"
+            )
     # ------------------------------------------------------------ وضعیت اتصال
     def update_status(self, text, is_connected=True, doc_name=None):
         """نمایش وضعیت سند و مدیریت چراغ اتصال."""
@@ -306,6 +344,7 @@ class LuxuryWordAssistant(
             "ورود به حساب": self.open_login,
             "خروج از حساب": self.logout,
             "تغییر نام سند": self.rename_doc_action,
+            "گزارش باگ": lambda: show_bug_report(self),
             "ویراستاری": lambda: self.editing_menu_action(
                 self.card_widgets["ویراستاری"]
             ),
