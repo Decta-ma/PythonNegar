@@ -30,7 +30,13 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
         WD_FIND_STOP,
         WD_REPLACE_ALL,
     )
-    from app.security import build_token, create_signature, get_device_guid, verify_token
+    from app.security import (
+        build_token,
+        create_signature,
+        get_device_guid,
+        verify_token,
+    )
+
 
 def _is_alive(word):
     """True اگر ارتباط با این نمونهٔ Word هنوز برقرار باشد."""
@@ -71,7 +77,6 @@ class WordEngine:
         self.word = word
         return word
 
-    
     # ---------------------------------------------------------------- امضا
     def set_doc_signature(self, doc, file_name: str, doc_id: str = None):
         """تولید و ثبت امضای وابسته به نام فایل و شناسهٔ سیستم."""
@@ -113,10 +118,7 @@ class WordEngine:
                 if zipfile.is_zipfile(template_path):
                     with zipfile.ZipFile(template_path, "r") as z:
                         print("ZIP test:", z.testzip())
-            doc = word.Documents.Add(
-                Template=str(template_path),
-                NewTemplate=False
-            )
+            doc = word.Documents.Add(Template=str(template_path), NewTemplate=False)
         else:
             doc = word.Documents.Add()
 
@@ -266,3 +268,78 @@ class WordEngine:
             doc.Save()
             return "تمام فاصله‌های اضافه و تکراری با موفقیت اصلاح و ذخیره شدند."
         return "هیچ فاصلهٔ اضافه‌ای در متن پیدا نشد."
+
+        # ---------------------------------------------------------------- استناددهی
+
+    def get_citation_sources(self):
+        """دریافت منابع موجود در لیست منابع فعلی سند."""
+
+        doc = self.ensure_ready()
+
+        sources = doc.Bibliography.Sources
+        result = []
+
+        for i in range(1, sources.Count + 1):
+            source = sources.Item(i)
+
+            print("SOURCE:", source.Tag)
+            print("TITLE:", self._get_source_field(source, "Title"))
+            print("AUTHOR:", self._get_source_field(source, "Author"))
+            print("YEAR:", self._get_source_field(source, "Year"))
+            print("TYPE:", self._get_source_field(source, "SourceType"))
+            print("XML:", source.XML)
+
+            result.append(
+                {
+                    "tag": source.Tag,
+                    "title": self._get_source_field(source, "Title"),
+                    "author": self._get_source_field(source, "Author"),
+                    "year": self._get_source_field(source, "Year"),
+                    "type": self._get_source_field(source, "SourceType"),
+                }
+            )
+
+        return result
+
+    @staticmethod
+    def _get_source_field(source, field_name):
+        """دریافت امن مقدار یک فیلد از منبع Word."""
+
+        try:
+            value = source.Field(field_name)
+            return str(value or "").strip()
+        except Exception:
+            return ""
+
+    def insert_citation(self, source_tag: str, parenthesized: bool = True):
+        """درج Citation واقعی Word در محل فعلی Cursor."""
+
+        doc = self.ensure_ready()
+
+        if not source_tag:
+         raise RuntimeError("منبعی برای درج انتخاب نشده است.")
+
+        selection = self.word.Selection
+        range_ = selection.Range.Duplicate
+
+         # قرار دادن محل درج در انتهای Selection
+        range_.Collapse(0)
+
+          # درج فیلد واقعی Citation در Word
+        field = range_.Fields.Add(
+        Range=range_,
+        Type=96,  # wdFieldCitation
+        Text=source_tag,
+        )
+
+         # انتقال Cursor به انتهای ارجاع
+        end_position = field.Result.End
+
+        selection.SetRange(
+          Start=end_position,
+          End=end_position,
+        )
+
+        doc.Save()
+
+        return True
