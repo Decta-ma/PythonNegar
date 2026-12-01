@@ -169,11 +169,18 @@ class WordEngine:
         """اطمینان از آماده‌بودن همان سند متصل‌شده و غیرفقط‌خواندنی بودن آن."""
         if not self.doc:
             raise RuntimeError("ابتدا به سند متصل شوید یا سند جدید بسازید.")
-        word = self.get_word_app(start_if_missing=False)
-        if word.ActiveDocument.FullName != self.doc.FullName:
-            raise RuntimeError("سند فعال در ورد تغییر کرده است؛ دوباره متصل شوید.")
-        if self.doc.ReadOnly:
-            raise RuntimeError("سند در حالت فقط‌خواندنی (Read-Only) است.")
+        try:
+            word = self.get_word_app(start_if_missing=False)
+            if self.doc is None:  # get_word_app نمونهٔ مرده را دور ریخته است
+                raise RuntimeError("ارتباط با Word قطع شده است؛ دوباره متصل شوید.")
+            if word.ActiveDocument.FullName != self.doc.FullName:
+                raise RuntimeError("سند فعال در ورد تغییر کرده است؛ دوباره متصل شوید.")
+            if self.doc.ReadOnly:
+                raise RuntimeError("سند در حالت فقط‌خواندنی (Read-Only) است.")
+        except pywintypes.com_error:
+            self.word = None
+            self.doc = None
+            raise RuntimeError("ارتباط با Word قطع شده است؛ دوباره متصل شوید.") from None
         return self.doc
 
     def rename_active_document(self, new_raw_name: str):
