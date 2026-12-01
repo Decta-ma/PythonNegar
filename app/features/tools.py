@@ -4,7 +4,9 @@ from ..ui_components.help_menu import show_help_menu
 
 TAB = "ابزارها"
 
-placeholder(TAB, "تنظیمات", "تنظیمات برنامه", order=10)
+@card(TAB, "تنظیمات", "تنظیمات برنامه", order=10, anchor=True)
+def settings(app, anchor):
+    pass
 
 
 @card(TAB, "راهنما", "راهنمای استفاده", order=20, anchor=True)

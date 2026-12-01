@@ -276,7 +276,7 @@ class LuxuryWordAssistant(
         ).pack(anchor="e", padx=20, pady=(18, 10))
 
         # کارت‌های گزینه‌ها
-        cards = ctk.CTkFrame(self.content, fg_color="transparent")
+        cards = ctk.CTkScrollableFrame(self.content, fg_color="transparent")
         cards.pack(fill="both", expand=True, padx=12, pady=8)
         self.card_widgets = {}
         for index, item in enumerate(registry.cards_for(tab_name)):
