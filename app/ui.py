@@ -9,7 +9,9 @@ try:  # اجرا به‌صورت پکیج
     from .actions_figure import FigureActions
     from .actions_table import TableActions
     from .actions_footnote import FootnoteActions
+    from .actions_auth import AuthActions, PUBLIC_CARDS
     from .ui_components.settings_btn import settings_btn
+   
     
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
@@ -23,6 +25,7 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.actions_editing import EditingActions
     from app.actions_figure import FigureActions
     from app.actions_footnote import FootnoteActions
+    from app.actions_auth import AuthActions, PUBLIC_CARDS 
     from app.actions_equation import EquationActions
     from app.ui_components.settings_btn import settings_btn
 
@@ -42,11 +45,13 @@ class LuxuryWordAssistant(
     ctk.CTk,
     EditingActions,
     FootnoteActions,
+    AuthActions,
 ):
     def __init__(self):
         super().__init__()
         pythoncom.CoInitialize()
         self.engine = WordEngine()
+        self.init_auth()
 
         # تنظیمات پنجره
         self.title("دستیار هوشمند ورد | نگارش دانشگاهی")
@@ -198,6 +203,8 @@ class LuxuryWordAssistant(
         self.show_tab("مقاله‌نگار")
         self.after(100, lambda: (self.tabs_canvas.xview_moveto(1.0), self._update_tab_arrows()))
         self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+        if not self.auth_token:
+            self.after(300, self.open_login)
 
     # ------------------------------------------------------------ وضعیت اتصال
     def update_status(self, text, is_connected=True, doc_name=None):
@@ -259,6 +266,8 @@ class LuxuryWordAssistant(
 
     # ------------------------------------------------------------------ تب‌ها
     def show_tab(self, tab_name):
+        self.current_tab = tab_name  # ← این خط توی کدت نیست (مورد ۲)
+
         # نمایش تب انتخاب‌شده
         for name, button in self.tab_buttons.items():
             button.configure(fg_color=self.blue if name == tab_name else "transparent")
@@ -279,10 +288,16 @@ class LuxuryWordAssistant(
         cards = ctk.CTkScrollableFrame(self.content, fg_color="transparent")
         cards.pack(fill="both", expand=True, padx=12, pady=8)
         self.card_widgets = {}
+        self.card_widgets = {}
+        logged_in = bool(self.auth_token)          # قبل از حلقه
+
         for index, item in enumerate(registry.cards_for(tab_name)):
             title, subtitle = item.title, item.subtitle
-            active = item.command is not None
+            active = item.command is not None and (   # داخل حلقه، جای خط قدیمی
+                logged_in or item.title in PUBLIC_CARDS
+            )
             card_bg = self.panel_light if active else theme.DISABLED_BG
+
             accent = theme.ACTIVE_ACCENT if active else theme.DISABLED_ACCENT
             subtitle_color = theme.ACTIVE_SUBTITLE if active else theme.DISABLED_ACCENT
             card = ctk.CTkFrame(
@@ -337,7 +352,7 @@ class LuxuryWordAssistant(
                     child.configure(cursor="arrow")
 
             # دکمهٔ تنظیمات اختصاصی کارت (اگر فیچر settings داده باشد)
-            if item.settings is not None:
+            if item.settings is not None and active:
                 settings_btn(
                     card,
                     self.blue,
@@ -353,6 +368,8 @@ class LuxuryWordAssistant(
     # ------------------------------------------------------------ اجرای کارت
     def _run_card(self, item):
         """اجرای فرمان کارت؛ خطای یک فیچر کل برنامه را نمی‌بندد."""
+        if not self.auth_token and item.title not in PUBLIC_CARDS:
+            return
         try:
             if item.anchor:
                 item.command(self, self.card_widgets[item.title])
