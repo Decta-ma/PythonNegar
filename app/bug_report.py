@@ -152,9 +152,9 @@ def show_bug_report(parent):
                 }
 
                 with open(file_path, "rb") as file:
-                    response = requests.post(
+                    response = parent.api_request(
+                        "POST",
                         API_URL,
-                        headers=headers,
                         data={
                             "type": "1",
                             "text": description,
