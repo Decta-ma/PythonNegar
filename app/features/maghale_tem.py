@@ -1,5 +1,6 @@
 from ..registry import card, placeholder
 from ..ui_components.journal_selection import show_journal_selection
+from ..current_articles import show_current_articles
 
 TAB = "مقاله‌نگار"
 
@@ -11,6 +12,8 @@ def article_template(app):
     show_journal_selection(app)
 
 
-placeholder(TAB, "مقاله‌های جاری", "مقاله‌های ثبت‌شده روی سرور", order=21)
-placeholder(TAB, "مقاله‌های بایگانی", "مقاله‌های بایگانی‌شده روی سرور", order=22)
+@card(TAB, "مدیریت مقاله‌ها", "مقاله‌های ثبت‌شده روی سرور", order=21)
+def current_articles(app):
+    show_current_articles(app)
+
 placeholder(TAB, "قالب گزارش", "تنظیم ساختار گزارش", order=30)
