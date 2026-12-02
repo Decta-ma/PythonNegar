@@ -1,4 +1,3 @@
-
 import os
 import json
 import threading
@@ -10,17 +9,53 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 
-API_URL = "https://shivanegar.ir/api/get-data/article/3"
+# ==================================================
+# تنظیمات برنامه‌ها
+# ==================================================
+
+APP_CONFIGS = {
+    "shivanegar": {
+        "university_id": 3,
+        "title": "مدیریت مقاله‌های شیوانگار",
+        "description": "مشاهده و مدیریت مقاله‌های ثبت‌شده در شیوانگار",
+        "articles_name": "مقاله‌های شیوانگار",
+    },
+    "maghalenegar": {
+        "university_id": 4,
+        "title": "مدیریت مقاله‌های مقاله‌نگار",
+        "description": "مشاهده و مدیریت مقاله‌های ثبت‌شده در مقاله‌نگار",
+        "articles_name": "مقاله‌های مقاله‌نگار",
+    },
+    "yazdnegar": {
+        "university_id": 5,
+        "title": "مدیریت مقاله‌های یزدنگار",
+        "description": "مشاهده و مدیریت مقاله‌های ثبت‌شده در یزدنگار",
+        "articles_name": "مقاله‌های یزدنگار",
+    },
+    "azadnegar": {
+        "university_id": 6,
+        "title": "مدیریت مقاله‌های آزادنگار",
+        "description": "مشاهده و مدیریت مقاله‌های ثبت‌شده در آزادنگار",
+        "articles_name": "مقاله‌های آزادنگار",
+    },
+}
+
+
 DOCUMENT_API = "https://shivanegar.ir/api/get-document"
 ARCHIVE_API = "https://shivanegar.ir/api/archive-document"
-
 FILES_URL = "https://shivanegar.ir/"
+
 
 SAVE_DIR = (
     Path(os.getenv("LOCALAPPDATA", str(Path.home())))
     / "PyNegar"
     / "Articles"
 )
+
+
+# ==================================================
+# رنگ‌ها
+# ==================================================
 
 BG = "#0A1124"
 PANEL = "#111D35"
@@ -31,6 +66,10 @@ TEXT = "#F8FAFC"
 MUTED = "#94A3B8"
 LINE = "#263650"
 
+
+# ==================================================
+# توابع کمکی
+# ==================================================
 
 def parse_config(config):
     if isinstance(config, dict):
@@ -100,9 +139,38 @@ def normalize_article(article):
     }
 
 
-def show_current_articles(parent):
+# ==================================================
+# پنجره مدیریت مقاله‌ها
+# ==================================================
+
+def show_current_articles(parent, app_name):
+
+    # بررسی نام برنامه
+    if app_name not in APP_CONFIGS:
+        messagebox.showerror(
+            "خطا",
+            "تنظیمات این برنامه پیدا نشد.",
+            parent=parent,
+        )
+        return
+
+    app_config = APP_CONFIGS[app_name]
+
+    university_id = app_config["university_id"]
+
+    api_url = (
+        "https://shivanegar.ir/api/get-data/article/"
+        f"{university_id}"
+    )
+
+    articles_name = app_config["articles_name"]
+
+    current_label = f"{articles_name} جاری"
+    archived_label = f"{articles_name} بایگانی‌شده"
+    total_label = f"مجموع {articles_name}"
+
     window = ctk.CTkToplevel(parent)
-    window.title("مقاله‌های جاری")
+    window.title(app_config["title"])
     window.geometry("850x690")
     window.minsize(720, 580)
     window.configure(fg_color=BG)
@@ -111,7 +179,9 @@ def show_current_articles(parent):
     articles = []
     current_tab = {"value": "جاری"}
 
-    # ---------------- Header ----------------
+    # ==================================================
+    # Header
+    # ==================================================
 
     header = ctk.CTkFrame(
         window,
@@ -122,19 +192,21 @@ def show_current_articles(parent):
 
     ctk.CTkLabel(
         header,
-        text="مدیریت مقاله‌ها",
+        text=app_config["title"],
         font=("Vazirmatn", 21, "bold"),
         text_color=TEXT,
     ).pack(anchor="e", padx=18, pady=(12, 2))
 
     ctk.CTkLabel(
         header,
-        text="مشاهده و مدیریت مقاله‌های ثبت‌شده در حساب کاربری",
+        text=app_config["description"],
         font=("Vazirmatn", 11),
         text_color=MUTED,
     ).pack(anchor="e", padx=18, pady=(0, 12))
 
-    # ---------------- Summary ----------------
+    # ==================================================
+    # Summary
+    # ==================================================
 
     summary = ctk.CTkFrame(
         window,
@@ -147,12 +219,13 @@ def show_current_articles(parent):
     summary_boxes = []
 
     summary_items = [
-        ("مقاله‌های جاری", "#60A5FA"),
-        ("مقاله‌های بایگانی", "#A78BFA"),
-        ("مجموع مقاله‌ها", "#34D399"),
+        (current_label, "#60A5FA"),
+        (archived_label, "#A78BFA"),
+        (total_label, "#34D399"),
     ]
 
     for index, (label, color) in enumerate(summary_items):
+
         box = ctk.CTkFrame(
             summary,
             fg_color=PANEL,
@@ -195,13 +268,15 @@ def show_current_articles(parent):
 
         summary_boxes.append(number_label)
 
-    # ---------------- Search ----------------
+    # ==================================================
+    # Search
+    # ==================================================
 
     search_entry = ctk.CTkEntry(
         window,
         height=40,
         corner_radius=9,
-        placeholder_text="جست‌وجوی عنوان مقاله یا نویسنده...",
+        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده...",
         justify="right",
         font=("Vazirmatn", 11),
         fg_color=PANEL,
@@ -214,7 +289,9 @@ def show_current_articles(parent):
         pady=(2, 10),
     )
 
-    # ---------------- List Header ----------------
+    # ==================================================
+    # List Header
+    # ==================================================
 
     list_header = ctk.CTkFrame(
         window,
@@ -229,7 +306,7 @@ def show_current_articles(parent):
 
     ctk.CTkLabel(
         list_header,
-        text="فهرست مقاله‌ها",
+        text=f"فهرست {articles_name}",
         font=("Vazirmatn", 13, "bold"),
         text_color=TEXT,
     ).pack(side="right")
@@ -243,7 +320,9 @@ def show_current_articles(parent):
 
     result_label.pack(side="left")
 
-    # ---------------- Tabs ----------------
+    # ==================================================
+    # Tabs
+    # ==================================================
 
     tabs_frame = ctk.CTkFrame(
         window,
@@ -258,7 +337,9 @@ def show_current_articles(parent):
 
     tabs_frame.grid_columnconfigure((0, 1), weight=1)
 
-    # ---------------- Articles List ----------------
+    # ==================================================
+    # Articles List
+    # ==================================================
 
     articles_frame = ctk.CTkScrollableFrame(
         window,
@@ -274,14 +355,9 @@ def show_current_articles(parent):
         pady=(0, 12),
     )
 
-    ctk.CTkLabel(
-        articles_frame,
-        text="در حال دریافت مقاله‌ها از سرور...",
-        font=("Vazirmatn", 12),
-        text_color=MUTED,
-    ).pack(pady=45)
-
-    # ---------------- Helpers ----------------
+    # ==================================================
+    # Helpers
+    # ==================================================
 
     def get_current_articles():
         return [
@@ -296,6 +372,7 @@ def show_current_articles(parent):
         ]
 
     def update_summary():
+
         summary_boxes[0].configure(
             text=str(len(get_current_articles()))
         )
@@ -309,14 +386,15 @@ def show_current_articles(parent):
         )
 
         current_button.configure(
-            text=f"مقاله‌های جاری  ({len(get_current_articles())})"
+            text=f"{current_label} ({len(get_current_articles())})"
         )
 
         archived_button.configure(
-            text=f"مقاله‌های بایگانی  ({len(get_archived_articles())})"
+            text=f"{archived_label} ({len(get_archived_articles())})"
         )
 
     def get_local_path(file_name):
+
         safe_name = os.path.basename(
             unquote(str(file_name))
         )
@@ -327,7 +405,9 @@ def show_current_articles(parent):
         return SAVE_DIR / safe_name
 
     def show_error(message):
+
         def display():
+
             if window.winfo_exists():
                 messagebox.showerror(
                     "خطا",
@@ -340,9 +420,12 @@ def show_current_articles(parent):
         except Exception:
             pass
 
-    # ---------------- Open Local File ----------------
+    # ==================================================
+    # Open Local File
+    # ==================================================
 
     def open_local_file(path):
+
         try:
             if not path.is_file():
                 raise FileNotFoundError("فایل پیدا نشد.")
@@ -354,9 +437,12 @@ def show_current_articles(parent):
                 f"امکان باز کردن فایل وجود ندارد:\n{error}"
             )
 
-    # ---------------- Download File ----------------
+    # ==================================================
+    # Download File
+    # ==================================================
 
     def download_file(file_name, state):
+
         temp_path = None
 
         try:
@@ -381,7 +467,8 @@ def show_current_articles(parent):
             response.raise_for_status()
 
             content_type = response.headers.get(
-                "Content-Type", ""
+                "Content-Type",
+                "",
             ).lower()
 
             if (
@@ -424,6 +511,7 @@ def show_current_articles(parent):
             )
 
         finally:
+
             if temp_path and temp_path.exists():
                 try:
                     temp_path.unlink()
@@ -432,9 +520,12 @@ def show_current_articles(parent):
 
             state["busy"] = False
 
-    # ---------------- Get Document Information ----------------
+    # ==================================================
+    # Get Document Information
+    # ==================================================
 
     def fetch_document(article, state):
+
         document_id = article.get("id")
 
         if not document_id:
@@ -447,6 +538,7 @@ def show_current_articles(parent):
         state["busy"] = True
 
         def worker():
+
             try:
                 response = parent.api_request(
                     "GET",
@@ -481,6 +573,7 @@ def show_current_articles(parent):
                 local_path = get_local_path(file_name)
 
                 def continue_open():
+
                     if not window.winfo_exists():
                         state["busy"] = False
                         return
@@ -509,6 +602,7 @@ def show_current_articles(parent):
                 window.after(0, continue_open)
 
             except Exception as error:
+
                 show_error(
                     f"دریافت اطلاعات مقاله ناموفق بود:\n{error}"
                 )
@@ -520,9 +614,12 @@ def show_current_articles(parent):
             daemon=True,
         ).start()
 
-    # ---------------- Toggle Archive Article ----------------
+    # ==================================================
+    # Toggle Archive Article
+    # ==================================================
 
     def archive_article(article, button):
+
         document_id = article.get("id")
 
         if not document_id:
@@ -531,7 +628,11 @@ def show_current_articles(parent):
 
         old_status = article["archived"]
 
-        action = "از بایگانی خارج شود" if old_status else "بایگانی شود"
+        action = (
+            "از بایگانی خارج شود"
+            if old_status
+            else "بایگانی شود"
+        )
 
         answer = messagebox.askyesno(
             "تغییر وضعیت مقاله",
@@ -548,6 +649,7 @@ def show_current_articles(parent):
         )
 
         def worker():
+
             try:
                 response = parent.api_request(
                     "POST",
@@ -570,9 +672,12 @@ def show_current_articles(parent):
                         )
                     )
 
-                new_status = is_archived(result.get("archive"))
+                new_status = is_archived(
+                    result.get("archive")
+                )
 
                 def update_ui():
+
                     if not window.winfo_exists():
                         return
 
@@ -583,13 +688,17 @@ def show_current_articles(parent):
 
                     messagebox.showinfo(
                         "تغییر وضعیت مقاله",
-                        result.get("message", "وضعیت مقاله تغییر کرد."),
+                        result.get(
+                            "message",
+                            "وضعیت مقاله تغییر کرد.",
+                        ),
                         parent=window,
                     )
 
                 window.after(0, update_ui)
 
             except Exception as error:
+
                 show_error(
                     f"تغییر وضعیت مقاله ناموفق بود:\n{error}"
                 )
@@ -599,7 +708,11 @@ def show_current_articles(parent):
                         0,
                         lambda: button.configure(
                             state="normal",
-                            text="خروج از بایگانی" if old_status else "بایگانی",
+                            text=(
+                                "خروج از بایگانی"
+                                if old_status
+                                else "بایگانی"
+                            ),
                         ) if button.winfo_exists() else None,
                     )
                 except Exception:
@@ -610,9 +723,12 @@ def show_current_articles(parent):
             daemon=True,
         ).start()
 
-    # ---------------- Render Articles ----------------
+    # ==================================================
+    # Render Articles
+    # ==================================================
 
     def render_articles(keyword=""):
+
         if not window.winfo_exists():
             return
 
@@ -638,9 +754,10 @@ def show_current_articles(parent):
         )
 
         if not filtered:
+
             ctk.CTkLabel(
                 articles_frame,
-                text="مقاله‌ای برای نمایش پیدا نشد.",
+                text=f"موردی در {articles_name} برای نمایش پیدا نشد.",
                 font=("Vazirmatn", 12),
                 text_color=MUTED,
             ).pack(pady=45)
@@ -648,6 +765,7 @@ def show_current_articles(parent):
             return
 
         for article in filtered:
+
             card = ctk.CTkFrame(
                 articles_frame,
                 fg_color=CARD,
@@ -664,7 +782,6 @@ def show_current_articles(parent):
 
             click_state = {"busy": False}
 
-            # محتوای مقاله
             content = ctk.CTkFrame(
                 card,
                 fg_color="transparent",
@@ -725,16 +842,29 @@ def show_current_articles(parent):
             )
 
             # دکمه بایگانی
+
             action_button = ctk.CTkButton(
                 card,
-                    text="خروج از بایگانی" if article["archived"] else "بایگانی",
-                    width=120 if article["archived"] else 85,
-                    height=32,
-                    corner_radius=8,
-                    font=("Vazirmatn", 10, "bold"),
-                    fg_color="#166534" if article["archived"] else "#7C2D3A",
-                    hover_color="#15803D" if article["archived"] else "#9F3547",
-                    text_color="#FFFFFF",
+                text=(
+                    "خروج از بایگانی"
+                    if article["archived"]
+                    else "بایگانی"
+                ),
+                width=120 if article["archived"] else 85,
+                height=32,
+                corner_radius=8,
+                font=("Vazirmatn", 10, "bold"),
+                fg_color=(
+                    "#166534"
+                    if article["archived"]
+                    else "#7C2D3A"
+                ),
+                hover_color=(
+                    "#15803D"
+                    if article["archived"]
+                    else "#9F3547"
+                ),
+                text_color="#FFFFFF",
                 command=lambda a=article, b=None: None,
             )
 
@@ -752,6 +882,7 @@ def show_current_articles(parent):
             )
 
             # کلیک روی مقاله برای باز کردن فایل
+
             def open_article(
                 event=None,
                 selected=article,
@@ -760,6 +891,7 @@ def show_current_articles(parent):
                 fetch_document(selected, state)
 
             for widget in (card, content, title, authors, details):
+
                 widget.bind(
                     "<Button-1>",
                     open_article,
@@ -769,9 +901,12 @@ def show_current_articles(parent):
                     cursor="hand2",
                 )
 
-    # ---------------- Tabs ----------------
+    # ==================================================
+    # Tabs
+    # ==================================================
 
     def select_tab(tab_name):
+
         current_tab["value"] = tab_name
 
         current_button.configure(
@@ -788,7 +923,7 @@ def show_current_articles(parent):
 
     current_button = ctk.CTkButton(
         tabs_frame,
-        text="مقاله‌های جاری (0)",
+        text=f"{current_label} (0)",
         height=36,
         corner_radius=8,
         font=("Vazirmatn", 11, "bold"),
@@ -806,7 +941,7 @@ def show_current_articles(parent):
 
     archived_button = ctk.CTkButton(
         tabs_frame,
-        text="مقاله‌های بایگانی (0)",
+        text=f"{archived_label} (0)",
         height=36,
         corner_radius=8,
         font=("Vazirmatn", 11, "bold"),
@@ -831,15 +966,18 @@ def show_current_articles(parent):
         search_articles,
     )
 
-    # ---------------- API ----------------
+    # ==================================================
+    # API
+    # ==================================================
 
     def retry_loading():
+
         for widget in articles_frame.winfo_children():
             widget.destroy()
 
         ctk.CTkLabel(
             articles_frame,
-            text="در حال دریافت مقاله‌ها از سرور...",
+            text=f"در حال دریافت {articles_name} از سرور...",
             font=("Vazirmatn", 12),
             text_color=MUTED,
         ).pack(pady=45)
@@ -850,6 +988,7 @@ def show_current_articles(parent):
         ).start()
 
     def show_error_page(message):
+
         if not window.winfo_exists():
             return
 
@@ -878,10 +1017,11 @@ def show_current_articles(parent):
         ).pack(pady=5)
 
     def load_articles():
+
         try:
             response = parent.api_request(
                 "GET",
-                API_URL,
+                api_url,
                 timeout=30,
             )
 
@@ -906,6 +1046,7 @@ def show_current_articles(parent):
             unique_documents = {}
 
             for document in documents + shared_documents:
+
                 if not isinstance(document, dict):
                     continue
 
@@ -925,6 +1066,7 @@ def show_current_articles(parent):
             )
 
             def update_ui():
+
                 if not window.winfo_exists():
                     return
 
@@ -937,6 +1079,7 @@ def show_current_articles(parent):
             window.after(0, update_ui)
 
         except requests.exceptions.Timeout:
+
             window.after(
                 0,
                 lambda: show_error_page(
@@ -945,6 +1088,7 @@ def show_current_articles(parent):
             )
 
         except requests.exceptions.RequestException as error:
+
             window.after(
                 0,
                 lambda: show_error_page(
@@ -953,6 +1097,7 @@ def show_current_articles(parent):
             )
 
         except (ValueError, TypeError) as error:
+
             window.after(
                 0,
                 lambda: show_error_page(
@@ -961,6 +1106,7 @@ def show_current_articles(parent):
             )
 
         except Exception as error:
+
             window.after(
                 0,
                 lambda: show_error_page(
@@ -968,7 +1114,18 @@ def show_current_articles(parent):
                 ),
             )
 
+    # ==================================================
+    # Start
+    # ==================================================
+
     update_summary()
+
+    ctk.CTkLabel(
+        articles_frame,
+        text=f"در حال دریافت {articles_name} از سرور...",
+        font=("Vazirmatn", 12),
+        text_color=MUTED,
+    ).pack(pady=45)
 
     threading.Thread(
         target=load_articles,

@@ -1,13 +1,34 @@
 from ..registry import card, placeholder
 from ..ui_components.journal_selection import show_journal_selection
+from ..current_articles import show_current_articles
 
 
-TAB="یزدنگار"
+TAB = "یزدنگار"
 
-@card(TAB, "ساخت مقاله جدید", "تنظیم ساختار شیوانگار", order=20)
+
+@card(
+    TAB,
+    "ساخت مقاله جدید",
+    "تنظیم ساختار یزدنگار",
+    order=20,
+)
 def article_template(app):
     show_journal_selection(app)
 
-placeholder(TAB, "مقاله‌های جاری", "مقاله‌های ثبت‌شده روی سرور", order=21)
-placeholder(TAB, "مقاله‌های بایگانی", "مقاله‌های بایگانی‌شده روی سرور", order=22)
-placeholder(TAB, "قالب گزارش", "تنظیم ساختار گزارش", order=30)
+
+@card(
+    TAB,
+    "مدیریت مقاله‌ها",
+    "مشاهده و مدیریت مقاله‌های یزدنگار",
+    order=21,
+)
+def current_articles(app):
+    show_current_articles(app, "yazdnegar")
+
+
+placeholder(
+    TAB,
+    "قالب گزارش",
+    "تنظیم ساختار گزارش",
+    order=30,
+)
