@@ -1,5 +1,5 @@
-customtkinter
-pywin32
-pillow
-requests
-keyring
+customtkinter==6.0.0
+pywin32==312
+pillow==13.0.0
+requests==2.34.2
+keyring==25.7.0
