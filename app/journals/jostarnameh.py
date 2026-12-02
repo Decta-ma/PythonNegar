@@ -4,7 +4,7 @@ Values measured from the original JOSTARNAMEH.dotm: A4, 2 cm margins, RTL,
 Times New Roman (latin) + B Nazanin (complex), no header text.
 """
 
-from ._parts import field, hint
+from ._parts import hint
 
 JOSTARNAMEH = {
     "id": "JOSTARNAMEH",

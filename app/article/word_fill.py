@@ -1,4 +1,6 @@
 """جایگذاری اطلاعات ویزارد در سند ساخته‌شده (معادل FillDocumentContent در C#)."""
+import logging
+log = logging.getLogger(__name__)
 
 # ثابت‌های Word
 WD_RESTART_PAGE = 2        # WdNumberingRule.wdRestartPage
@@ -41,7 +43,7 @@ def apply_footnote_direction(footnote, english):
         try:
             rng.Style = style
         except Exception:
-            print(f"[FN] استایل {style} اعمال نشد")
+            log.warning("خطا در اعمال استایل پاورقی: %s", style)
         if english:
             rng.LanguageID = WD_LANG_ENGLISH_US
         for p in rng.Paragraphs:
@@ -51,7 +53,7 @@ def apply_footnote_direction(footnote, english):
                 if english:
                     p.Alignment = WD_ALIGN_LEFT
     except Exception as exc:
-        print(f"[FN] خطا در جهت پاورقی: {exc}")
+        log.warning("خطا در جهت پاورقی: %s", exc)
 
 
 def insert_authors(doc, bookmark_name, authors, english):

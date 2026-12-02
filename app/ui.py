@@ -18,7 +18,6 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from app import features, registry, theme
-    from app.config import *  # noqa: F401,F403
     from app.word_engine import WordEngine
     from app.actions_document import DocumentActions
     from app.actions_table import TableActions

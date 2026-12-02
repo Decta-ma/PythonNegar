@@ -2,7 +2,6 @@
 import customtkinter as ctk
 import requests
 import threading
-from tkinter import messagebox
 
 
 API_URL = "https://shivanegar.ir/api/login"

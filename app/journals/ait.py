@@ -5,7 +5,7 @@ left 2.5 cm; header/footer distance 0.76 cm; different first page. Fonts TNR, si
 (estimates for base sizes). Header line 1 on first page, running title on other pages.
 """
 
-from ._parts import field, hint
+from ._parts import hint
 
 AIT = {
     "id": "AIT",
