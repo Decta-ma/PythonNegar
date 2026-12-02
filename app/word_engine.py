@@ -13,10 +13,9 @@ try:  # اجرا به‌صورت پکیج
         WD_COLOR_RED,
         WD_FIND_CONTINUE,
         WD_DOCX,
-        WD_FIND_STOP,
         WD_REPLACE_ALL,
     )
-    from .security import build_token, create_signature, get_device_guid, verify_token
+    from .security import build_token, get_device_guid, verify_token
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
     import sys
@@ -27,10 +26,9 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
         WD_COLOR_RED,
         WD_FIND_CONTINUE,
         WD_DOCX,
-        WD_FIND_STOP,
         WD_REPLACE_ALL,
     )
-    from app.security import build_token, create_signature, get_device_guid, verify_token
+    from app.security import build_token, get_device_guid, verify_token
 
 def _is_alive(word):
     """True اگر ارتباط با این نمونهٔ Word هنوز برقرار باشد."""
@@ -101,18 +99,6 @@ class WordEngine:
         word = self.get_word_app(start_if_missing=True)
         if template_path:
             template_path = Path(template_path)
-            print("Template path:", template_path)
-            print("Template exists:", template_path.exists())
-            print("Template extension:", template_path.suffix)
-
-            if template_path.exists():
-                import zipfile
-
-                print("Is valid ZIP:", zipfile.is_zipfile(template_path))
-
-                if zipfile.is_zipfile(template_path):
-                    with zipfile.ZipFile(template_path, "r") as z:
-                        print("ZIP test:", z.testzip())
             doc = word.Documents.Add(
                 Template=str(template_path),
                 NewTemplate=False

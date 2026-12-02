@@ -1,7 +1,6 @@
 from app.article.models import Author, Affiliation, ArticleInfo, UniversityType
 from app.article.validators import normalize_orcid
 from app.article.word_fill import fill_document
-import pywintypes
 
 from .word_session import prepare_word, release_word, show_word
 
