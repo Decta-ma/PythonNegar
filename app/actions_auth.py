@@ -1,23 +1,28 @@
-"""ورود/خروج کاربر، ذخیرهٔ امن توکن (keyring) و قفل برنامه."""
 
-from tkinter import messagebox
+"""ورود/خروج کاربر، ذخیره امن توکن (keyring) و مدیریت انقضای نشست."""
 
+import threading
+import requests
 import keyring
 import keyring.errors
 
+from tkinter import messagebox
 from .ui_components.login import show_login_window
 
 SERVICE = "PyNegar"
 TOKEN_KEY = "auth_token"
 
 ACCOUNT_CARD = "حساب کاربری"
-PUBLIC_CARDS = {ACCOUNT_CARD}  # کارت‌هایی که بدون ورود هم فعال‌اند
+PUBLIC_CARDS = {ACCOUNT_CARD}
 
 
 class AuthActions:
+
     def init_auth(self):
-        """توکن ذخیره‌شده را (اگر هست) از Windows Credential Manager می‌خواند."""
+        """خواندن توکن ذخیره‌شده."""
         self.auth_user = None
+        self._auth_expiry_handled = False
+
         try:
             self.auth_token = keyring.get_password(SERVICE, TOKEN_KEY)
         except Exception:
@@ -27,10 +32,16 @@ class AuthActions:
         if self.auth_token:
             keyring.set_password(SERVICE, TOKEN_KEY, self.auth_token)
 
-    def on_login_success(self):  # login.py بعد از ورود موفق این را صدا می‌زند
+    def on_login_success(self):
+        self._auth_expiry_handled = False
         self.save_session()
-        self.show_tab(self.current_tab)  # کارت‌ها دوباره ساخته شوند (قفل باز شود)
-        messagebox.showinfo("حساب کاربری", "وارد حساب کاربری شدید.", parent=self)
+        self.show_tab(self.current_tab)
+
+        messagebox.showinfo(
+            "حساب کاربری",
+            "وارد حساب کاربری شدید.",
+            parent=self
+        )
 
     def open_login(self):
         show_login_window(self)
@@ -38,9 +49,77 @@ class AuthActions:
     def logout(self):
         self.auth_token = None
         self.auth_user = None
+        self._auth_expiry_handled = False
+
         try:
             keyring.delete_password(SERVICE, TOKEN_KEY)
         except keyring.errors.PasswordDeleteError:
-            pass  # توکنی ذخیره نبود
-        self.show_tab(self.current_tab)  # قفل دوباره بسته شود
-        messagebox.showinfo("حساب کاربری", "از حساب کاربری خارج شدید.", parent=self)
+            pass
+        except Exception:
+            pass
+
+        self.show_tab(self.current_tab)
+
+        messagebox.showinfo(
+            "حساب کاربری",
+            "از حساب کاربری خارج شدید.",
+            parent=self
+        )
+
+    def handle_unauthorized(self):
+        """مدیریت انقضای توکن؛ قابل فراخوانی از Thread."""
+
+        if self._auth_expiry_handled:
+            return
+
+        self._auth_expiry_handled = True
+
+        self.after(0, self._expire_session)
+
+    def _expire_session(self):
+        """پاک کردن نشست و درخواست ورود مجدد."""
+
+        self.auth_token = None
+        self.auth_user = None
+
+        try:
+            keyring.delete_password(SERVICE, TOKEN_KEY)
+        except Exception:
+            pass
+
+        self.show_tab(self.current_tab)
+
+        messagebox.showwarning(
+            "انقضای نشست",
+            "اعتبار ورود شما به پایان رسیده است.\nلطفاً دوباره وارد حساب کاربری شوید.",
+            parent=self
+        )
+
+        self.open_login()
+
+    def api_request(self, method, url, **kwargs):
+        """
+        ارسال درخواست احراز هویت‌شده.
+        در صورت دریافت 401، نشست کاربر منقضی می‌شود.
+        """
+
+        if not self.auth_token:
+            raise RuntimeError("برای انجام این عملیات ابتدا وارد حساب شوید.")
+
+        headers = kwargs.pop("headers", {})
+        headers = dict(headers)
+
+        headers["Authorization"] = f"Bearer {self.auth_token}"
+        headers.setdefault("Accept", "application/json")
+
+        response = requests.request(
+            method,
+            url,
+            headers=headers,
+            **kwargs
+        )
+
+        if response.status_code == 401:
+            self.handle_unauthorized()
+
+        return response

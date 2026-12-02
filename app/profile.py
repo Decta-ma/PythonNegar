@@ -86,9 +86,9 @@ def show_profile(parent):
     def load_profile():
         def request():
             try:
-                response = requests.get(
+                response = parent.api_request(
+                    "GET",
                     API_URL,
-                    headers=headers,
                     timeout=20,
                 )
 
@@ -170,9 +170,9 @@ def show_profile(parent):
 
         def request():
             try:
-                response = requests.post(
+                response = parent.api_request(
+                    "POST",
                     API_URL,
-                    headers=headers,
                     data={
                         "name": name,
                         "family": family,
