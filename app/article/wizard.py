@@ -68,6 +68,6 @@ def create_article(engine, form, out_path, template_path):
     # اتصال تازه؛ اگر نشد، ساخت سند «ناموفق» حساب نمی‌شود
     try:
         return engine.connect_to_active()
-    except (RuntimeError, pywintypes.com_error):
+    except RuntimeError:
         return doc_name
 

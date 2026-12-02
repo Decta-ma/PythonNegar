@@ -60,7 +60,18 @@ def show_login_window(parent):
     )
     status_label.pack(pady=8)
 
+
+    def show_failure(message):
+        """پیام خطا را نشان می‌دهد و دکمه را آزاد می‌کند (اگر پنجره هنوز باز است)."""
+        if not window.winfo_exists():
+            return
+        login_button.configure(state="normal", text="ورود به حساب")
+        status_label.configure(text=message)
+
+
     def login():
+        if login_button.cget("state") == "disabled":
+            return 
         mobile = phone_entry.get().strip()
         password = password_entry.get()
 
@@ -92,6 +103,8 @@ def show_login_window(parent):
                 data = response.json()
 
                 def handle_response():
+                    if not window.winfo_exists():
+                        return  # کاربر پنجره را بسته؛ ورود لغو شده حساب می‌شود
                     login_button.configure(
                         state="normal",
                         text="ورود به حساب"
@@ -121,46 +134,14 @@ def show_login_window(parent):
                 window.after(0, handle_response)
 
             except requests.exceptions.Timeout:
-                window.after(
-                    0,
-                    lambda: (
-                        login_button.configure(
-                            state="normal",
-                            text="ورود به حساب"
-                        ),
-                        status_label.configure(
-                            text="زمان اتصال به سرور به پایان رسید"
-                        )
-                    )
-                )
+                window.after(0, lambda: show_failure("زمان اتصال به سرور به پایان رسید"))
 
             except requests.exceptions.RequestException:
-                window.after(
-                    0,
-                    lambda: (
-                        login_button.configure(
-                            state="normal",
-                            text="ورود به حساب"
-                        ),
-                        status_label.configure(
-                            text="اتصال به سرور برقرار نشد"
-                        )
-                    )
-                )
+                window.after(0, lambda: show_failure("اتصال به سرور برقرار نشد"))
 
             except ValueError:
-                window.after(
-                    0,
-                    lambda: (
-                        login_button.configure(
-                            state="normal",
-                            text="ورود به حساب"
-                        ),
-                        status_label.configure(
-                            text="پاسخ سرور معتبر نیست"
-                        )
-                    )
-                )
+                window.after(0, lambda: show_failure("پاسخ سرور معتبر نیست"))
+
 
         threading.Thread(target=send_request, daemon=True).start()
 
@@ -184,3 +165,4 @@ def show_login_window(parent):
     footer.pack(side="bottom", pady=20)
 
     phone_entry.focus_set()
+    window.bind("<Return>", lambda event: login())

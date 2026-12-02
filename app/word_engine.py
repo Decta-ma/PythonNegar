@@ -155,15 +155,19 @@ class WordEngine:
             raise RuntimeError("این سند فاقد امضای معتبر این نرم‌افزار است.") from exc
 
     def connect_to_active(self):
-        """اتصال به سند فعال ورد پس از تأیید امضا."""
-        word = self.get_word_app(start_if_missing=False)
-        if word.Documents.Count == 0:
-            raise RuntimeError("هیچ فایلی در ورد باز نیست.")
+        try:
+            word = self.get_word_app(start_if_missing=False)
+            if word.Documents.Count == 0:
+                raise RuntimeError("هیچ فایلی در ورد باز نیست.")
 
-        doc = word.ActiveDocument
-        self.verify_document(doc)
-        self.doc = doc
-        return doc.Name
+            doc = word.ActiveDocument
+            self.verify_document(doc)
+            self.doc = doc
+            return doc.Name
+        except pywintypes.com_error as exc:
+            raise RuntimeError(
+                "ارتباط با Word برقرار نشد؛ از باز بودن Word و سند مطمئن شوید."
+            ) from exc
 
     def ensure_ready(self):
         """اطمینان از آماده‌بودن همان سند متصل‌شده و غیرفقط‌خواندنی بودن آن."""
@@ -212,13 +216,23 @@ class WordEngine:
         self.set_doc_signature(doc, file_name=new_name, doc_id=doc_id)
 
         # ذخیره سند تحت نام جدید
-        doc.SaveAs2(FileName=str(new_full_path), FileFormat=WD_DOCX)
+        try:
+            doc.SaveAs2(FileName=str(new_full_path), FileFormat=WD_DOCX)
+        except pywintypes.com_error as exc:
+            try:
+                self.set_doc_signature(doc, file_name=old_full_path.name, doc_id=doc_id)
+            except pywintypes.com_error:
+                pass
+            raise RuntimeError(
+                "ذخیرهٔ سند با نام جدید انجام نشد.\n"
+                "مسیر سند را بررسی کنید (ممکن است فقط‌خواندنی یا قفل باشد)."
+            ) from exc
 
         # حذف فایل قدیمی تا نسخهٔ کپی نماند
         try:
             if old_full_path.exists():
                 old_full_path.unlink()
-        except Exception:
+        except OSError:
             pass  # اگر فایل توسط پروسه‌ای قفل بود نادیده گرفته می‌شود
 
         return doc.Name
