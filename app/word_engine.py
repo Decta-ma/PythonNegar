@@ -1,5 +1,6 @@
 """هستهٔ ارتباط با مایکروسافت ورد: تمام متدهای WordEngine."""
 
+import shutil
 import json
 import uuid
 from pathlib import Path
@@ -9,6 +10,8 @@ import win32com.client
 
 try:  # اجرا به‌صورت پکیج
     from .config import (
+        WD_EXPORT_OPTIMIZE_PRINT,
+        WD_EXPORT_PDF,
         VARIABLE_NAME,
         WD_COLOR_RED,
         WD_FIND_CONTINUE,
@@ -16,10 +19,14 @@ try:  # اجرا به‌صورت پکیج
         WD_REPLACE_ALL,
     )
     from .security import build_token, get_device_guid, verify_token
+    from .document_export import ensure_extension, is_same_file
+
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
     import sys
-
+    from app.document_export import ensure_extension, is_same_file
+    WD_EXPORT_OPTIMIZE_PRINT,
+    WD_EXPORT_PDF,
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from app.config import (
         VARIABLE_NAME,
@@ -173,6 +180,48 @@ class WordEngine:
             raise RuntimeError("ارتباط با Word قطع شده است؛ دوباره متصل شوید.") from None
         return self.doc
 
+    # ---------------------------------------------------------------- خروجی
+    def export_pdf(self, out_path: str) -> str:
+        """خروجی PDF از سند متصل؛ سند اصلی تغییری نمی‌کند."""
+        doc = self.ensure_ready()
+        target = ensure_extension(out_path, "pdf")
+        try:
+            doc.ExportAsFixedFormat(
+                OutputFileName=str(target),
+                ExportFormat=WD_EXPORT_PDF,
+                OpenAfterExport=False,
+                OptimizeFor=WD_EXPORT_OPTIMIZE_PRINT,
+                DocStructureTags=True,
+                BitmapMissingFonts=True,
+            )
+        except pywintypes.com_error as exc:
+            raise RuntimeError(
+                "ساخت PDF انجام نشد.\n"
+                "مسیر را بررسی کنید و مطمئن شوید فایل در برنامهٔ دیگری باز نیست."
+            ) from exc
+        return str(target)
+
+    def export_docx_copy(self, out_path: str) -> str:
+        """کپی DOCX از سند متصل؛ سند باز و امضایش دست‌نخورده می‌ماند."""
+        doc = self.ensure_ready()
+        source = Path(doc.FullName)
+        target = ensure_extension(out_path, "docx")
+
+        if is_same_file(str(target), str(source)):
+            raise RuntimeError("مسیر خروجی نمی‌تواند همان سند فعلی باشد.")
+
+        try:
+            doc.Save()  # آخرین تغییرات روی دیسک باشد
+        except pywintypes.com_error as exc:
+            raise RuntimeError("ذخیرهٔ سند پیش از خروجی انجام نشد.") from exc
+
+        try:
+            shutil.copy2(source, target)
+        except OSError as exc:
+            raise RuntimeError(
+                "کپی فایل خروجی انجام نشد؛ مسیر را بررسی کنید."
+            ) from exc
+        return str(target)
     def rename_active_document(self, new_raw_name: str):
         """تغییر نام رسمی سند به همراه بازنویسی و به‌روزرسانی کلید امنیتی."""
         doc = self.ensure_ready()
