@@ -20,6 +20,8 @@ try:  # اجرا به‌صورت پکیج
     )
     from .security import build_token, get_device_guid, verify_token
     from .document_export import ensure_extension, is_same_file
+    from .document_update import build_update_summary
+    from .undo import undo_group
 
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
@@ -36,6 +38,8 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
         WD_REPLACE_ALL,
     )
     from app.security import build_token, get_device_guid, verify_token
+    from app.document_update import build_update_summary
+    from app.undo import undo_group
 
 def _is_alive(word):
     """True اگر ارتباط با این نمونهٔ Word هنوز برقرار باشد."""
@@ -272,6 +276,51 @@ class WordEngine:
 
         return doc.Name
 
+
+    # ---------------------------------------------------------------- بروزرسانی
+    def update_document(self) -> str:
+        """بروزرسانی فیلدها، فهرست‌ها و نمایه‌های سند با یک مرحلهٔ Undo."""
+        doc = self.ensure_ready()
+        word = self.word
+
+        try:
+            with undo_group(word, "بروزرسانی فهرست و جداول", freeze_screen=True):
+                previous = word.Selection.Range
+
+                failed_field = doc.Fields.Update()  # ۰ یعنی همه موفق بودند
+
+                try:  # صفحه‌بندی دوباره تا شمارهٔ صفحهٔ فهرست‌ها درست شود
+                    doc.PrintPreview()
+                    doc.ClosePrintPreview()
+                except pywintypes.com_error:
+                    log.warning("PrintPreview انجام نشد", exc_info=True)
+
+                counts = {}
+                for name in ("TablesOfContents", "TablesOfFigures", "Indexes"):
+                    collection = getattr(doc, name)
+                    counts[name] = collection.Count
+                    for i in range(1, counts[name] + 1):
+                        collection.Item(i).Update()
+
+                try:  # برگرداندن مکان‌نما
+                    previous.Select()
+                    word.ActiveWindow.ScrollIntoView(previous)
+                except pywintypes.com_error:
+                    log.warning("برگرداندن مکان‌نما انجام نشد", exc_info=True)
+
+                fields = doc.Fields.Count
+        except pywintypes.com_error as exc:
+            raise RuntimeError(
+                "بروزرسانی سند انجام نشد؛ ارتباط با Word را بررسی کنید."
+            ) from exc
+
+        return build_update_summary(
+            fields=fields,
+            tocs=counts["TablesOfContents"],
+            figures=counts["TablesOfFigures"],
+            indexes=counts["Indexes"],
+            failed_field=failed_field,
+        )
     # ---------------------------------------------------------------- عملیات متنی
     def set_selection_red(self):
         """قرمز کردن متن انتخاب‌شده و ذخیرهٔ سند."""
