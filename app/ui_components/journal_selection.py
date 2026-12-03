@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 from tkinter import filedialog, messagebox
+from ..utils import get_category_path  # اضافه کن
+
 
 import customtkinter as ctk
 
@@ -88,9 +90,12 @@ def build_article_document(app, journal, form):
         r"[^A-Za-z0-9_-]+", "_", str(journal["id"])
     ).strip("_") or "journal"
 
+    default_dir = get_category_path("مقاله نگار")
+
     output_path = filedialog.asksaveasfilename(
         parent=app,
         title="ذخیره مقاله جدید",
+        initialdir=str(default_dir),
         initialfile=f"{safe_filename(form['title_fa'], f'Article_{safe_id}')}.docx",
         defaultextension=".docx",
         filetypes=[("Word Document", "*.docx")],
@@ -124,3 +129,4 @@ def build_article_document(app, journal, form):
             f"ساخت مقاله انجام نشد:\n{exc}",
             parent=app,
         )
+

@@ -1,12 +1,29 @@
 """اکشن‌های مربوط به مدیریت سند (Mixin رابط کاربری)."""
 
 from tkinter import filedialog, messagebox
-
+import subprocess
+from pathlib import Path
 import customtkinter as ctk
 
 
 class DocumentActions:
     """اکشن‌های سند؛ به‌صورت Mixin به‌همراه ctk.CTk استفاده می‌شود."""
+
+
+    def open_saved_files_action(self):
+        """باز کردن پوشه فایل‌های ذخیره شده در فایل اکسپلورر"""    
+        try:
+            from .utils import get_category_path
+            # پوشه اصلی نگارها
+            base_path = Path.home() / "Documents" / "نگارها"
+        
+            if not base_path.exists():
+                base_path.mkdir(parents=True, exist_ok=True)
+        
+            # باز کردن در Windows Explorer
+            subprocess.run(['explorer', str(base_path)], check=True)
+        except Exception as e:
+            messagebox.showerror("خطا", f"خطا در باز کردن پوشه: {str(e)}", parent=self)
 
     # ------------------------------------------------------------ اکشن‌ها
     def create_doc_action(self):
