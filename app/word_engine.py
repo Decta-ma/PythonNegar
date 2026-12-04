@@ -1,5 +1,6 @@
 """هستهٔ ارتباط با مایکروسافت ورد: تمام متدهای WordEngine."""
 
+import logging
 import shutil
 import json
 import uuid
@@ -7,6 +8,8 @@ from pathlib import Path
 
 import pywintypes
 import win32com.client
+
+log = logging.getLogger(__name__)
 
 try:  # اجرا به‌صورت پکیج
     from .config import (

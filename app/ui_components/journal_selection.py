@@ -3,16 +3,17 @@
 import re
 from pathlib import Path
 from tkinter import filedialog, messagebox
-from ..utils import get_category_path  # اضافه کن
-
 
 import customtkinter as ctk
 
 from ..journals.manager import get_journals
 from ..journals.template_builder import build_template
 from ..article.wizard import create_article
+from ..article.server_save import upload_article
+from ..utils import get_category_path
 
-def show_journal_selection(app):
+
+def show_journal_selection(app, tab):
     """فهرست نشریه‌ها را داخل محتوای پنجرهٔ اصلی نشان می‌دهد."""
 
     for widget in app.content.winfo_children():
@@ -64,11 +65,11 @@ def show_journal_selection(app):
         ctk.CTkButton(
             card,
             text="ساخت مقاله با این نشریه",
-            command=lambda item=journal: create_journal_article(app, item),
+            command=lambda item=journal: create_journal_article(app, tab, item),
         ).pack(anchor="e", padx=12, pady=12)
 
 
-def create_journal_article(app, journal):
+def create_journal_article(app, tab, journal):
     """اول فرم اطلاعات مقاله را نشان می‌دهد؛ با تأیید فرم، سند ساخته می‌شود."""
     from .article_form import show_article_form
 
@@ -83,7 +84,7 @@ def safe_filename(text, fallback="Article", max_len=80):
     return name[:max_len].strip(" .") or fallback
 
 
-def build_article_document(app, journal, form):
+def build_article_document(app, tab, journal, form):
     """سند Word را از قالب نشریه می‌سازد و با اطلاعات فرم پر می‌کند."""
 
     safe_id = re.sub(
@@ -129,4 +130,6 @@ def build_article_document(app, journal, form):
             f"ساخت مقاله انجام نشد:\n{exc}",
             parent=app,
         )
+    else:
+        upload_article(app, tab, form, output_path, app.engine.doc)
 
