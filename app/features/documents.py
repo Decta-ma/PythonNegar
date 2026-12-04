@@ -1,3 +1,5 @@
+from app.ui_components.export_menu import show_export_menu
+
 from ..registry import card, placeholder
 from ..ui_components.editing_settings import show_editing_settings_modal
 
@@ -22,6 +24,17 @@ def rename_doc(app):
 def open_saved_files(app):
     app.open_saved_files_action()
 
+@card(TAB, "بروزرسانی سند", "فیلدها، فهرست‌ها و شماره‌ها", order=70)
+def update_doc(app):
+    app.update_doc_action()
+
+
+# order=80 برای «همرسانی سند» رزرو شده (مرحلهٔ C)
+
+
+@card(TAB, "خروجی سند", "Word یا PDF", order=90, anchor=True)
+def export_doc(app, anchor):
+    show_export_menu(app, anchor)
 
 
 placeholder(TAB, "وضعیت سند", "نمایش اطلاعات و وضعیت سند", order=40)

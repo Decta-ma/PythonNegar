@@ -39,3 +39,10 @@ def is_same_file(a: str, b: str) -> bool:
     def norm(p: str) -> str:
         return os.path.normcase(os.path.abspath(p))
     return norm(a) == norm(b)
+
+def format_for_label(label: str) -> str:
+    """برچسب منو (مثلاً «PDF») را به کلید فرمت (مثلاً «pdf») تبدیل می‌کند."""
+    for fmt, info in EXPORT_FORMATS.items():
+        if info["label"] == label:
+            return fmt
+    raise ValueError(f"برچسب خروجی ناشناخته: {label!r}")

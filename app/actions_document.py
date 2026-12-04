@@ -3,6 +3,7 @@ import logging
 import os
 from tkinter import filedialog, messagebox
 from pathlib import Path
+from .document_export import EXPORT_FORMATS, ensure_extension, suggest_export_name
 import customtkinter as ctk
 
 
@@ -11,9 +12,6 @@ log = logging.getLogger(__name__)
 
 class DocumentActions:
     """اکشن‌های سند؛ به‌صورت Mixin به‌همراه ctk.CTk استفاده می‌شود."""
-
-
-
     def open_saved_files_action(self):
         """باز کردن پوشهٔ فایل‌های ذخیره‌شده در فایل اکسپلورر."""
         base_path = Path.home() / "Documents" / "نگارها"
@@ -74,6 +72,57 @@ class DocumentActions:
             self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
             messagebox.showerror("خطا در تغییر نام", str(e), parent=self)
 
+    def export_doc_action(self, fmt):
+        """گرفتن خروجی (docx یا pdf) از سند متصل."""
+        try:
+            doc = self.engine.ensure_ready()
+            info = EXPORT_FORMATS[fmt]
+
+            chosen = filedialog.asksaveasfilename(
+                parent=self,
+                title="مکان و نام خروجی را مشخص کنید",
+                initialfile=suggest_export_name(doc.Name, fmt),
+                defaultextension=info["ext"],
+                filetypes=[(info["label"], "*" + info["ext"])],
+            )
+            if not chosen:  # کاربر انصراف داد
+                return
+            out_path = str(ensure_extension(chosen, fmt))
+
+            self.update_status("در حال گرفتن خروجی...")
+            self.update_idletasks()
+
+            if fmt == "pdf":
+                result = self.engine.export_pdf(out_path)
+            else:
+                result = self.engine.export_docx_copy(out_path)
+
+            self.update_status("خروجی ساخته شد", is_connected=True, doc_name=doc.Name)
+            messagebox.showinfo("خروجی سند", f"فایل ساخته شد:\n{result}", parent=self)
+        except Exception as e:
+            log.exception("خطا در خروجی سند")
+            self.update_status("خطا در گرفتن خروجی", is_connected=False)
+            messagebox.showerror("خطا در خروجی", str(e), parent=self)
+
+
+    def update_doc_action(self):
+        """بروزرسانی فیلدها، فهرست‌ها و نمایه‌های سند متصل."""
+        try:
+            doc = self.engine.ensure_ready()
+
+            self.update_status("در حال بروزرسانی سند...")
+            self.update_idletasks()
+
+            message = self.engine.update_document()
+
+            self.update_status("سند بروزرسانی شد", is_connected=True, doc_name=doc.Name)
+            messagebox.showinfo("بروزرسانی سند", message, parent=self)
+        except Exception as e:
+            log.exception("خطا در بروزرسانی سند")
+            self.update_status("خطا در بروزرسانی سند", is_connected=False)
+            messagebox.showerror("خطا در بروزرسانی", str(e), parent=self)
+
+            
     def fix_spaces_action(self):
         try:
             msg = self.engine.fix_extra_spaces()

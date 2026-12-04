@@ -26,7 +26,7 @@ try:  # اجرا به‌صورت پکیج
     from .document_update import build_update_summary
     from .undo import undo_group
 
-except ImportError:  # اجرا به‌صورت اسکریپت مستقل
+except ImportError:
     import os
     import sys
     from app.document_export import ensure_extension, is_same_file
