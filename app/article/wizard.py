@@ -1,6 +1,8 @@
 from app.article.models import Author, Affiliation, ArticleInfo, UniversityType
 from app.article.validators import normalize_orcid
 from app.article.word_fill import fill_document
+from .config_builder import build_variables
+from .doc_variables import write_variables
 
 from .word_session import prepare_word, release_word, show_word
 
@@ -59,7 +61,9 @@ def create_article(engine, form, out_path, template_path):
         doc_name = engine.create_new_signed_doc(
             out_path, template_path=str(template_path)
         )
-        fill_document(engine.doc, info)  # آخرش doc.Save() دارد
+        
+        write_variables(engine.doc, build_variables(info)) 
+        fill_document(engine.doc, info)
         show_word(engine)
     finally:
         release_word(engine)  # ارجاع قدیمی دور ریخته شود (موفق یا خطا)

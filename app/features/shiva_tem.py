@@ -13,7 +13,7 @@ TAB = "شیوانگار"
     order=20,
 )
 def article_template(app):
-    show_journal_selection(app)
+    show_journal_selection(app, "shivanegar")
 
 
 @card(
