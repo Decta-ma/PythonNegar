@@ -9,9 +9,7 @@ from ..actions_auth import ACCOUNT_CARD
 
 TAB = "ابزارها"
 
-@card(TAB, "تنظیمات", "تنظیمات برنامه", order=10, anchor=True)
-def settings(app, anchor):
-    pass
+placeholder(TAB, "تنظیمات", "تنظیمات برنامه", order=10)
 
 
 @card(TAB, "راهنما", "راهنمای استفاده", order=20, anchor=True)

@@ -30,7 +30,6 @@ python main.py
 main.py                   نقطهٔ ورود
 requirements.txt          وابستگی‌های اجرا
 requirements-dev.txt      وابستگی‌های تست (شامل requirements.txt)
-try_fill.py               اسکریپت دستی: ساخت قالب ابتکار و پر کردن آن
 app/
 ├── ui.py                 پنجرهٔ اصلی، نوار تب‌ها، رسم کارت‌ها، قفل ورود
 ├── registry.py           نام تب‌ها و رجیستری کارت‌ها

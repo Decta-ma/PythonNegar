@@ -146,11 +146,6 @@ def show_bug_report(parent):
 
         def send_request():
             try:
-                headers = {
-                    "Accept": "application/json",
-                    "Authorization": f"Bearer {parent.auth_token}",
-                }
-
                 with open(file_path, "rb") as file:
                     response = parent.api_request(
                         "POST",

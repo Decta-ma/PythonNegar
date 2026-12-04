@@ -28,6 +28,7 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.actions_equation import EquationActions
     from app.ui_components.settings_btn import settings_btn
 
+from app.config import APP_VERSION
 import traceback
 import customtkinter as ctk
 import tkinter as tk
@@ -194,7 +195,7 @@ class LuxuryWordAssistant(
 
         ctk.CTkLabel(
             footer,
-            text="نسخهٔ نمایشی رابط کاربری — امضای اسناد فعال است",
+            text=f"مقاله‌نگار — نسخهٔ {APP_VERSION}",
             font=ctk.CTkFont(family="Vazirmatn", size=10),
             text_color=self.muted,
         ).pack(anchor="e")
