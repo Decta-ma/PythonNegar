@@ -1,6 +1,6 @@
 
 """اکشن‌های کارت «ویراستاری» (Mixin رابط کاربری)."""
-
+import threading
 from tkinter import messagebox
 
 import customtkinter as ctk
@@ -255,12 +255,49 @@ class EditingActions:
         include_footnotes=False,
         include_headers_footers=False,
     ):
-        """اجرای قواعد CSV روی انتخاب کاربر یا کل سند."""
+        """دریافت قواعد در پس‌زمینه و سپس اجرای آن‌ها روی thread اصلی."""
 
         if getattr(self, "_rules_running", False):
             return
 
         self._rules_running = True
+        self.update_status(f"{title}… دریافت قواعد از سرور")
+        result = {}
+
+        def fetch():
+            try:
+                result["ruleset"] = load_group(group)
+            except Exception as exc:
+                result["error"] = exc
+
+        worker = threading.Thread(target=fetch, daemon=True)
+        worker.start()
+
+        def wait():
+            if worker.is_alive():
+                self.after(100, wait)  # ۱۰۰ میلی‌ثانیه بعد دوباره چک کن
+            elif "error" in result:
+                self._rules_running = False
+                self._restore_connected_status()
+                messagebox.showerror("خطا", str(result["error"]), parent=self)
+            else:
+                self._apply_rule_group(
+                    result["ruleset"],
+                    title,
+                    include_footnotes,
+                    include_headers_footers,
+                )
+
+        wait()
+
+    def _apply_rule_group(
+        self,
+        ruleset,
+        title,
+        include_footnotes,
+        include_headers_footers,
+    ):
+        """اجرای قواعد CSV روی انتخاب کاربر یا کل سند."""
 
         try:
             doc, target_range = self._get_editing_range()
@@ -329,8 +366,6 @@ class EditingActions:
 
                 except Exception:
                     pass
-
-            ruleset = load_group(group)
 
             def progress(done, total):
                 if done % 3 == 0 or done == total:

@@ -8,6 +8,8 @@ from tkinter import messagebox
 from pathlib import Path
 from urllib.parse import quote, unquote
 
+from app import article
+
 
 # ==================================================
 # تنظیمات برنامه‌ها
@@ -138,6 +140,32 @@ def normalize_article(article):
         "original": article,
     }
 
+def version_path(path):
+    return path.with_name(path.name + ".ver")
+
+
+def backup_path(path):
+    """اولین نام آزاد برای نگه‌داشتن نسخهٔ قبلی."""
+    number = 1
+    while True:
+        candidate = path.with_name(f"{path.name}.{number}.bak")
+        if not candidate.exists():
+            return candidate
+        number += 1
+
+
+def read_version(path):
+    try:
+        return version_path(path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
+def write_version(path, version):
+    try:
+        version_path(path).write_text(version, encoding="utf-8")
+    except OSError:
+        pass  # دفعهٔ بعد دوباره پرسیده می‌شود
 
 # ==================================================
 # پنجره مدیریت مقاله‌ها
@@ -393,7 +421,7 @@ def show_current_articles(parent, app_name):
             text=f"{archived_label} ({len(get_archived_articles())})"
         )
 
-    def get_local_path(file_name):
+    def get_local_path(file_name, document_id):
 
         safe_name = os.path.basename(
             unquote(str(file_name))
@@ -402,8 +430,8 @@ def show_current_articles(parent, app_name):
         if not safe_name or safe_name in (".", ".."):
             raise ValueError("نام فایل دریافتی معتبر نیست.")
 
-        return SAVE_DIR / safe_name
-
+        return SAVE_DIR / str(int(document_id)) / safe_name
+    
     def show_error(message):
 
         def display():
@@ -441,12 +469,12 @@ def show_current_articles(parent, app_name):
     # Download File
     # ==================================================
 
-    def download_file(file_name, state):
+    def download_file(file_name, document_id, version, state):
 
         temp_path = None
 
         try:
-            local_path = get_local_path(file_name)
+            local_path = get_local_path(file_name, document_id)
 
             SAVE_DIR.mkdir(
                 parents=True,
@@ -496,7 +524,11 @@ def show_current_articles(parent, app_name):
             ):
                 raise ValueError("فایل دانلودشده خالی است.")
 
+            if local_path.is_file():  # ویرایش‌های محلی از بین نرود
+                os.replace(local_path, backup_path(local_path))
+
             os.replace(temp_path, local_path)
+            write_version(local_path, version)
 
             window.after(
                 0,
@@ -547,6 +579,7 @@ def show_current_articles(parent, app_name):
                 )
 
                 if response.status_code == 401:
+                    state["busy"] = False
                     return
 
                 response.raise_for_status()
@@ -570,7 +603,10 @@ def show_current_articles(parent, app_name):
                         "فیلد file در اطلاعات مقاله وجود ندارد."
                     )
 
-                local_path = get_local_path(file_name)
+                local_path = get_local_path(file_name, document_id)
+                version = str(
+                    document.get("updated_at") or article.get("date") or ""
+                )
 
                 def continue_open():
 
@@ -578,27 +614,40 @@ def show_current_articles(parent, app_name):
                         state["busy"] = False
                         return
 
-                    if local_path.is_file():
+                    exists = local_path.is_file()
+
+                    if exists and read_version(local_path) == version:
                         open_local_file(local_path)
                         state["busy"] = False
                         return
 
-                    answer = messagebox.askyesno(
-                        "دانلود مقاله",
-                        "فایل این مقاله روی سیستم شما وجود ندارد.\n\n"
-                        "آیا مایل به دانلود آن هستید؟",
-                        parent=window,
-                    )
+                    if exists:
+                        answer = messagebox.askyesnocancel(
+                            "نسخهٔ جدید",
+                            "نسخهٔ سرور تغییر کرده است. دانلود شود؟\n"
+                            "(فایل فعلی با پسوند bak نگه داشته می‌شود)\n\n"
+                            "«خیر» همان فایل روی سیستم را باز می‌کند.",
+                            parent=window,
+                        )
+                    else:
+                        answer = messagebox.askyesno(
+                            "دانلود مقاله",
+                            "فایل این مقاله روی سیستم شما وجود ندارد.\n\n"
+                            "آیا مایل به دانلود آن هستید؟",
+                            parent=window,
+                        )
 
                     if answer:
                         threading.Thread(
                             target=download_file,
-                            args=(file_name, state),
+                            args=(file_name, document_id, version, state),
                             daemon=True,
                         ).start()
-                    else:
-                        state["busy"] = False
+                        return
 
+                    if exists and answer is False:
+                        open_local_file(local_path)
+                    state["busy"] = False
                 window.after(0, continue_open)
 
             except Exception as error:
@@ -658,6 +707,13 @@ def show_current_articles(parent, app_name):
                 )
 
                 if response.status_code == 401:
+                    window.after(
+                        0,
+                        lambda: button.configure(
+                            state="normal",
+                            text="خروج از بایگانی" if old_status else "بایگانی",
+                        ) if button.winfo_exists() else None,
+                    )
                     return
 
                 response.raise_for_status()
