@@ -8,8 +8,6 @@ from tkinter import messagebox
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from app import article
-
 
 # ==================================================
 # تنظیمات برنامه‌ها
@@ -476,7 +474,7 @@ def show_current_articles(parent, app_name):
         try:
             local_path = get_local_path(file_name, document_id)
 
-            SAVE_DIR.mkdir(
+            local_path.parent.mkdir(
                 parents=True,
                 exist_ok=True,
             )
