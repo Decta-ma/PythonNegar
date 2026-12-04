@@ -30,8 +30,6 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
     import sys
     from app.document_export import ensure_extension, is_same_file
-    WD_EXPORT_OPTIMIZE_PRINT,
-    WD_EXPORT_PDF,
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from app.config import (
         VARIABLE_NAME,
