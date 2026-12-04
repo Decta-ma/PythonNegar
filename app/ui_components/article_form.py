@@ -158,11 +158,12 @@ class AuthorBlock(ctk.CTkFrame):
 class ArticlePage(ctk.CTkFrame):
     """صفحهٔ فرم مقاله. با تأیید، on_submit(form) صدا زده می‌شود."""
 
-    def __init__(self, master, app, journal, on_submit):
+    def __init__(self, master, app, journal, on_submit, tab):
         super().__init__(master, fg_color=PAGE_BG, corner_radius=0)
         self.app = app
         self.journal = journal
         self.on_submit = on_submit
+        self.tab = tab
         self.blocks = []
 
         top = ctk.CTkFrame(self, fg_color=ACCENT, corner_radius=0, height=58)
@@ -229,7 +230,7 @@ class ArticlePage(ctk.CTkFrame):
     def go_back(self):
         from .journal_selection import show_journal_selection
 
-        show_journal_selection(self.app)
+        show_journal_selection(self.app, self.tab)
 
     # ------------------------------------------------------------- نویسنده‌ها
     def add_author(self):
@@ -312,7 +313,7 @@ def _snapshot(widget):
         return None
 
 
-def show_article_form(app, journal, on_submit):
+def show_article_form(app, journal, on_submit, tab):
     """از نقطهٔ کلیک، دایره‌ای موجی گسترش می‌یابد و صفحهٔ فرم جای محتوا می‌نشیند."""
     content = app.content
     content.update_idletasks()
@@ -342,7 +343,7 @@ def show_article_form(app, journal, on_submit):
         for child in content.winfo_children():
             if child is not canvas:
                 child.destroy()
-        page = ArticlePage(content, app, journal, on_submit)
+        page = ArticlePage(content, app, journal, on_submit, tab)
         page.pack(fill="both", expand=True)
         canvas.destroy()
 
