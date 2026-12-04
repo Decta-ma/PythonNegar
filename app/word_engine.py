@@ -26,24 +26,20 @@ try:  # اجرا به‌صورت پکیج
     from .document_update import build_update_summary
     from .undo import undo_group
 
-except ImportError:
+except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
     import sys
-    from app.document_export import ensure_extension, is_same_file
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from app.config import (
+        WD_EXPORT_OPTIMIZE_PRINT,
+        WD_EXPORT_PDF,
         VARIABLE_NAME,
         WD_COLOR_RED,
         WD_FIND_CONTINUE,
         WD_DOCX,
         WD_REPLACE_ALL,
     )
-    from app.security import (
-        build_token,
-        create_signature,
-        get_device_guid,
-        verify_token,
-    )
+    from app.security import build_token, get_device_guid, verify_token
     from app.document_export import ensure_extension, is_same_file
     from app.document_update import build_update_summary
     from app.undo import undo_group
@@ -390,13 +386,6 @@ class WordEngine:
 
         for i in range(1, sources.Count + 1):
             source = sources.Item(i)
-
-            print("SOURCE:", source.Tag)
-            print("TITLE:", self._get_source_field(source, "Title"))
-            print("AUTHOR:", self._get_source_field(source, "Author"))
-            print("YEAR:", self._get_source_field(source, "Year"))
-            print("TYPE:", self._get_source_field(source, "SourceType"))
-            print("XML:", source.XML)
 
             result.append(
                 {

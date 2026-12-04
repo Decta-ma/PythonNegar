@@ -346,22 +346,16 @@ class CitationDialog(ctk.CTkToplevel):
             return
 
         try:
-            print("\n========== CITATION INSERT ==========")
-            print("Selected source:", self.selected_source)
-            print("Source tag:", self.selected_source.get("tag"))
 
             self.app.engine.insert_citation(
                 source_tag=self.selected_source["tag"],
                 parenthesized=self.parentheses_var.get(),
             )
-
-            print("Citation inserted successfully.")
             self.destroy()
 
         except Exception as exc:
-            print("\n========== CITATION ERROR ==========")
             traceback.print_exc()
-
+            
             self._show_error(f"خطا هنگام درج منبع:\n{type(exc).__name__}: {exc}")
 
     # ---------------------------------------------------------- errors
