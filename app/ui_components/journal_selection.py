@@ -1,6 +1,7 @@
 """رابط انتخاب نشریه و ساخت مقاله بر اساس قالب آن."""
 
 import re
+import uuid
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
@@ -110,7 +111,12 @@ def build_article_document(app, tab, journal, form):
         template_dir.mkdir(parents=True, exist_ok=True)
         template_path = template_dir / f"{safe_id}.dotx"
 
-        build_template(journal, template_path)
+        try:
+            build_template(journal, template_path)
+        except PermissionError:
+            # قالب قبلی در Word باز است؛ با نام تازه بساز
+            template_path = template_dir / f"{safe_id}_{uuid.uuid4().hex[:8]}.dotx"
+            build_template(journal, template_path)
 
         doc_name = create_article(app.engine, form, output_path, template_path)
 
