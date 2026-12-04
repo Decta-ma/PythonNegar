@@ -40,7 +40,13 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
         WD_DOCX,
         WD_REPLACE_ALL,
     )
-    from app.security import build_token, get_device_guid, verify_token
+    from app.security import (
+        build_token,
+        create_signature,
+        get_device_guid,
+        verify_token,
+    )
+    from app.document_export import ensure_extension, is_same_file
     from app.document_update import build_update_summary
     from app.undo import undo_group
 
