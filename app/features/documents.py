@@ -18,9 +18,15 @@ def connect_doc(app):
 def rename_doc(app):
     app.rename_doc_action()
 
+@card(TAB, "فایل‌های ساخته شده", "مشاهده فایل‌های ذخیره شده", order=65)
+def open_saved_files(app):
+    app.open_saved_files_action()
+
+
 
 placeholder(TAB, "وضعیت سند", "نمایش اطلاعات و وضعیت سند", order=40)
 placeholder(TAB, "ذخیرهٔ نسخه", "مدیریت نسخه‌های سند", order=50)
+
 
 
 @card(

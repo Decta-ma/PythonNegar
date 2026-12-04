@@ -1,5 +1,7 @@
 """هستهٔ ارتباط با مایکروسافت ورد: تمام متدهای WordEngine."""
 
+import logging
+import shutil
 import json
 import uuid
 from pathlib import Path
@@ -7,8 +9,12 @@ from pathlib import Path
 import pywintypes
 import win32com.client
 
+log = logging.getLogger(__name__)
+
 try:  # اجرا به‌صورت پکیج
     from .config import (
+        WD_EXPORT_OPTIMIZE_PRINT,
+        WD_EXPORT_PDF,
         VARIABLE_NAME,
         WD_COLOR_RED,
         WD_FIND_CONTINUE,
@@ -16,10 +22,16 @@ try:  # اجرا به‌صورت پکیج
         WD_REPLACE_ALL,
     )
     from .security import build_token, get_device_guid, verify_token
+    from .document_export import ensure_extension, is_same_file
+    from .document_update import build_update_summary
+    from .undo import undo_group
+
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     import os
     import sys
-
+    from app.document_export import ensure_extension, is_same_file
+    WD_EXPORT_OPTIMIZE_PRINT,
+    WD_EXPORT_PDF,
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from app.config import (
         VARIABLE_NAME,
@@ -29,6 +41,8 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
         WD_REPLACE_ALL,
     )
     from app.security import build_token, get_device_guid, verify_token
+    from app.document_update import build_update_summary
+    from app.undo import undo_group
 
 def _is_alive(word):
     """True اگر ارتباط با این نمونهٔ Word هنوز برقرار باشد."""
@@ -173,6 +187,48 @@ class WordEngine:
             raise RuntimeError("ارتباط با Word قطع شده است؛ دوباره متصل شوید.") from None
         return self.doc
 
+    # ---------------------------------------------------------------- خروجی
+    def export_pdf(self, out_path: str) -> str:
+        """خروجی PDF از سند متصل؛ سند اصلی تغییری نمی‌کند."""
+        doc = self.ensure_ready()
+        target = ensure_extension(out_path, "pdf")
+        try:
+            doc.ExportAsFixedFormat(
+                OutputFileName=str(target),
+                ExportFormat=WD_EXPORT_PDF,
+                OpenAfterExport=False,
+                OptimizeFor=WD_EXPORT_OPTIMIZE_PRINT,
+                DocStructureTags=True,
+                BitmapMissingFonts=True,
+            )
+        except pywintypes.com_error as exc:
+            raise RuntimeError(
+                "ساخت PDF انجام نشد.\n"
+                "مسیر را بررسی کنید و مطمئن شوید فایل در برنامهٔ دیگری باز نیست."
+            ) from exc
+        return str(target)
+
+    def export_docx_copy(self, out_path: str) -> str:
+        """کپی DOCX از سند متصل؛ سند باز و امضایش دست‌نخورده می‌ماند."""
+        doc = self.ensure_ready()
+        source = Path(doc.FullName)
+        target = ensure_extension(out_path, "docx")
+
+        if is_same_file(str(target), str(source)):
+            raise RuntimeError("مسیر خروجی نمی‌تواند همان سند فعلی باشد.")
+
+        try:
+            doc.Save()  # آخرین تغییرات روی دیسک باشد
+        except pywintypes.com_error as exc:
+            raise RuntimeError("ذخیرهٔ سند پیش از خروجی انجام نشد.") from exc
+
+        try:
+            shutil.copy2(source, target)
+        except OSError as exc:
+            raise RuntimeError(
+                "کپی فایل خروجی انجام نشد؛ مسیر را بررسی کنید."
+            ) from exc
+        return str(target)
     def rename_active_document(self, new_raw_name: str):
         """تغییر نام رسمی سند به همراه بازنویسی و به‌روزرسانی کلید امنیتی."""
         doc = self.ensure_ready()
@@ -223,6 +279,51 @@ class WordEngine:
 
         return doc.Name
 
+
+    # ---------------------------------------------------------------- بروزرسانی
+    def update_document(self) -> str:
+        """بروزرسانی فیلدها، فهرست‌ها و نمایه‌های سند با یک مرحلهٔ Undo."""
+        doc = self.ensure_ready()
+        word = self.word
+
+        try:
+            with undo_group(word, "بروزرسانی فهرست و جداول", freeze_screen=True):
+                previous = word.Selection.Range
+
+                failed_field = doc.Fields.Update()  # ۰ یعنی همه موفق بودند
+
+                try:  # صفحه‌بندی دوباره تا شمارهٔ صفحهٔ فهرست‌ها درست شود
+                    doc.PrintPreview()
+                    doc.ClosePrintPreview()
+                except pywintypes.com_error:
+                    log.warning("PrintPreview انجام نشد", exc_info=True)
+
+                counts = {}
+                for name in ("TablesOfContents", "TablesOfFigures", "Indexes"):
+                    collection = getattr(doc, name)
+                    counts[name] = collection.Count
+                    for i in range(1, counts[name] + 1):
+                        collection.Item(i).Update()
+
+                try:  # برگرداندن مکان‌نما
+                    previous.Select()
+                    word.ActiveWindow.ScrollIntoView(previous)
+                except pywintypes.com_error:
+                    log.warning("برگرداندن مکان‌نما انجام نشد", exc_info=True)
+
+                fields = doc.Fields.Count
+        except pywintypes.com_error as exc:
+            raise RuntimeError(
+                "بروزرسانی سند انجام نشد؛ ارتباط با Word را بررسی کنید."
+            ) from exc
+
+        return build_update_summary(
+            fields=fields,
+            tocs=counts["TablesOfContents"],
+            figures=counts["TablesOfFigures"],
+            indexes=counts["Indexes"],
+            failed_field=failed_field,
+        )
     # ---------------------------------------------------------------- عملیات متنی
     def set_selection_red(self):
         """قرمز کردن متن انتخاب‌شده و ذخیرهٔ سند."""

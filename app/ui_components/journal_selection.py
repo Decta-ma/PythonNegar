@@ -10,6 +10,7 @@ from ..journals.manager import get_journals
 from ..journals.template_builder import build_template
 from ..article.wizard import create_article
 from ..article.server_save import upload_article
+from ..utils import get_category_path
 
 def show_journal_selection(app, tab):
     """فهرست نشریه‌ها را داخل محتوای پنجرهٔ اصلی نشان می‌دهد."""
@@ -91,9 +92,12 @@ def build_article_document(app, tab, journal, form):
         r"[^A-Za-z0-9_-]+", "_", str(journal["id"])
     ).strip("_") or "journal"
 
+    default_dir = get_category_path("مقاله نگار")
+
     output_path = filedialog.asksaveasfilename(
         parent=app,
         title="ذخیره مقاله جدید",
+        initialdir=str(default_dir),
         initialfile=f"{safe_filename(form['title_fa'], f'Article_{safe_id}')}.docx",
         defaultextension=".docx",
         filetypes=[("Word Document", "*.docx")],

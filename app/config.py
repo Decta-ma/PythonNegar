@@ -14,6 +14,8 @@ WD_FIND_STOP = 0
 WD_FIND_CONTINUE = 1
 WD_REPLACE_ALL = 2
 WD_DOCX = 12
+WD_EXPORT_PDF = 17
+WD_EXPORT_OPTIMIZE_PRINT = 0
 
 # مسیر پیش‌فرض خروجی (اختیاری)
 DEFAULT_DOC_NAME = "مقاله.docx"
