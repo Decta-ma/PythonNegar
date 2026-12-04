@@ -61,8 +61,9 @@ def create_article(engine, form, out_path, template_path):
         doc_name = engine.create_new_signed_doc(
             out_path, template_path=str(template_path)
         )
+        
         write_variables(engine.doc, build_variables(info)) 
-        fill_document(engine.doc, info)  # آخرش doc.Save() دارد
+        fill_document(engine.doc, info)
         show_word(engine)
     finally:
         release_word(engine)  # ارجاع قدیمی دور ریخته شود (موفق یا خطا)

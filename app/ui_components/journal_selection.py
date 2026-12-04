@@ -63,7 +63,8 @@ def show_journal_selection(app, tab):
         ctk.CTkButton(
             card,
             text="ساخت مقاله با این نشریه",
-            command=lambda item=journal: create_journal_article(app, tab, item),        ).pack(anchor="e", padx=12, pady=12)
+            command=lambda item=journal: create_journal_article(app, tab, item),
+        ).pack(anchor="e", padx=12, pady=12)
 
 
 def create_journal_article(app, tab, journal):
