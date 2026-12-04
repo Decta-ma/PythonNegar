@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 Ebtekar_generated.dotx
 Ebtekar_generated.dotx
+build/
+dist/
+installer_output/
