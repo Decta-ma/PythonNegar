@@ -1088,31 +1088,16 @@ def show_current_articles(parent, app_name):
             )
 
         except requests.exceptions.RequestException as error:
-
-            window.after(
-                0,
-                lambda: show_error_page(
-                    f"خطا در ارتباط با سرور:\n{error}"
-                ),
-            )
+            msg = f"خطا در ارتباط با سرور:\n{error}"
+            window.after(0, lambda m=msg: show_error_page(m))
 
         except (ValueError, TypeError) as error:
-
-            window.after(
-                0,
-                lambda: show_error_page(
-                    f"پاسخ دریافتی از سرور معتبر نیست:\n{error}"
-                ),
-            )
+            msg = f"پاسخ دریافتی از سرور معتبر نیست:\n{error}"
+            window.after(0, lambda m=msg: show_error_page(m))
 
         except Exception as error:
-
-            window.after(
-                0,
-                lambda: show_error_page(
-                    f"خطا در دریافت مقاله‌ها:\n{error}"
-                ),
-            )
+            msg = f"خطا در دریافت مقاله‌ها:\n{error}"
+            window.after(0, lambda m=msg: show_error_page(m))
 
     # ==================================================
     # Start
