@@ -18,6 +18,8 @@ TAB_NAMES = [
     "ابزارها",
 ]
 
+HIDDEN_TABS = {"شیوانگار", "یزدنگار", "ازادنگار"}
+
 
 @dataclass(frozen=True)
 class Card:

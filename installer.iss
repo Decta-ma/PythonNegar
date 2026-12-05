@@ -7,7 +7,10 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
+MinVersion=10.0
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=installer_output
 OutputBaseFilename={#AppName}-Setup-{#AppVersion}
 Compression=lzma2
@@ -17,6 +20,15 @@ UninstallDisplayIcon={app}\{#AppName}.exe
 
 [Files]
 Source: "dist\{#AppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "fonts\Vazirmatn-Regular.ttf"; DestDir: "{commonfonts}"; FontInstall: "Vazirmatn"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\Vazirmatn-Bold.ttf"; DestDir: "{commonfonts}"; FontInstall: "Vazirmatn Bold"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\BZar.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Zar"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\BMitra.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Mitra"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\BNazanin.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Nazanin"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irlotus.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRLotus"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irlotusbold.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRLotus Bold"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irmitra.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRMitra"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irmitrabold.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRMitra Bold"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"

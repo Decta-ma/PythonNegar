@@ -8,3 +8,7 @@ Ebtekar_generated.dotx
 build/
 dist/
 installer_output/
+
+.venv38/
+build-win7/
+dist-win7/

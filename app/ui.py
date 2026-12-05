@@ -147,7 +147,10 @@ class LuxuryWordAssistant(
         self.tabs_canvas.bind("<Configure>", self._layout_tabs)
         self.tabs_frame.bind("<Configure>", self._layout_tabs)
 
-        self.tab_names = list(registry.TAB_NAMES)
+        self.tab_names = [
+            name for name in registry.TAB_NAMES
+            if name not in registry.HIDDEN_TABS
+        ]
         self.tab_buttons = {}
 
         for tab_name in self.tab_names:
