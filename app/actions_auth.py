@@ -1,7 +1,6 @@
 
 """ورود/خروج کاربر، ذخیره امن توکن (keyring) و مدیریت انقضای نشست."""
 
-import threading
 import requests
 import keyring
 import keyring.errors

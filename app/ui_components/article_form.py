@@ -53,6 +53,7 @@ def _make_entry(parent, lang):
     entry = ctk.CTkEntry(
         parent,
         height=34,
+        font=_font(13),
         justify="right" if lang == "fa" else "left",
         fg_color=ENTRY_BG,
         border_color=ENTRY_BORDER,

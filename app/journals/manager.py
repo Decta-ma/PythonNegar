@@ -1,6 +1,5 @@
 from importlib import import_module
 from pkgutil import iter_modules
-from pathlib import Path
 
 _REQUIRED = {
     "id", "name", "page", "fonts", "header", "styles"
@@ -15,9 +14,8 @@ def _is_journal_config(value):
 
 def get_journals():
     journals = {}
-    package_dir = Path(__file__).resolve().parent
 
-    for module_info in iter_modules([str(package_dir)]):
+    for module_info in iter_modules(import_module(__package__).__path__):
 
         if module_info.name in {
             "manager",

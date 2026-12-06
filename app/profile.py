@@ -1,7 +1,6 @@
 
 import customtkinter as ctk
 from tkinter import messagebox
-import requests
 import threading
 
 
@@ -17,10 +16,6 @@ def show_profile(parent):
     window.transient(parent)
     window.grab_set()
 
-    headers = {
-        "Accept": "application/json",
-        "Authorization": f"Bearer {parent.auth_token}",
-    }
 
     ctk.CTkLabel(
         window,
