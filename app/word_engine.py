@@ -30,6 +30,7 @@ except ImportError:
     import os
     import sys
     from app.document_export import ensure_extension, is_same_file
+
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from app.config import (
         VARIABLE_NAME,
@@ -47,6 +48,7 @@ except ImportError:
     from app.document_export import ensure_extension, is_same_file
     from app.document_update import build_update_summary
     from app.undo import undo_group
+
 
 def _is_alive(word):
     """True اگر ارتباط با این نمونهٔ Word هنوز برقرار باشد."""
@@ -116,10 +118,7 @@ class WordEngine:
         word = self.get_word_app(start_if_missing=True)
         if template_path:
             template_path = Path(template_path)
-            doc = word.Documents.Add(
-                Template=str(template_path),
-                NewTemplate=False
-            )
+            doc = word.Documents.Add(Template=str(template_path), NewTemplate=False)
         else:
             doc = word.Documents.Add()
 
@@ -187,7 +186,9 @@ class WordEngine:
         except pywintypes.com_error:
             self.word = None
             self.doc = None
-            raise RuntimeError("ارتباط با Word قطع شده است؛ دوباره متصل شوید.") from None
+            raise RuntimeError(
+                "ارتباط با Word قطع شده است؛ دوباره متصل شوید."
+            ) from None
         return self.doc
 
     # ---------------------------------------------------------------- خروجی
@@ -228,10 +229,9 @@ class WordEngine:
         try:
             shutil.copy2(source, target)
         except OSError as exc:
-            raise RuntimeError(
-                "کپی فایل خروجی انجام نشد؛ مسیر را بررسی کنید."
-            ) from exc
+            raise RuntimeError("کپی فایل خروجی انجام نشد؛ مسیر را بررسی کنید.") from exc
         return str(target)
+
     def rename_active_document(self, new_raw_name: str):
         """تغییر نام رسمی سند به همراه بازنویسی و به‌روزرسانی کلید امنیتی."""
         doc = self.ensure_ready()
@@ -282,7 +282,6 @@ class WordEngine:
 
         return doc.Name
 
-
     # ---------------------------------------------------------------- بروزرسانی
     def update_document(self) -> str:
         """بروزرسانی فیلدها، فهرست‌ها و نمایه‌های سند با یک مرحلهٔ Undo."""
@@ -327,6 +326,7 @@ class WordEngine:
             indexes=counts["Indexes"],
             failed_field=failed_field,
         )
+
     # ---------------------------------------------------------------- عملیات متنی
     def set_selection_red(self):
         """قرمز کردن متن انتخاب‌شده و ذخیرهٔ سند."""
@@ -420,33 +420,59 @@ class WordEngine:
         except Exception:
             return ""
 
+    def set_bibliography_style(self, style_name: str):
+        """تغییر سبک ارجاع‌دهی سند فعال."""
+
+        doc = self.ensure_ready()
+
+        if not style_name:
+            raise RuntimeError("سبک ارجاع‌دهی مشخص نشده است.")
+
+        try:
+            # اعمال سبک روی سند فعال
+            doc.Bibliography.BibliographyStyle = style_name
+
+            # به‌روزرسانی ارجاع‌ها و فیلدهای سند
+            doc.Fields.Update()
+
+            # ذخیره تغییرات
+            doc.Save()
+
+        except pywintypes.com_error as exc:
+            raise RuntimeError(
+                f"تغییر سبک ارجاع‌دهی به «{style_name}» انجام نشد. "
+                "ممکن است این سبک در Word نصب نباشد."
+            ) from exc
+
+        return True
+
     def insert_citation(self, source_tag: str, parenthesized: bool = True):
         """درج Citation واقعی Word در محل فعلی Cursor."""
 
         doc = self.ensure_ready()
 
         if not source_tag:
-         raise RuntimeError("منبعی برای درج انتخاب نشده است.")
+            raise RuntimeError("منبعی برای درج انتخاب نشده است.")
 
         selection = self.word.Selection
         range_ = selection.Range.Duplicate
 
-         # قرار دادن محل درج در انتهای Selection
+        # قرار دادن محل درج در انتهای Selection
         range_.Collapse(0)
 
-          # درج فیلد واقعی Citation در Word
+        # درج فیلد واقعی Citation در Word
         field = range_.Fields.Add(
-        Range=range_,
-        Type=96,  # wdFieldCitation
-        Text=source_tag,
+            Range=range_,
+            Type=96,  # wdFieldCitation
+            Text=source_tag,
         )
 
-         # انتقال Cursor به انتهای ارجاع
+        # انتقال Cursor به انتهای ارجاع
         end_position = field.Result.End
 
         selection.SetRange(
-          Start=end_position,
-          End=end_position,
+            Start=end_position,
+            End=end_position,
         )
 
         doc.Save()

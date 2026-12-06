@@ -20,9 +20,11 @@ def connect_doc(app):
 def rename_doc(app):
     app.rename_doc_action()
 
+
 @card(TAB, "فایل‌های ساخته شده", "مشاهده فایل‌های ذخیره شده", order=65)
 def open_saved_files(app):
     app.open_saved_files_action()
+
 
 @card(TAB, "بروزرسانی سند", "فیلدها، فهرست‌ها و شماره‌ها", order=70)
 def update_doc(app):
@@ -37,19 +39,16 @@ def export_doc(app, anchor):
     show_export_menu(app, anchor)
 
 
-placeholder(TAB, "وضعیت سند", "نمایش اطلاعات و وضعیت سند", order=40)
-placeholder(TAB, "ذخیرهٔ نسخه", "مدیریت نسخه‌های سند", order=50)
-
-
+placeholder(TAB, "وضعیت سند", "نمایش اطلاعات و وضعیت سند", order=50)
+placeholder(TAB, "ذخیرهٔ نسخه", "مدیریت نسخه‌های سند", order=60)
 
 @card(
     TAB,
     "ویراستاری",
     "ویرایش سند",
-    order=60,
+    order=40,
     anchor=True,
     settings=show_editing_settings_modal,
 )
 def editing(app, anchor):
     app.editing_menu_action(anchor)
-    

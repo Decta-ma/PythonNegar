@@ -21,6 +21,10 @@ def citation(app, anchor):
     show_citation_dialog(app, anchor)
 
 
-placeholder(TAB, "کتاب‌نامه", "ساخت فهرست منابع", order=40)
-placeholder(TAB, "سبک ارجاع‌دهی", "تنظیم شیوهٔ استناد", order=50)
+@card(TAB, "سبک ارجاع‌دهی", "تنظیم شیوهٔ استناد", order=40, anchor=True)
+def citation_dropdown(app, anchor):
+    app.citation_style_menu_action(anchor)
+
+
+placeholder(TAB, "کتاب‌نامه", "ساخت فهرست منابع", order=50)
 placeholder(TAB, "به‌روزرسانی منابع", "بازسازی ارجاعات سند", order=60)

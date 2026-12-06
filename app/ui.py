@@ -11,6 +11,7 @@ try:  # اجرا به‌صورت پکیج
     from .actions_footnote import FootnoteActions
     from .actions_auth import AuthActions, PUBLIC_CARDS
     from .ui_components.settings_btn import settings_btn
+    from .actions_citation import CitationActions
    
     
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
@@ -27,6 +28,7 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.actions_auth import AuthActions, PUBLIC_CARDS 
     from app.actions_equation import EquationActions
     from app.ui_components.settings_btn import settings_btn
+    from app.actions_citation import CitationActions
 
 import traceback
 import customtkinter as ctk
@@ -45,6 +47,7 @@ class LuxuryWordAssistant(
     EditingActions,
     FootnoteActions,
     AuthActions,
+    CitationActions,
 ):
     def __init__(self):
         super().__init__()
