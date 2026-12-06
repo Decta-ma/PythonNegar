@@ -1,6 +1,12 @@
 #define AppName "PythonNegar"
 #define AppVersion "1.0.0"
-
+#ifdef X86
+  #define DistDir "dist-win7-32"
+  #define Suffix "win7-x86"
+#else
+  #define DistDir "dist-win7"
+  #define Suffix "win7"
+#endif
 [Setup]
 AppId={{7B0E3C52-9A4D-4F6B-8E1A-2C5D9F4A6B31}
 AppName={#AppName}
@@ -9,17 +15,19 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 PrivilegesRequired=admin
 MinVersion=6.1sp1
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+#ifndef X86
+    ArchitecturesAllowed=x64compatible
+    ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 OutputDir=installer_output
-OutputBaseFilename={#AppName}-Setup-{#AppVersion}-win7
+OutputBaseFilename={#AppName}-Setup-{#AppVersion}-{#Suffix}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayIcon={app}\{#AppName}.exe
 
 [Files]
-Source: "dist-win7\{#AppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#DistDir}\{#AppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "fonts\Vazirmatn-Regular.ttf"; DestDir: "{commonfonts}"; FontInstall: "Vazirmatn"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "fonts\Vazirmatn-Bold.ttf"; DestDir: "{commonfonts}"; FontInstall: "Vazirmatn Bold"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "fonts\BZar.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Zar"; Flags: onlyifdoesntexist uninsneveruninstall
