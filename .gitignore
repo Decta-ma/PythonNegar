@@ -5,3 +5,15 @@ __pycache__/
 .pytest_cache/
 Ebtekar_generated.dotx
 Ebtekar_generated.dotx
+build/
+dist/
+installer_output/
+
+.venv38/
+build-win7/
+dist-win7/
+
+dist-win7-32/
+build-win7-32/
+.venv38-32/
+installer_output/

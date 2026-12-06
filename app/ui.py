@@ -30,12 +30,13 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.ui_components.settings_btn import settings_btn
     from app.actions_citation import CitationActions
 
+from app.config import APP_VERSION
 import traceback
 import customtkinter as ctk
 import tkinter as tk
 import pythoncom
+ctk.ThemeManager.theme["CTkFont"]["family"] = theme.FONT_FAMILY
 
-# ثبت همهٔ کارت‌ها (هر فایل در app/features/ خودش را ثبت می‌کند)
 features.load_all()
 
 class LuxuryWordAssistant(
@@ -149,7 +150,10 @@ class LuxuryWordAssistant(
         self.tabs_canvas.bind("<Configure>", self._layout_tabs)
         self.tabs_frame.bind("<Configure>", self._layout_tabs)
 
-        self.tab_names = list(registry.TAB_NAMES)
+        self.tab_names = [
+            name for name in registry.TAB_NAMES
+            if name not in registry.HIDDEN_TABS
+        ]
         self.tab_buttons = {}
 
         for tab_name in self.tab_names:
@@ -197,7 +201,7 @@ class LuxuryWordAssistant(
 
         ctk.CTkLabel(
             footer,
-            text="نسخهٔ نمایشی رابط کاربری — امضای اسناد فعال است",
+            text=f"مقاله‌نگار — نسخهٔ {APP_VERSION}",
             font=ctk.CTkFont(family="Vazirmatn", size=10),
             text_color=self.muted,
         ).pack(anchor="e")

@@ -1,0 +1,41 @@
+#define AppName "PythonNegar"
+#define AppVersion "1.0.0"
+
+[Setup]
+AppId={{7B0E3C52-9A4D-4F6B-8E1A-2C5D9F4A6B31}
+AppName={#AppName}
+AppVersion={#AppVersion}
+DefaultDirName={autopf}\{#AppName}
+DefaultGroupName={#AppName}
+PrivilegesRequired=admin
+MinVersion=10.0
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=installer_output
+OutputBaseFilename={#AppName}-Setup-{#AppVersion}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+UninstallDisplayIcon={app}\{#AppName}.exe
+
+[Files]
+Source: "dist\{#AppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "fonts\Vazirmatn-Regular.ttf"; DestDir: "{commonfonts}"; FontInstall: "Vazirmatn"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\Vazirmatn-Bold.ttf"; DestDir: "{commonfonts}"; FontInstall: "Vazirmatn Bold"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\BZar.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Zar"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\BMitra.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Mitra"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\BNazanin.ttf"; DestDir: "{commonfonts}"; FontInstall: "B Nazanin"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irlotus.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRLotus"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irlotusbold.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRLotus Bold"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irmitra.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRMitra"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\irmitrabold.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRMitra Bold"; Flags: onlyifdoesntexist uninsneveruninstall
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"
+
+[Icons]
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#AppName}.exe"; Description: "Run {#AppName}"; Flags: nowait postinstall skipifsilent

@@ -1,0 +1,6 @@
+customtkinter==5.2.2
+pywin32==306
+pillow==10.4.0
+requests==2.32.3
+keyring==25.5.0
+pyinstaller==5.13.2
