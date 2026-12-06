@@ -33,8 +33,8 @@ import traceback
 import customtkinter as ctk
 import tkinter as tk
 import pythoncom
+ctk.ThemeManager.theme["CTkFont"]["family"] = theme.FONT_FAMILY
 
-# ثبت همهٔ کارت‌ها (هر فایل در app/features/ خودش را ثبت می‌کند)
 features.load_all()
 
 class LuxuryWordAssistant(
