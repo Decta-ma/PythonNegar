@@ -297,7 +297,7 @@ class LuxuryWordAssistant(
                 corner_radius=8,
                 font=ctk.CTkFont(
                     family="Vazirmatn",
-                    size=10,
+                    size=11,
                     weight="bold",
                 ),
                 fg_color=(self.blue if tab_name == "مقاله‌نگار" else "transparent"),
@@ -473,6 +473,7 @@ class LuxuryWordAssistant(
             self.tabs_right.grid_remove()
 
     # ------------------------------------------------------------ تب‌ها و کارت‌ها
+
     def show_tab(self, tab_name):
         self.current_tab = tab_name
 
@@ -505,6 +506,7 @@ class LuxuryWordAssistant(
 
         for index, item in enumerate(registry.cards_for(tab_name)):
             title, subtitle = item.title, item.subtitle
+
             active = item.command is not None and (
                 logged_in or item.title in PUBLIC_CARDS
             )
@@ -519,44 +521,56 @@ class LuxuryWordAssistant(
                 corner_radius=12,
                 border_width=1,
                 border_color=(theme.ACTIVE_ACCENT if active else theme.DISABLED_BORDER),
-                height=96,
+                height=82,
             )
             card.grid(
                 row=index,
                 column=0,
                 padx=3,
-                pady=5,
+                pady=4,
                 sticky="ew",
             )
             card.grid_propagate(False)
+
             self.card_widgets[title] = card
 
-            ctk.CTkLabel(
+            # ردیف عنوان و آیکون
+            header = ctk.CTkFrame(
                 card,
-                text="\u25a6",
-                font=ctk.CTkFont(size=22, weight="bold"),
-                text_color=accent,
-            ).pack(anchor="e", padx=10, pady=(7, 0))
+                fg_color="transparent",
+            )
+            header.pack(fill="x", padx=10, pady=(8, 0))
 
             ctk.CTkLabel(
-                card,
+                header,
+                text="\u25a6",
+                font=ctk.CTkFont(size=20, weight="bold"),
+                text_color=accent,
+            ).pack(side="right", padx=(14, 0))
+
+            ctk.CTkLabel(
+                header,
                 text=title,
                 font=ctk.CTkFont(
                     family="Vazirmatn",
-                    size=12,
+                    size=14,
                     weight="bold",
                 ),
                 text_color=accent,
-            ).pack(anchor="e", padx=10, pady=(1, 0))
+            ).pack(side="right")
 
+            # توضیحات کارت
             ctk.CTkLabel(
                 card,
                 text=subtitle,
-                font=ctk.CTkFont(family="Vazirmatn", size=9),
+                font=ctk.CTkFont(
+                    family="Vazirmatn",
+                    size=9,
+                ),
                 text_color=subtitle_color,
                 wraplength=230,
                 justify="right",
-            ).pack(anchor="e", padx=10, pady=(1, 6))
+            ).pack(anchor="e", padx=10, pady=(3, 5))
 
             card.configure(cursor="hand2" if active else "arrow")
 
@@ -567,9 +581,16 @@ class LuxuryWordAssistant(
                 for child in card.winfo_children():
                     child.configure(cursor="hand2")
                     child.bind("<Button-1>", invoke)
+
+                    for nested in child.winfo_children():
+                        nested.configure(cursor="hand2")
+                        nested.bind("<Button-1>", invoke)
             else:
                 for child in card.winfo_children():
                     child.configure(cursor="arrow")
+
+                    for nested in child.winfo_children():
+                        nested.configure(cursor="arrow")
 
             if item.settings is not None and active:
                 settings_btn(
