@@ -1,14 +1,11 @@
-
-"""مدیریت پنل شناور PythonNegar و اتصال آن به Microsoft Word."""
+"""مدیریت پنل PythonNegar و اتصال پنجرهٔ آن به Microsoft Word."""
 
 import ctypes
-import time
 from ctypes import wintypes
 
-import customtkinter as ctk
 import win32con
-import win32com.client
 import win32gui
+import win32com.client
 
 
 # --------------------------------------------------
@@ -25,14 +22,8 @@ WORD_WINDOW_CLASS = "OpusApp"
 WORD_MAXIMIZED = 1
 
 POLL_INTERVAL = 100
-
-# DWM
 DWMWA_EXTENDED_FRAME_BOUNDS = 9
 
-
-# --------------------------------------------------
-# محدوده واقعی پنجره Word
-# --------------------------------------------------
 
 class RECT(ctypes.Structure):
     _fields_ = [
@@ -43,33 +34,37 @@ class RECT(ctypes.Structure):
     ]
 
 
-def open_word_maximized():
-    """اجرای Word در حالت Maximize."""
+def open_word_maximized(word=None):
+    """اجرای Word یا استفاده از نمونهٔ موجود و Maximize کردن آن."""
+    if word is None:
+        try:
+            word = win32com.client.GetActiveObject("Word.Application")
+        except Exception:
+            word = win32com.client.Dispatch("Word.Application")
 
-    word = win32com.client.Dispatch("Word.Application")
     word.Visible = True
     word.WindowState = WORD_MAXIMIZED
-
     return word
 
 
 def get_word_hwnd():
-    """دریافت HWND پنجره اصلی Word."""
-
+    """دریافت HWND پنجرهٔ اصلی Word."""
     return win32gui.FindWindow(WORD_WINDOW_CLASS, None)
 
 
 def get_word_rect(hwnd):
-    """دریافت محدوده قابل مشاهده پنجره Word."""
-
+    """دریافت محدودهٔ قابل مشاهدهٔ پنجرهٔ Word با fallback."""
     rect = RECT()
 
-    result = ctypes.windll.dwmapi.DwmGetWindowAttribute(
-        hwnd,
-        DWMWA_EXTENDED_FRAME_BOUNDS,
-        ctypes.byref(rect),
-        ctypes.sizeof(rect),
-    )
+    try:
+        result = ctypes.windll.dwmapi.DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            ctypes.byref(rect),
+            ctypes.sizeof(rect),
+        )
+    except (AttributeError, OSError):
+        result = -1
 
     if result != 0:
         left, top, right, bottom = win32gui.GetWindowRect(hwnd)
@@ -82,20 +77,13 @@ def get_word_rect(hwnd):
     return left, top, right - left, bottom - top
 
 
-# --------------------------------------------------
-# جایگیری پنل
-# --------------------------------------------------
-
 def place_panel(panel, hwnd):
-    """تنظیم موقعیت و ابعاد پنل نسبت به Word."""
+    """تنظیم موقعیت و ابعاد پنل نسبت به پنجرهٔ Word."""
+    if not win32gui.IsWindow(hwnd):
+        return
 
     x, y, width, height = get_word_rect(hwnd)
-
-    panel_width = (
-        EXPANDED_WIDTH if panel.expanded
-        else COLLAPSED_WIDTH
-    )
-
+    panel_width = EXPANDED_WIDTH if panel.expanded else COLLAPSED_WIDTH
     panel_height = height - TOP_OFFSET - BOTTOM_OFFSET
 
     if panel_height <= 0:
@@ -108,45 +96,27 @@ def place_panel(panel, hwnd):
     )
 
 
-# --------------------------------------------------
-# باز و بسته کردن پنل
-# --------------------------------------------------
-
-def toggle_panel(panel, hwnd, button):
-    """تغییر وضعیت پنل بین حالت باز و بسته."""
-
+def toggle_panel(panel, hwnd):
+    """باز و بسته کردن پنل و تنظیم دوبارهٔ اندازهٔ آن."""
     panel.expanded = not panel.expanded
 
     if panel.expanded:
-        panel.content_frame.pack(
-            side="left",
-            fill="both",
-            expand=True,
-        )
-
-        button.configure(text="▶")
-
+        panel.content_frame.pack(side="left", fill="both", expand=True)
+        panel.toggle_button.configure(text="◀")
     else:
         panel.content_frame.pack_forget()
-        button.configure(text="◀")
+        panel.toggle_button.configure(text="▶")
 
     place_panel(panel, hwnd)
 
 
-# --------------------------------------------------
-# اتصال پنل به Word
-# --------------------------------------------------
-
 def attach_to_word(panel, word_hwnd):
-    """تنظیم پنجره Word به عنوان Owner پنل."""
-
+    """قرار دادن پنجرهٔ Word به‌عنوان Owner پنل؛ بدون SetParent."""
     panel.update_idletasks()
+    panel_hwnd = panel.winfo_id()
 
-    panel_hwnd = (
-        win32gui.GetParent(panel.winfo_id())
-        or panel.winfo_id()
-    )
-
+    # در ویندوز ۶۴ بیتی، SetWindowLongPtr در دسترس است؛
+    # pywin32 نیز SetWindowLong را برای HWND پشتیبانی می‌کند.
     win32gui.SetWindowLong(
         panel_hwnd,
         win32con.GWL_HWNDPARENT,
@@ -154,136 +124,45 @@ def attach_to_word(panel, word_hwnd):
     )
 
 
-# --------------------------------------------------
-# دنبال کردن وضعیت Word
-# --------------------------------------------------
-
 def follow_word(panel, word_hwnd):
-    """هماهنگ کردن موقعیت و وضعیت پنل با Word."""
+    """همگام‌سازی موقعیت پنل با Word و مدیریت minimize/restore."""
+    try:
+        if not panel.winfo_exists():
+            return
+    except Exception:
+        return
 
     if not win32gui.IsWindow(word_hwnd):
         panel.destroy()
         return
 
-    if not win32gui.IsWindowVisible(word_hwnd):
+    if not win32gui.IsWindowVisible(word_hwnd) or win32gui.IsIconic(word_hwnd):
         if panel.winfo_viewable():
             panel.withdraw()
-
-    elif win32gui.IsIconic(word_hwnd):
-        if panel.winfo_viewable():
-            panel.withdraw()
-
     else:
         if not panel.winfo_viewable():
             panel.deiconify()
-
         place_panel(panel, word_hwnd)
 
-    panel.after(
-        POLL_INTERVAL,
-        follow_word,
-        panel,
-        word_hwnd,
-    )
+    panel.after(POLL_INTERVAL, follow_word, panel, word_hwnd)
 
 
-# --------------------------------------------------
-# ساخت رابط آزمایشی پنل
-# --------------------------------------------------
+def start_docking(panel, word):
+    """آماده‌سازی Word، اتصال پنل و شروع پایش پنجره."""
+    open_word_maximized(word)
 
-def run_panel_test():
-    """اجرای پنل برای آزمایش اتصال به Word."""
+    def try_attach():
+        if not panel.winfo_exists():
+            return
 
-    open_word_maximized()
-    time.sleep(2)
+        hwnd = get_word_hwnd()
+        if not hwnd:
+            panel.after(250, try_attach)
+            return
 
-    hwnd = get_word_hwnd()
+        panel.word_hwnd = hwnd
+        place_panel(panel, hwnd)
+        attach_to_word(panel, hwnd)
+        follow_word(panel, hwnd)
 
-    if not hwnd:
-        raise RuntimeError("پنجره Word پیدا نشد.")
-
-    panel = ctk.CTk()
-    panel.overrideredirect(True)
-
-    panel.expanded = True
-
-    panel.configure(fg_color="#0A1124")
-
-    # نوار کنترلی عمودی
-    panel.toggle_strip = ctk.CTkFrame(
-        panel,
-        width=COLLAPSED_WIDTH,
-        corner_radius=0,
-        fg_color="#101D3F",
-    )
-
-    panel.toggle_strip.pack(
-        side="left",
-        fill="y",
-    )
-
-    panel.toggle_strip.pack_propagate(False)
-
-    toggle = ctk.CTkButton(
-        panel.toggle_strip,
-        text="▶",
-        width=COLLAPSED_WIDTH,
-        height=45,
-        corner_radius=0,
-        fg_color="transparent",
-        hover_color="#2563EB",
-        command=lambda: toggle_panel(
-            panel,
-            hwnd,
-            toggle,
-        ),
-    )
-
-    toggle.pack(
-        side="top",
-        fill="x",
-    )
-
-    # محتوای اصلی پنل
-    panel.content_frame = ctk.CTkFrame(
-        panel,
-        corner_radius=0,
-        fg_color="#0A1124",
-    )
-
-    panel.content_frame.pack(
-        side="left",
-        fill="both",
-        expand=True,
-    )
-
-    # محتوای آزمایشی
-    ctk.CTkLabel(
-        panel.content_frame,
-        text="مقاله‌نگار",
-        font=("Tahoma", 22, "bold"),
-    ).pack(pady=30)
-
-    ctk.CTkLabel(
-        panel.content_frame,
-        text="دستیار قالب‌بندی و نگارش اسناد دانشگاهی",
-        wraplength=270,
-    ).pack(pady=10)
-
-    ctk.CTkButton(
-        panel.content_frame,
-        text="Close",
-        command=panel.destroy,
-    ).pack(pady=20)
-
-    # اتصال و نمایش
-    place_panel(panel, hwnd)
-    attach_to_word(panel, hwnd)
-
-    follow_word(panel, hwnd)
-
-    panel.mainloop()
-
-
-if __name__ == "__main__":
-    run_panel_test()
+    panel.after(500, try_attach)
