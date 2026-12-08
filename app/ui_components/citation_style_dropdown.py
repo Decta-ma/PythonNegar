@@ -20,7 +20,10 @@ class CitationStyleDropdown:
         self._window = None
         self._scrollable_frame = None
 
-        # اندازه‌های بهینه منو
+        self._click_binding_id = None
+        self._app_unmap_binding_id = None
+
+        # اندازه‌های منو
         self.max_height = int(240 * self.scale)
         self.item_height = int(30 * self.scale)
         self.menu_width = int(220 * self.scale)
@@ -80,10 +83,7 @@ class CitationStyleDropdown:
         min_x = app_x + margin
         max_x = app_x + app_width - width - margin
 
-        # ابتدا لبه راست منو با کارت تراز می‌شود
         x = anchor_x + anchor_width - width
-
-        # اگر از محدوده برنامه خارج شد، به داخل منتقل می‌شود
         x = max(min_x, min(x, max_x))
 
         # بررسی فضای پایین و بالای کارت
@@ -126,16 +126,23 @@ class CitationStyleDropdown:
         self._window.lift()
         self._window.focus_force()
 
-        self.app.bind(
+        # ثبت رویداد کلیک خارج از منو
+        self._click_binding_id = self.app.bind(
             "<Button-1>",
             self._on_app_click,
+            add="+",
+        )
+
+        # بستن منو هنگام مخفی شدن پنجره اصلی
+        self._app_unmap_binding_id = self.app.bind(
+            "<Unmap>",
+            self._on_app_unmap,
             add="+",
         )
 
     def _render(self, width, height):
         """ساخت قاب اصلی و ناحیه اسکرول منو."""
 
-        # قاب اصلی با حاشیه ظریف
         outer_frame = ctk.CTkFrame(
             self._window,
             fg_color=self.background_color,
@@ -143,6 +150,7 @@ class CitationStyleDropdown:
             border_width=1,
             border_color=self.border_color,
         )
+
         outer_frame.pack(
             fill="both",
             expand=True,
@@ -161,6 +169,7 @@ class CitationStyleDropdown:
             scrollbar_button_hover_color="#8195B8",
             scrollbar_fg_color="transparent",
         )
+
         self._scrollable_frame.pack(
             fill="both",
             expand=True,
@@ -168,9 +177,7 @@ class CitationStyleDropdown:
             pady=int(5 * self.scale),
         )
 
-        # ساخت گزینه‌های منو
         self._create_items()
-
         self._scrollable_frame.update_idletasks()
 
     def _create_items(self):
@@ -228,8 +235,17 @@ class CitationStyleDropdown:
         self._alive = False
         self.is_open = False
 
-        # حذف رویداد کلیک ثبت‌شده برای این منو
-        if getattr(self, "_click_binding_id", None):
+        self._destroy_window()
+
+    def _destroy_window(self):
+        """پاک‌سازی پنجره و رویدادهای ثبت‌شده."""
+
+        self._alive = False
+        self._closing = False
+        self.is_open = False
+
+        # حذف رویداد کلیک
+        if self._click_binding_id:
             try:
                 self.app.unbind(
                     "<Button-1>",
@@ -239,6 +255,18 @@ class CitationStyleDropdown:
                 pass
 
             self._click_binding_id = None
+
+        # حذف رویداد مخفی شدن پنجره
+        if self._app_unmap_binding_id:
+            try:
+                self.app.unbind(
+                    "<Unmap>",
+                    self._app_unmap_binding_id,
+                )
+            except tk.TclError:
+                pass
+
+            self._app_unmap_binding_id = None
 
         if self._window is not None:
             try:
@@ -286,3 +314,12 @@ class CitationStyleDropdown:
 
         except tk.TclError:
             self.close()
+
+    def _on_app_unmap(self, event):
+        """بستن منو هنگام مخفی یا Minimize شدن پنجره اصلی."""
+
+        if event.widget is not self.app:
+            return
+
+        if self.is_open:
+            self._destroy_window()
