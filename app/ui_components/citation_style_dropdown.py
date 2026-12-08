@@ -20,11 +20,11 @@ class CitationStyleDropdown:
         self._window = None
         self._scrollable_frame = None
 
-        # اندازه‌های منو
-        self.max_height = int(300 * self.scale)
-        self.item_height = int(36 * self.scale)
-        self.menu_width = int(270 * self.scale)
-        self.corner_radius = int(14 * self.scale)
+        # اندازه‌های بهینه منو
+        self.max_height = int(240 * self.scale)
+        self.item_height = int(30 * self.scale)
+        self.menu_width = int(220 * self.scale)
+        self.corner_radius = int(10 * self.scale)
 
         # رنگ‌ها
         self.background_color = "#101D3F"
@@ -76,12 +76,14 @@ class CitationStyleDropdown:
         )
         height = max(1, height)
 
-        # تراز کردن لبه راست منو با لبه راست کارت
-        x = anchor_x + anchor_width - width
-
+        # قرارگیری منو در محدوده داخلی برنامه
         min_x = app_x + margin
         max_x = app_x + app_width - width - margin
 
+        # ابتدا لبه راست منو با کارت تراز می‌شود
+        x = anchor_x + anchor_width - width
+
+        # اگر از محدوده برنامه خارج شد، به داخل منتقل می‌شود
         x = max(min_x, min(x, max_x))
 
         # بررسی فضای پایین و بالای کارت
@@ -151,8 +153,8 @@ class CitationStyleDropdown:
         # ناحیه قابل اسکرول
         self._scrollable_frame = ctk.CTkScrollableFrame(
             outer_frame,
-            width=width - int(24 * self.scale),
-            height=height - int(24 * self.scale),
+            width=width - int(16 * self.scale),
+            height=height - int(16 * self.scale),
             fg_color="transparent",
             corner_radius=0,
             scrollbar_button_color="#526487",
@@ -162,8 +164,8 @@ class CitationStyleDropdown:
         self._scrollable_frame.pack(
             fill="both",
             expand=True,
-            padx=int(7 * self.scale),
-            pady=int(7 * self.scale),
+            padx=int(5 * self.scale),
+            pady=int(5 * self.scale),
         )
 
         # ساخت گزینه‌های منو
@@ -188,21 +190,21 @@ class CitationStyleDropdown:
                 text=title,
                 font=(
                     "Vazirmatn",
-                    max(11, int(12 * self.scale)),
+                    max(10, int(10.5 * self.scale)),
                 ),
                 text_color=self.text_color,
                 fg_color="transparent",
                 hover_color=self.hover_color,
-                corner_radius=int(8 * self.scale),
+                corner_radius=int(6 * self.scale),
                 height=self.item_height,
                 anchor="e",
-                command=lambda selected=item_value: (self._select_item(selected)),
+                command=lambda selected=item_value: self._select_item(selected),
             )
 
             button.pack(
                 fill="x",
-                padx=int(4 * self.scale),
-                pady=int(2 * self.scale),
+                padx=int(3 * self.scale),
+                pady=int(1 * self.scale),
             )
 
     def _select_item(self, item):
