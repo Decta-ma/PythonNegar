@@ -118,8 +118,8 @@ class LuxuryWordAssistant(
         self.open_button = ctk.CTkButton(
             self.toggle_strip,
             text="‹",
-            width=20,
-            height=26,
+            width=26,
+            height=32,
             corner_radius=8,
             font=ctk.CTkFont(size=14),
             fg_color="transparent",
@@ -158,128 +158,80 @@ class LuxuryWordAssistant(
         )
 
         # --------------------------------------------------
-        # سربرگ
+        # سربرگ فشرده
         # --------------------------------------------------
 
         header = ctk.CTkFrame(
             root,
             fg_color=self.panel,
             corner_radius=14,
+            height=52,
         )
+        header.pack(
+            fill="x",
+            padx=8,
+            pady=(8, 5),
+        )
+        header.pack_propagate(False)
 
+        # دکمه جمع کردن در سمت چپ
         self.close_button = ctk.CTkButton(
             header,
             text="✕",
-            width=26,
-            height=26,
-            corner_radius=13,
-            font=ctk.CTkFont(size=12),
+            width=24,
+            height=24,
+            corner_radius=8,
+            font=ctk.CTkFont(size=11),
             fg_color="transparent",
             hover_color="#1E3A8A",
             text_color="#94A3B8",
             command=self._toggle_docked_panel,
         )
-        self.close_button.place(x=10, y=14, anchor="nw")
+        self.close_button.pack(
+            side="left",
+            padx=(10, 0),
+        )
 
-        header.pack(fill="x", padx=8, pady=(10, 8))
-
+        # عنوان در سمت راست
         ctk.CTkLabel(
             header,
             text="مقاله‌نگار",
             font=ctk.CTkFont(
                 family="Vazirmatn",
-                size=20,
+                size=18,
                 weight="bold",
             ),
             text_color=self.text,
-        ).pack(anchor="e", padx=12, pady=(10, 2))
+        ).pack(
+            side="right",
+            padx=(0, 18),
+        )
 
+        # توضیحات در سمت چپ عنوان
         ctk.CTkLabel(
             header,
             text="دستیار قالب‌بندی و نگارش اسناد دانشگاهی",
             font=ctk.CTkFont(
                 family="Vazirmatn",
-                size=10,
+                size=9,
             ),
             text_color="#93C5FD",
-            wraplength=245,
+            anchor="e",
             justify="right",
-        ).pack(anchor="e", padx=12, pady=(0, 10))
-
-        # --------------------------------------------------
-        # نوار تب‌ها با قابلیت اسکرول افقی
-        # --------------------------------------------------
+        ).pack(
+            side="right",
+            padx=(0, 18),
+        )
 
         tabs_bar = ctk.CTkFrame(
             root,
             fg_color=self.panel,
             corner_radius=12,
         )
-        tabs_bar.pack(fill="x", padx=8, pady=(0, 8))
-
-        tabs_bar.grid_columnconfigure(0, minsize=28)
-        tabs_bar.grid_columnconfigure(1, weight=1)
-        tabs_bar.grid_columnconfigure(2, minsize=28)
-
-        self.tabs_canvas = tk.Canvas(
-            tabs_bar,
-            bg=self.panel,
-            height=54,
-            highlightthickness=0,
-            bd=0,
-        )
-        self.tabs_canvas.grid(
-            row=0,
-            column=1,
-            sticky="ew",
-        )
-
-        self.tabs_frame = ctk.CTkFrame(
-            self.tabs_canvas,
-            fg_color=self.panel,
-            corner_radius=0,
-        )
-
-        self._tabs_window = self.tabs_canvas.create_window(
-            0,
-            0,
-            window=self.tabs_frame,
-            anchor="nw",
-        )
-
-        arrow_style = dict(
-            width=24,
-            height=40,
-            corner_radius=8,
-            font=ctk.CTkFont(size=20),
-            fg_color="transparent",
-            hover_color=self.blue_hover,
-            text_color=self.text,
-        )
-
-        self.tabs_left = ctk.CTkButton(
-            tabs_bar,
-            text="‹",
-            command=lambda: self._scroll_tabs(-1),
-            **arrow_style,
-        )
-        self.tabs_left.grid(row=0, column=0)
-
-        self.tabs_right = ctk.CTkButton(
-            tabs_bar,
-            text="›",
-            command=lambda: self._scroll_tabs(1),
-            **arrow_style,
-        )
-        self.tabs_right.grid(row=0, column=2)
-
-        self.tabs_canvas.bind(
-            "<Configure>",
-            self._layout_tabs,
-        )
-        self.tabs_frame.bind(
-            "<Configure>",
-            self._layout_tabs,
+        tabs_bar.pack(
+            fill="x",
+            padx=8,
+            pady=(0, 6),
         )
 
         self.tab_names = [
@@ -287,17 +239,37 @@ class LuxuryWordAssistant(
         ]
 
         self.tab_buttons = {}
+        self.tabs_frame = tabs_bar
 
-        for tab_name in self.tab_names:
+        # محاسبه تعداد ستون‌ها برای ایجاد دقیقاً سه ردیف
+        columns = max(
+            1,
+            (len(self.tab_names) + 2) // 3,
+        )
+
+        # ستون‌ها عرض یکسان داشته باشند
+        for column in range(columns):
+            tabs_bar.grid_columnconfigure(
+                column,
+                weight=1,
+                uniform="tabs",
+            )
+
+        # ساخت دکمه‌های تب
+        for index, tab_name in enumerate(self.tab_names):
+
+            row = index // columns
+            column = columns - 1 - (index % columns)
+
             button = ctk.CTkButton(
-                self.tabs_frame,
+                tabs_bar,
                 text=tab_name,
-                width=82,
-                height=34,
-                corner_radius=8,
+                width=1,
+                height=28,
+                corner_radius=7,
                 font=ctk.CTkFont(
                     family="Vazirmatn",
-                    size=11,
+                    size=10,
                     weight="bold",
                 ),
                 fg_color=(self.blue if tab_name == "مقاله‌نگار" else "transparent"),
@@ -306,10 +278,12 @@ class LuxuryWordAssistant(
                 command=lambda name=tab_name: self.show_tab(name),
             )
 
-            button.pack(
-                side="right",
-                padx=2,
-                pady=6,
+            button.grid(
+                row=row,
+                column=column,
+                sticky="ew",
+                padx=4,
+                pady=3,
             )
 
             self.tab_buttons[tab_name] = button
@@ -346,8 +320,18 @@ class LuxuryWordAssistant(
             pady=(0, 8),
         )
 
-        self.status_dot = ctk.CTkLabel(
+        # وضعیت اتصال در سمت چپ
+        status_frame = ctk.CTkFrame(
             footer,
+            fg_color="transparent",
+        )
+        status_frame.pack(
+            side="left",
+            anchor="w",
+        )
+
+        self.status_dot = ctk.CTkLabel(
+            status_frame,
             text="\u25cf",
             font=ctk.CTkFont(size=14),
             text_color="#64748B",
@@ -358,7 +342,7 @@ class LuxuryWordAssistant(
         )
 
         self.status_text = ctk.CTkLabel(
-            footer,
+            status_frame,
             text="آمادهٔ کار — ابتدا سند بسازید یا به سند باز ورد متصل شوید",
             font=ctk.CTkFont(
                 family="Vazirmatn",
@@ -370,10 +354,9 @@ class LuxuryWordAssistant(
         )
         self.status_text.pack(
             side="left",
-            fill="x",
-            expand=True,
         )
 
+        # نسخه برنامه در سمت راست
         ctk.CTkLabel(
             footer,
             text=f"نسخهٔ {APP_VERSION}",
@@ -382,21 +365,15 @@ class LuxuryWordAssistant(
                 size=9,
             ),
             text_color=self.muted,
-        ).pack(anchor="e")
-
+        ).pack(
+            side="right",
+            anchor="e",
+        )
         # --------------------------------------------------
         # راه‌اندازی اولیه تب‌ها و وضعیت
         # --------------------------------------------------
 
         self.show_tab("مقاله‌نگار")
-
-        self.after(
-            150,
-            lambda: (
-                self.tabs_canvas.xview_moveto(1.0),
-                self._update_tab_arrows(),
-            ),
-        )
 
         self.update_status(
             "وضعیت: سندی متصل نیست",
@@ -441,36 +418,6 @@ class LuxuryWordAssistant(
         color = "#22C55E" if self._status_led_bright else "#065F46"
         self.status_dot.configure(text_color=color)
         self._status_after_id = self.after(700, self._pulse_status_led)
-
-    # ------------------------------------------------------------ نوار تب‌ها
-    def _layout_tabs(self, event=None):
-        """تنظیم محدودهٔ اسکرول و راست‌چین نگه‌داشتن تب‌ها."""
-        canvas_w = self.tabs_canvas.winfo_width()
-        inner_w = self.tabs_frame.winfo_reqwidth()
-        total = max(canvas_w, inner_w)
-        self.tabs_canvas.configure(scrollregion=(0, 0, total, 54))
-        self.tabs_canvas.coords(self._tabs_window, total - inner_w, 0)
-        self._update_tab_arrows()
-
-    def _scroll_tabs(self, direction):
-        """حرکت افقی نوار تب‌ها."""
-        first, last = self.tabs_canvas.xview()
-        self.tabs_canvas.xview_moveto(first + direction * (last - first) * 0.66)
-        self._update_tab_arrows()
-
-    def _update_tab_arrows(self):
-        """نمایش فلش‌ها فقط در صورت وجود تب پنهان."""
-        first, last = self.tabs_canvas.xview()
-
-        if first > 0.002:
-            self.tabs_left.grid()
-        else:
-            self.tabs_left.grid_remove()
-
-        if last < 0.998:
-            self.tabs_right.grid()
-        else:
-            self.tabs_right.grid_remove()
 
     # ------------------------------------------------------------ تب‌ها و کارت‌ها
 
