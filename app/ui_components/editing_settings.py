@@ -1,6 +1,7 @@
 """رابط کاربری پنجره تنظیمات ویراستاری."""
 
 import customtkinter as ctk
+import win32gui
 
 
 def _add_settings_switch(app, parent, text, key, default=False):
@@ -80,11 +81,28 @@ def show_editing_settings_modal(app):
     modal.transient(app)
     modal.grab_set()
 
-    # قرار گرفتن پنجره در مرکز برنامه
+    # قرار گرفتن دقیق پنجره در مرکز Microsoft Word
     app.update_idletasks()
+    modal.update_idletasks()
 
-    x = app.winfo_rootx() + (app.winfo_width() - 460) // 2
-    y = app.winfo_rooty() + (app.winfo_height() - 590) // 2
+    try:
+        word_hwnd = app.word_hwnd
+
+        if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+            raise RuntimeError("پنجره Word در دسترس نیست.")
+
+        left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+        word_width = right - left
+        word_height = bottom - top
+
+        x = left + (word_width - 460) // 2
+        y = top + (word_height - 590) // 2
+
+    except Exception:
+        # در صورت در دسترس نبودن Word، مرکز پنل را در نظر بگیر.
+        x = app.winfo_rootx() + (app.winfo_width() - 460) // 2
+        y = app.winfo_rooty() + (app.winfo_height() - 590) // 2
 
     modal.geometry(f"460x590+{x}+{y}")
 
