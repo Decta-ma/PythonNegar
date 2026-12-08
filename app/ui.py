@@ -534,7 +534,7 @@ class LuxuryWordAssistant(
 
             self.card_widgets[title] = card
 
-            # ردیف عنوان و آیکون
+            # ردیف آیکون و عنوان
             header = ctk.CTkFrame(
                 card,
                 fg_color="transparent",
@@ -576,6 +576,7 @@ class LuxuryWordAssistant(
 
             if active:
                 invoke = lambda event, item=item: self._run_card(item)
+
                 card.bind("<Button-1>", invoke)
 
                 for child in card.winfo_children():
@@ -585,6 +586,7 @@ class LuxuryWordAssistant(
                     for nested in child.winfo_children():
                         nested.configure(cursor="hand2")
                         nested.bind("<Button-1>", invoke)
+
             else:
                 for child in card.winfo_children():
                     child.configure(cursor="arrow")
@@ -600,6 +602,67 @@ class LuxuryWordAssistant(
                     self.text,
                     lambda item=item: item.settings(self),
                 )
+
+        # ---------------------------------------------
+        # اسکرول موس و تاچ‌پد
+        # ---------------------------------------------
+
+        self._active_cards = cards
+
+        if not getattr(self, "_mousewheel_initialized", False):
+
+            self._wheel_remainder = 0
+
+            def on_mousewheel(event):
+                try:
+                    active_cards = self._active_cards
+                    canvas = active_cards._parent_canvas
+
+                    widget = self.winfo_containing(
+                        event.x_root,
+                        event.y_root,
+                    )
+
+                    # بررسی قرار داشتن نشانگر روی کارت‌ها
+                    while widget is not None:
+                        if widget == active_cards:
+                            break
+
+                        widget = getattr(widget, "master", None)
+                    else:
+                        return
+
+                    if getattr(event, "num", None) == 4:
+                        canvas.yview_scroll(-6, "units")
+
+                    elif getattr(event, "num", None) == 5:
+                        canvas.yview_scroll(6, "units")
+
+                    elif event.delta:
+                        delta = event.delta
+
+                        if abs(delta) >= 120:
+                            steps = -int(delta / 120) * 25
+                            canvas.yview_scroll(steps, "units")
+
+                        else:
+                            self._wheel_remainder -= delta * 2
+                            steps = int(self._wheel_remainder)
+
+                            if steps:
+                                self._wheel_remainder -= steps
+                                canvas.yview_scroll(steps, "units")
+
+                    return "break"
+
+                except Exception:
+                    return
+
+            self.bind_all("<MouseWheel>", on_mousewheel, add="+")
+            self.bind_all("<Button-4>", on_mousewheel, add="+")
+            self.bind_all("<Button-5>", on_mousewheel, add="+")
+
+            self._mousewheel_initialized = True
 
     # ------------------------------------------------------------ اجرای کارت
     def _run_card(self, item):
