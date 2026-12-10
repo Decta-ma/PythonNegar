@@ -11,7 +11,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'app'))
 
 import win32com.client
-from features.cross_reference import (
+from app.features.cross_reference import (
     insert_caption,
     get_caption_items,
     get_all_caption_items,
