@@ -1,8 +1,7 @@
 """رابط کاربری پنجره تنظیمات پانویس."""
 
-
 import customtkinter as ctk
-
+import win32gui
 
 def _add_option_row(app, panel, controls, settings, title, key, options):
     """ساخت یک ردیف تنظیمات کشویی."""
@@ -100,10 +99,28 @@ def show_footnote_settings_modal(app):
     window.transient(app)
     window.grab_set()
 
+    # قرار گرفتن پنجره در مرکز Microsoft Word
+    app.update_idletasks()
     window.update_idletasks()
 
-    x = app.winfo_rootx() + (app.winfo_width() - 440) // 2
-    y = app.winfo_rooty() + (app.winfo_height() - 620) // 2
+    try:
+        word_hwnd = app.word_hwnd
+
+        if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+            raise RuntimeError("پنجره Word در دسترس نیست.")
+
+        left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+        word_width = right - left
+        word_height = bottom - top
+
+        x = left + (word_width - 440) // 2
+        y = top + (word_height - 620) // 2
+
+    except Exception:
+        # در صورت در دسترس نبودن Word، مرکز پنل را در نظر بگیر.
+        x = app.winfo_rootx() + (app.winfo_width() - 440) // 2
+        y = app.winfo_rooty() + (app.winfo_height() - 620) // 2
 
     window.geometry(f"440x620+{x}+{y}")
 

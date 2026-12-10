@@ -20,10 +20,10 @@ KEY_COLOR = "#010203"
 KEY_RGB = (1, 2, 3)
 
 # رنگ‌های هماهنگ با پالت برنامه
-GLASS_RGB = (28, 44, 92)       # رنگ پایهٔ شیشه
-TEXT_RGB = (248, 250, 252)     # متن آیتم‌ها
-SUB_RGB = (191, 219, 254)      # متن زیرآیتم‌ها
-ACCENT_RGB = (96, 165, 250)    # آیتم بازشده
+GLASS_RGB = (28, 44, 92)  # رنگ پایهٔ شیشه
+TEXT_RGB = (248, 250, 252)  # متن آیتم‌ها
+SUB_RGB = (191, 219, 254)  # متن زیرآیتم‌ها
+ACCENT_RGB = (96, 165, 250)  # آیتم بازشده
 
 
 def _hex(rgb):
@@ -101,7 +101,9 @@ class GlassDropdown:
         self.w = max(anchor.winfo_width(), int(self.MIN_W * S))
 
         # بلندترین حالت ممکن (یک گروه کامل باز) برای گرفتن پس‌زمینه
-        max_rows = len(self.nodes) + max((len(n.children) for n in self.nodes), default=0)
+        max_rows = len(self.nodes) + max(
+            (len(n.children) for n in self.nodes), default=0
+        )
         self.max_h = max_rows * self.row_h + 2 * self.pad
 
         # جای منو: زیر کارت؛ اگر جا نبود، بالای کارت
@@ -130,19 +132,33 @@ class GlassDropdown:
         self.top = top
 
         self.canvas = tk.Canvas(
-            top, width=self.w, height=2, bg=KEY_COLOR,
-            highlightthickness=0, bd=0, cursor="hand2",
+            top,
+            width=self.w,
+            height=2,
+            bg=KEY_COLOR,
+            highlightthickness=0,
+            bd=0,
+            cursor="hand2",
         )
         self.canvas.pack()
         self.bg_item = self.canvas.create_image(0, 0, anchor="nw")
 
-        self.f_main = tkfont.Font(root=self.master, family="Vazirmatn",
-                                  size=-int(15 * S), weight="bold")
-        self.f_sub = tkfont.Font(root=self.master, family="Vazirmatn",
-                                 size=-int(14 * S))
+        self.f_main = tkfont.Font(
+            root=self.master, family="Vazirmatn", size=-int(15 * S), weight="bold"
+        )
+        self.f_sub = tkfont.Font(
+            root=self.master, family="Vazirmatn", size=-int(14 * S)
+        )
 
         top.bind("<Button-1>", self._on_click)
         top.bind("<Escape>", lambda e: self.close())
+
+        # بستن منو هنگام مخفی شدن پنجره اصلی
+        self._master_unmap_binding = self.master.bind(
+            "<Unmap>",
+            self._on_master_unmap,
+            add="+",
+        )
         self.canvas.bind("<Motion>", self._on_motion)
         self.canvas.bind("<Leave>", self._on_leave)
 
@@ -165,18 +181,26 @@ class GlassDropdown:
     # --------------------------------------------------------------- پس‌زمینهٔ شیشه
     def _build_glass(self, x, y, w, h):
         try:
-            shot = ImageGrab.grab(bbox=(x, y, x + w, y + h), all_screens=True).convert("RGB")
+            shot = ImageGrab.grab(bbox=(x, y, x + w, y + h), all_screens=True).convert(
+                "RGB"
+            )
             if shot.size != (w, h):
                 shot = shot.resize((w, h))
         except Exception:
             shot = Image.new("RGB", (w, h), GLASS_RGB)
 
-        glass = shot.filter(ImageFilter.GaussianBlur(radius=16 * self.S))   # محو
-        glass = ImageEnhance.Color(glass).enhance(1.4)                      # رنگ‌های زنده‌تر
-        glass = Image.blend(glass, Image.new("RGB", (w, h), GLASS_RGB), 0.55)  # رنگ شیشه
+        glass = shot.filter(ImageFilter.GaussianBlur(radius=16 * self.S))  # محو
+        glass = ImageEnhance.Color(glass).enhance(1.4)  # رنگ‌های زنده‌تر
+        glass = Image.blend(
+            glass, Image.new("RGB", (w, h), GLASS_RGB), 0.55
+        )  # رنگ شیشه
 
         # درخشش ملایم لبهٔ بالا
-        grad = Image.linear_gradient("L").resize((w, h)).point(lambda v: int((255 - v) * 0.16))
+        grad = (
+            Image.linear_gradient("L")
+            .resize((w, h))
+            .point(lambda v: int((255 - v) * 0.16))
+        )
         return Image.composite(Image.new("RGB", (w, h), (255, 255, 255)), glass, grad)
 
     # ----------------------------------------------------------------- چیدمان
@@ -215,18 +239,27 @@ class GlassDropdown:
         SS = 2
         big = (W * SS, H * SS)
         mask = Image.new("L", big, 0)
-        ImageDraw.Draw(mask).rounded_rectangle((0, 0, big[0] - 1, big[1] - 1), radius=R * SS, fill=255)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (0, 0, big[0] - 1, big[1] - 1), radius=R * SS, fill=255
+        )
         mask = mask.resize((W, H), Image.LANCZOS)
 
         overlay = Image.new("RGBA", big, (0, 0, 0, 0))
         d = ImageDraw.Draw(overlay)
-        d.rounded_rectangle((0, 0, big[0] - 1, big[1] - 1), radius=R * SS,
-                            outline=(255, 255, 255, 80), width=SS)
+        d.rounded_rectangle(
+            (0, 0, big[0] - 1, big[1] - 1),
+            radius=R * SS,
+            outline=(255, 255, 255, 80),
+            width=SS,
+        )
         for node, y, h, depth, sc in rows:
             if node is self.hover and sc > 0.6:
                 m = int(8 * S)
-                d.rounded_rectangle((m * SS, int((y + 2) * SS), (W - m) * SS, int((y + h - 2) * SS)),
-                                    radius=int(10 * S) * SS, fill=(255, 255, 255, 40))
+                d.rounded_rectangle(
+                    (m * SS, int((y + 2) * SS), (W - m) * SS, int((y + h - 2) * SS)),
+                    radius=int(10 * S) * SS,
+                    fill=(255, 255, 255, 40),
+                )
         overlay = overlay.resize((W, H), Image.LANCZOS)
 
         if self.up:
@@ -247,7 +280,7 @@ class GlassDropdown:
         for node, y, h, depth, sc in rows:
             if sc < 0.15:
                 continue
-            fade = ((sc - 0.15) / 0.85) ** 2        # با کوچک‌شدن ردیف، متن محو می‌شود
+            fade = ((sc - 0.15) / 0.85) ** 2  # با کوچک‌شدن ردیف، متن محو می‌شود
             cy = y + h / 2
             if depth == 0:
                 rgb = _mix(TEXT_RGB, ACCENT_RGB, node.p)
@@ -255,23 +288,35 @@ class GlassDropdown:
             else:
                 rgb, font, x = SUB_RGB, self.f_sub, W - 38 * S
             color = _hex(_mix(GLASS_RGB, rgb, fade))
-            c.create_text(x, cy, text=node.label, anchor="e", fill=color, font=font, tags="dyn")
+            c.create_text(
+                x, cy, text=node.label, anchor="e", fill=color, font=font, tags="dyn"
+            )
             if node.children:
                 self._chevron(20 * S + 4 * S, cy, node.p, color)
 
     def _chevron(self, cx, cy, p, color):
         """فلش که با باز شدن آیتم از «>» به «v» می‌چرخد."""
         S = self.S
-        a = math.pi - (math.pi / 2) * p          # زاویهٔ جهت فلش
+        a = math.pi - (math.pi / 2) * p  # زاویهٔ جهت فلش
         size = 5 * S
         tip_x, tip_y = cx + math.cos(a) * size * 0.6, cy + math.sin(a) * size * 0.6
         pts = []
         for sign in (1, -1):
             ang = a + math.pi + sign * math.pi / 4
             pts += [tip_x + math.cos(ang) * size, tip_y + math.sin(ang) * size]
-        self.canvas.create_line(pts[0], pts[1], tip_x, tip_y, pts[2], pts[3],
-                                fill=color, width=max(1, int(2 * S)),
-                                capstyle="round", joinstyle="round", tags="dyn")
+        self.canvas.create_line(
+            pts[0],
+            pts[1],
+            tip_x,
+            tip_y,
+            pts[2],
+            pts[3],
+            fill=color,
+            width=max(1, int(2 * S)),
+            capstyle="round",
+            joinstyle="round",
+            tags="dyn",
+        )
 
     # --------------------------------------------------------------- انیمیشن
     def _schedule(self):
@@ -329,23 +374,41 @@ class GlassDropdown:
         lx = event.x_root - self.top.winfo_rootx()
         ly = event.y_root - self.top.winfo_rooty()
         if lx < 0 or ly < 0 or lx >= self.w or ly >= self.top.winfo_height():
-            self.close()                          # کلیک بیرون از منو
+            self.close()  # کلیک بیرون از منو
             return
 
         node = self._hit(ly)
         if node is None:
             return
-        if node.children:                         # آیتم دارای زیرمنو: باز/بسته
+        if node.children:  # آیتم دارای زیرمنو: باز/بسته
             if node.target:
                 node.target = 0.0
             else:
-                for other in self.nodes:          # هر بار فقط یک گروه باز می‌ماند
+                for other in self.nodes:  # هر بار فقط یک گروه باز می‌ماند
                     other.target = 0.0
                 node.target = 1.0
             self._schedule()
-        else:                                     # آیتم نهایی: انتخاب و بستن
-            self._selected = (node.parent.label, node.label) if node.parent else (node.label,)
+        else:  # آیتم نهایی: انتخاب و بستن
+            self._selected = (
+                (node.parent.label, node.label) if node.parent else (node.label,)
+            )
             self.close()
+
+    def _on_focus_out(self, event=None):
+        """بستن منو هنگام از دست رفتن فوکوس."""
+
+        if not self._alive or self._closing:
+            return
+
+        self.close()
+
+    def _on_master_unmap(self, event=None):
+        """بستن منو هنگام مخفی یا Minimize شدن پنجره اصلی."""
+
+        if not self._alive or self._closing:
+            return
+
+        self.close()
 
     # ----------------------------------------------------------------- بستن
     def close(self):
@@ -366,6 +429,10 @@ class GlassDropdown:
         try:
             self.top.grab_release()
         except Exception:
+            pass
+        try:
+            self.master.unbind("<Unmap>", self._master_unmap_binding)
+        except (tk.TclError, AttributeError):
             pass
         self.top.destroy()
 

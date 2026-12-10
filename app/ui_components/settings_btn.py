@@ -4,10 +4,10 @@ def settings_btn(card,fg_color,hover_color,text_color,show_editing_settings_moda
     settings_button = ctk.CTkButton(
         card,
         text="↖",
-        width=12,
-        height=10,
+        width=4,
+        height=7,
         corner_radius=999,
-        font=ctk.CTkFont(size=18, weight="bold"),
+        font=ctk.CTkFont(size=12, weight="bold"),
         fg_color=fg_color,
         hover_color=hover_color,
         text_color=text_color,
