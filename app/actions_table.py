@@ -1,6 +1,7 @@
 """اکشن درج عنوان جدول در Word."""
 
-import re
+from .features.cross_reference import LABEL_TABLE, insert_caption
+from .undo import undo_group
 
 
 class TableActions:
@@ -8,31 +9,12 @@ class TableActions:
         try:
             doc = self.engine.ensure_ready()
             word = self.engine.word
-            selection = word.Selection
 
-            text = doc.Content.Text
-            numbers = re.findall(r"جدول\s+(\d+)", text)
-            next_number = max(map(int, numbers), default=0) + 1
-
-            caption = f"جدول {next_number}"
-
-            start = selection.Range.Start
-            selection.Range.Text = caption
-            end = start + len(caption)
-
-            # اعمال فونت روی Range دقیق متن
-            caption_range = doc.Range(start, end)
-            caption_range.Font.Name = "B Zar"
-            caption_range.Font.NameBi = "B Zar"
-            caption_range.Font.Italic = True
-            caption_range.Font.ItalicBi = True
-
-            # انتقال کرسر به بعد از متن
-            selection.SetRange(end, end)
+            with undo_group(word, "درج عنوان جدول"):
+                insert_caption(doc, word.Selection, LABEL_TABLE, position_below=False)
 
             word.Visible = True
             word.Activate()
-            selection.Select()
 
         except Exception as e:
             from tkinter import messagebox

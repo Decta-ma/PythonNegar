@@ -1,0 +1,7 @@
+1 'جدول_1\r' [('SEQ جدول \\* ARABIC \\* MERGEFORMAT', '1')]
+2 'شکل_1\r' [('SEQ شکل \\* ARABIC \\* MERGEFORMAT', '1')]
+3 'شکل_2\r' [('SEQ شکل \\* ARABIC \\* MERGEFORMAT', '2')]
+4 'شکل_3\r' [('SEQ شکل \\* ARABIC \\* MERGEFORMAT', '3')]
+5 'شکل_4\r' [('SEQ شکل \\* ARABIC \\* MERGEFORMAT', '4')]
+6 'شکل_5\r' [('SEQ شکل \\* ARABIC \\* MERGEFORMAT', '5')]
+7 '\r' []

@@ -80,18 +80,19 @@ def _apply_caption_style(doc, range_obj, font_name: str = "B Zar", is_italic: bo
         is_italic: آیا italic باشد؟ (پیش‌فرض: True)
     """
     try:
-        # اعمال Style به Range
-        range_obj.Style = "Caption"
+        style = doc.Styles(-35)  # wdStyleCaption، مستقل از زبان Word
+        style.Font.Name = font_name
+        style.Font.NameBi = font_name
+        style.Font.Italic = is_italic
+        style.Font.ItalicBi = is_italic
+        range_obj.Style = style
         
-        # تنظیم فونت و italic در خود Style
-        caption_style = doc.Styles["Caption"]
-        caption_style.Font.Name = font_name
-        caption_style.Font.Italic = is_italic
-        
-    except Exception as e:
-        # اگر Style وجود نداشت یا خطایی رخ داد، مستقیماً به Range اعمال کن
+    except Exception:
+        # اگر Style در دسترس نبود، مستقیماً به Range اعمال کن
         range_obj.Font.Name = font_name
+        range_obj.Font.NameBi = font_name
         range_obj.Font.Italic = is_italic
+        range_obj.Font.ItalicBi = is_italic
 
 
 def _check_caption_location(selection) -> None:
@@ -154,14 +155,25 @@ def insert_caption(
     _ensure_caption_label(app, label_name)
     
     # شروع paragraph جدید (بالا یا پایین بسته به position_below)
-    if position_below:
-        selection.TypeParagraph()
-        selection.MoveUp(Unit=5, Count=1)  # wdParagraph = 4, اما 5 معمولاً کار می‌کند
+    
+    if selection.Information(12):  # wdWithInTable
+        raise CrossReferenceError(
+            "مکان‌نما را بیرون از جدول، روی یک خط خالی بالا یا پایین آن بگذارید."
+        )
+
+    paragraph = selection.Paragraphs(1).Range
+    if paragraph.Text != "\r":  # خط خالی نیست
+        if position_below:
+            pos = paragraph.End - 1
+            selection.SetRange(pos, pos)
+            selection.TypeParagraph()
+        else:
+            pos = paragraph.Start
+            selection.SetRange(pos, pos)
+            selection.TypeParagraph()
+            selection.SetRange(pos, pos)
     else:
-        # برای جدول: caption بالای جدول
-        selection.HomeKey(Unit=5)  # ابتدای paragraph
-        selection.TypeParagraph()
-        selection.MoveUp(Unit=5, Count=1)
+        selection.Collapse(1)  # wdCollapseStart
     
     # ذخیره موقعیت شروع برای اعمال Style بعداً
     start_pos = selection.Start
@@ -174,35 +186,35 @@ def insert_caption(
     selection.TypeText(f"{label_name}_")
     
     # 3. درج فیلد SEQ
-    field_range = selection.Range
     field = doc.Fields.Add(
-        Range=field_range,
+        Range=selection.Range,
         Type=WD_FIELD_SEQUENCE,
         Text=f'{label_name} \\* ARABIC',
         PreserveFormatting=True
     )
     field.Update()
-    
-    # جابجایی به انتهای فیلد
-    selection.Collapse(Direction=0)  # wdCollapseEnd
-    
+
+    # مکان‌نما را صریحاً بعد از فیلد بگذار (فقط همین‌جا)
+    field_end = field.Result.End + 1
+    selection.SetRange(field_end, field_end)
+
     # 4. درج پرانتز بسته (اگر لازم باشد)
     if add_parentheses:
         selection.TypeText(")")
-    
+
     # 5. درج جداکننده و متن توضیحی
     if caption_text:
         selection.TypeText(f"{separator}{caption_text}")
-    
+
     # اعمال Style به کل caption
     end_pos = selection.End
     caption_range = doc.Range(start_pos, end_pos)
     _apply_caption_style(doc, caption_range, font_name, is_italic)
-    
+    caption_range.ParagraphFormat.ReadingOrder = 0  # wdReadingOrderRtl
+
     # برگشت به خط بعد
     selection.Collapse(Direction=0)  # wdCollapseEnd
     selection.TypeParagraph()
-
 
 def get_caption_items(doc, label_name: str) -> List[Tuple[int, str]]:
     """
@@ -243,6 +255,13 @@ def get_all_caption_items(doc) -> dict:
         if items:
             result[label] = items
     return result
+
+
+def generate_preview(label_name: str, item_index: int, with_parentheses: bool = False) -> str:
+    """پیش‌نمایش متن ارجاع، مثل «شکل_1» یا «(معادله_1)»."""
+    text = f"{label_name}_{item_index}"
+    return f"({text})" if with_parentheses else text
+
 
 
 def insert_cross_reference(
