@@ -18,4 +18,13 @@ def figure_caption(app):
 @card(TAB, "معادله نویسی", "درج و ویرایش معادلات ریاضی", order=40)
 def equation(app):
     app.equation_action()
-    
+
+@card(TAB, "شماره معادله", "عنوان‌گذاری و شماره‌گذاری معادله", order=45)
+def equation_number(app):
+    app.insert_equation_number()
+
+@card(TAB, "درج ارجاع", "ارجاع به شکل، جدول و معادله", order=50)
+def cross_reference(app):
+    from ..ui_components.cross_reference_dialog import open_cross_reference_dialog
+
+    open_cross_reference_dialog(app)
