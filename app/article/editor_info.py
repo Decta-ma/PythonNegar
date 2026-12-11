@@ -1,7 +1,6 @@
 """درج اطلاعات سردبیر (دوره، شماره، تاریخ‌ها) در Content Controlهای سند باز."""
 
-from .word_fill import set_content_control_text
-
+from ..shared.content_controls import set_content_control_text
 # (کلید فرم، تگ Content Control در قالب نشریه، برچسب فارسی)
 EDITOR_FIELDS = [
     ("volume", "JournalVolume", "دوره"),

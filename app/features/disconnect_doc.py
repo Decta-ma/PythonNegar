@@ -2,7 +2,7 @@
 
 from tkinter import messagebox
 
-from ..article.word_session import release_word
+from ..shared.word_session import release_word
 from ..registry import card
 
 TAB = "مدیریت سند"

@@ -9,7 +9,7 @@ import requests
 
 from ..api.client import save_document
 from .config_builder import build_config
-from .doc_variables import set_doc_variable
+from ..shared.doc_variables import set_doc_variable
 from .wizard import build_article_info
 
 log = logging.getLogger(__name__)

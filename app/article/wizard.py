@@ -2,9 +2,9 @@ from app.article.models import Author, Affiliation, ArticleInfo, UniversityType
 from app.article.validators import normalize_orcid
 from app.article.word_fill import fill_document
 from .config_builder import build_variables
-from .doc_variables import write_variables
+from ..shared.doc_variables import write_variables
 
-from .word_session import prepare_word, release_word, show_word
+from ..shared.word_session import prepare_word, release_word, show_word
 
 def build_university_type(value):
     value = (value or "").strip()

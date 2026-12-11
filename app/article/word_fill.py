@@ -1,5 +1,6 @@
 """جایگذاری اطلاعات ویزارد در سند ساخته‌شده (معادل FillDocumentContent در C#)."""
 import logging
+from ..shared.content_controls import set_content_control_text
 log = logging.getLogger(__name__)
 
 # ثابت‌های Word
@@ -8,16 +9,6 @@ WD_RTL = 0                 # WdReadingOrder.wdReadingOrderRtl
 WD_LTR = 1                 # WdReadingOrder.wdReadingOrderLtr
 WD_ALIGN_LEFT = 0          # WdParagraphAlignment.wdAlignParagraphLeft
 WD_LANG_ENGLISH_US = 1033  # WdLanguageID.wdEnglishUS
-
-
-def set_content_control_text(doc, tag, text):
-    """متن Content Control با تگ مشخص را عوض می‌کند. اگر پیدا نشد False."""
-    for cc in doc.ContentControls:
-        if cc.Tag == tag:
-            cc.Range.Text = text
-            return True
-    return False
-
 
 def affiliation_text(affiliation, english):
     """متن پاورقی وابستگی علمی (موقتی: ترتیب نهایی را از C# اسلاید ۵ می‌گیریم)."""
