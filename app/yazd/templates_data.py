@@ -1,10 +1,10 @@
-from .constants import Documents as T
+from .constants import DocumentType as T
 from .constants import University
 from .models import SubTemplate, UniversityTemplate
 
 SUBTEMPLATES = (
     SubTemplate("PersianIdentity", 1, "شناسنامه فارسی"),
-    SubTemplate("PersianIdentity", 1, "شناسنامه فارسی", document_type=T.SCHOOL_RESEARCH),
+    SubTemplate("PersianIdentity", 1, "شناسنامه فارسی", document_type=T.SCHOOL_RESAERCH),
     SubTemplate("InTheNameOfAllah", 2, "بسم الله"),
     SubTemplate("DefenseMeeting", 3, "صورت جلسه دفاع یا تاییدیه هیئت داوران"),
     SubTemplate("LegalRights", 4, "تعهد رعایت حقوق معنوی دانشگاه"),
