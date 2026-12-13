@@ -1,3 +1,4 @@
+
 """منوی کشویی مستقل برای انتخاب سبک ارجاع‌دهی."""
 
 import tkinter as tk
@@ -5,7 +6,7 @@ import customtkinter as ctk
 
 
 class CitationStyleDropdown:
-    """نمایش سبک‌های ارجاع‌دهی در یک منوی کشویی قابل اسکرول."""
+    """نمایش سبک‌های ارجاع‌دهی در منوی کشویی با طراحی Liquid Glass روشن."""
 
     def __init__(self, app, anchor, items, on_select, scale=1.0):
         self.app = app
@@ -25,15 +26,20 @@ class CitationStyleDropdown:
 
         # اندازه‌های منو
         self.max_height = int(240 * self.scale)
-        self.item_height = int(30 * self.scale)
+        self.item_height = int(34 * self.scale)
         self.menu_width = int(220 * self.scale)
-        self.corner_radius = int(10 * self.scale)
+        self.corner_radius = int(14 * self.scale)
 
-        # رنگ‌ها
-        self.background_color = "#101D3F"
-        self.border_color = "#34476B"
-        self.text_color = "#F1F5FF"
-        self.hover_color = "#263B63"
+        # رنگ‌های هماهنگ با GlassDropdown
+        self.background_color = "#F6F6FF"
+        self.border_color = "#B4B2DC"
+        self.text_color = "#2A293E"
+        self.sub_text_color = "#5B5A70"
+        self.hover_color = "#EDEBFF"
+        self.accent_color = "#615EFC"
+
+        self.scrollbar_color = "#C7C5E8"
+        self.scrollbar_hover_color = "#9693E8"
 
     def open(self):
         """باز کردن منو در کنار کارت و داخل محدوده پنجره اصلی."""
@@ -68,7 +74,10 @@ class CitationStyleDropdown:
         width = max(1, width)
 
         # محاسبه ارتفاع منو
-        content_height = len(self.items) * self.item_height + int(16 * self.scale)
+        content_height = (
+            len(self.items) * self.item_height
+            + int(16 * self.scale)
+        )
 
         available_height = app_height - 2 * margin
 
@@ -105,11 +114,14 @@ class CitationStyleDropdown:
         self._window.withdraw()
         self._window.overrideredirect(True)
         self._window.attributes("-topmost", True)
+
         self._window.configure(
             fg_color=self.background_color,
         )
 
-        self._window.geometry(f"{width}x{height}+{x}+{y}")
+        self._window.geometry(
+            f"{width}x{height}+{x}+{y}"
+        )
 
         self._render(width, height)
 
@@ -143,6 +155,7 @@ class CitationStyleDropdown:
     def _render(self, width, height):
         """ساخت قاب اصلی و ناحیه اسکرول منو."""
 
+        # قاب اصلی
         outer_frame = ctk.CTkFrame(
             self._window,
             fg_color=self.background_color,
@@ -163,11 +176,11 @@ class CitationStyleDropdown:
             outer_frame,
             width=width - int(16 * self.scale),
             height=height - int(16 * self.scale),
-            fg_color="transparent",
-            corner_radius=0,
-            scrollbar_button_color="#526487",
-            scrollbar_button_hover_color="#8195B8",
-            scrollbar_fg_color="transparent",
+            fg_color=self.background_color,
+            corner_radius=max(0, self.corner_radius - 4),
+            scrollbar_button_color=self.scrollbar_color,
+            scrollbar_button_hover_color=self.scrollbar_hover_color,
+            scrollbar_fg_color=self.background_color,
         )
 
         self._scrollable_frame.pack(
@@ -202,16 +215,17 @@ class CitationStyleDropdown:
                 text_color=self.text_color,
                 fg_color="transparent",
                 hover_color=self.hover_color,
-                corner_radius=int(6 * self.scale),
+                corner_radius=int(8 * self.scale),
                 height=self.item_height,
                 anchor="e",
+                border_spacing=8,
                 command=lambda selected=item_value: self._select_item(selected),
             )
 
             button.pack(
                 fill="x",
-                padx=int(3 * self.scale),
-                pady=int(1 * self.scale),
+                padx=int(4 * self.scale),
+                pady=int(2 * self.scale),
             )
 
     def _select_item(self, item):

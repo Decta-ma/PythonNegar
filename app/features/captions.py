@@ -5,7 +5,7 @@ TAB = "عنوان و ارجاع"
 placeholder(TAB, "عنوان‌ها", "درج و قالب‌بندی عنوان‌ها", order=10)
 
 
-@card(TAB, "جدول عدد", "شماره‌گذاری جدول‌ها", order=20)
+@card(TAB, "عنوان جدول", "شماره‌گذاری جدول‌ها", order=20)
 def table_number(app):
     app.insert_table_number()
 
