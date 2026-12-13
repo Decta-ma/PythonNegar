@@ -61,29 +61,6 @@ print("LOADED UI:", __file__)
 ctk.ThemeManager.theme["CTkFont"]["family"] = theme.FONT_FAMILY
 features.load_all()
 
-
-# --------------------------------------------------
-# پالت رنگی رابط جدید
-# --------------------------------------------------
-
-COLORS = {
-    "white": "#FFFFFF",
-    "primary": "#615EFC",
-    "primary_hover": "#504DE5",
-    "primary_light": "#F0F0FF",
-    "sage": "#D1D8C5",
-    "gray": "#EEEEEE",
-    "gray_light": "#F7F7F7",
-    "text": "#252638",
-    "muted": "#858697",
-    "border": "#E5E5EC",
-    "rail_border": "#EDEDF2",
-    "card_border": "#ECECF1",
-    "disabled": "#B8B8C2",
-    "success": "#16A36A",
-}
-
-
 # --------------------------------------------------
 # ابعاد و ظاهر (مقادیر منطقی؛ CTk خودش با DPI مقیاسشان می‌کند)
 # --------------------------------------------------
@@ -236,6 +213,33 @@ LUCIDE_DRAWINGS = {
             (20, 17),
         ],
     ],
+    "square-pen": [
+        [
+            (12, 3),
+            (5, 3),
+            (3, 5),
+            (3, 19),
+            (5, 21),
+            (19, 21),
+            (21, 19),
+            (21, 12),
+        ],
+        [
+            (18.4, 2.6),
+            (19.5, 2.2),
+            (21, 2.5),
+            (22, 4),
+            (21.5, 5.6),
+            (12.5, 14.6),
+            (11.6, 15.5),
+            (10.7, 15.9),
+            (7.8, 16.8),
+            (7.2, 16.2),
+            (8.1, 13.3),
+            (8.5, 12.4),
+            (18.4, 2.6),
+        ],
+    ],
     "x": [
         [(18, 6), (6, 18)],
         [(6, 6), (18, 18)],
@@ -305,19 +309,19 @@ def create_lucide_image(icon_name, color, size=20):
 # حالت‌های دکمهٔ گردِ نوار آیکون‌ها
 RAIL_STATES = {
     "normal": {
-        "fill": COLORS["white"],
-        "border": COLORS["rail_border"],
-        "icon": COLORS["primary"],
+        "fill": theme.WHITE,
+        "border": theme.RAIL_BORDER,
+        "icon": theme.PRIMARY,
     },
     "hover": {
-        "fill": COLORS["primary_light"],
-        "border": "#DCDBFB",
-        "icon": COLORS["primary"],
+        "fill": theme.PRIMARY_LIGHT,
+        "border": theme.BORDER,
+        "icon": theme.PRIMARY,
     },
     "active": {
-        "fill": COLORS["primary"],
-        "border": COLORS["primary"],
-        "icon": COLORS["white"],
+        "fill": theme.PRIMARY,
+        "border": theme.PRIMARY,
+        "icon": theme.WHITE,
     },
 }
 
@@ -398,7 +402,7 @@ def create_card_icon_image(color, size=CARD_ICON_BOX):
     )
 
 
-def build_shadowed_card(parent, radius, fg_color=COLORS["white"]):
+def build_shadowed_card(parent, radius, fg_color=theme.WHITE):
     """کارت گرد با سایهٔ ملایم شبیه‌سازی‌شده.
 
     سایهٔ واقعی روی پنجرهٔ شفاف ممکن نیست؛ به‌جای آن چند حلقهٔ تو در تو
@@ -455,6 +459,7 @@ TAB_ICONS = {
     "پانویس": "superscript",
     "مدیریت منابع": "library",
     "مدیریت سند": "files",
+    "ویراستاری": "square-pen",
     "ابزارها": "wrench",
 }
 
@@ -499,8 +504,8 @@ class ToolbarTooltip:
                 family="Vazirmatn",
                 size=10,
             ),
-            text_color=COLORS["white"],
-            fg_color=COLORS["text"],
+            text_color=theme.WHITE,
+            fg_color=theme.TEXT_LIGHT,
             corner_radius=7,
             padx=12,
             pady=7,
@@ -734,7 +739,7 @@ class LuxuryWordAssistant(
 
         self.header = ctk.CTkFrame(
             self.root_frame,
-            fg_color=COLORS["white"],
+            fg_color=theme.WHITE,
             corner_radius=0,
             height=50,
         )
@@ -754,7 +759,7 @@ class LuxuryWordAssistant(
             text="",
             image=create_lucide_image(
                 "x",
-                COLORS["primary"],
+                theme.PRIMARY,
                 18,
             ),
             width=24,
@@ -793,10 +798,10 @@ class LuxuryWordAssistant(
             text="مقاله‌نگار",
             font=ctk.CTkFont(
                 family="Vazirmatn",
-                size=18,
+                size=20,
                 weight="bold",
             ),
-            text_color=COLORS["text"],
+            text_color=theme.TEXT_LIGHT,
         )
 
         self.header_title.pack(
@@ -811,7 +816,7 @@ class LuxuryWordAssistant(
                 family="Vazirmatn",
                 size=10,
             ),
-            text_color=COLORS["primary"],
+            text_color=theme.PRIMARY,
             wraplength=200,
             justify="right",
             anchor="e",
@@ -840,7 +845,7 @@ class LuxuryWordAssistant(
 
         self.footer = ctk.CTkFrame(
             self.root_frame,
-            fg_color=COLORS["white"],
+            fg_color=theme.WHITE,
             corner_radius=0,
             height=20,
         )
@@ -883,7 +888,7 @@ class LuxuryWordAssistant(
                 family="Vazirmatn",
                 size=9,
             ),
-            text_color=COLORS["text"],
+            text_color=theme.TEXT_LIGHT,
             wraplength=120,
             justify="left",
         )
@@ -899,7 +904,7 @@ class LuxuryWordAssistant(
                 family="Vazirmatn",
                 size=9,
             ),
-            text_color=COLORS["text"],
+            text_color=theme.TEXT_LIGHT,
         )
 
         self.version_label.pack(
@@ -924,7 +929,7 @@ class LuxuryWordAssistant(
 
         self.content = ctk.CTkFrame(
             self.root_frame,
-            fg_color=COLORS["white"],
+            fg_color=theme.WHITE,
             corner_radius=0,
         )
 
@@ -1108,9 +1113,9 @@ class LuxuryWordAssistant(
         cards = ctk.CTkScrollableFrame(
             self.content,
             fg_color="transparent",
-            scrollbar_fg_color=COLORS["gray_light"],
+            scrollbar_fg_color=theme.GRAY_LIGHT,
             scrollbar_button_color="#C7C7D4",
-            scrollbar_button_hover_color=COLORS["primary"],
+            scrollbar_button_hover_color=theme.PRIMARY,
             corner_radius=0,
         )
 
@@ -1151,15 +1156,15 @@ class LuxuryWordAssistant(
                 logged_in or item.title in PUBLIC_CARDS
             )
 
-            card_bg = COLORS["white"] if active else COLORS["gray"]
+            card_bg = theme.WHITE if active else theme.GRAY
 
-            accent = COLORS["primary"] if active else COLORS["disabled"]
+            accent = theme.PRIMARY if active else theme.DISABLED
 
-            title_color = COLORS["text"] if active else COLORS["disabled"]
+            title_color = theme.TEXT_LIGHT if active else theme.DISABLED
 
             subtitle_color = "#9A9AAB" if active else "#A5A5AF"
 
-            border_color = COLORS["card_border"] if active else COLORS["border"]
+            border_color = theme.CARD_BORDER if active else theme.BORDER
 
             # ------------------------------------------
             # قاب کارت
@@ -1178,7 +1183,7 @@ class LuxuryWordAssistant(
                 row=index,
                 column=0,
                 padx=2,
-                pady=(6, 8),
+                pady=4,
                 sticky="ew",
             )
 
@@ -1327,9 +1332,9 @@ class LuxuryWordAssistant(
 
                 settings_btn(
                     card,
-                    COLORS["primary"],
-                    COLORS["primary_hover"],
-                    COLORS["white"],
+                    theme.PRIMARY,
+                    theme.PRIMARY_HOVER,
+                    theme.WHITE,
                     lambda item=item: item.settings(self),
                 )
 
@@ -1479,7 +1484,7 @@ class LuxuryWordAssistant(
             self._status_led_bright = True
 
             self.status_dot.configure(
-                text_color=COLORS["success"],
+                text_color=theme.SUCCESS,
             )
 
             self._pulse_status_led()

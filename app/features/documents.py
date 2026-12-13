@@ -1,7 +1,6 @@
 from app.ui_components.export_menu import show_export_menu
 
 from ..registry import card, placeholder
-from ..ui_components.editing_settings import show_editing_settings_modal
 
 TAB = "مدیریت سند"
 
@@ -41,14 +40,3 @@ def export_doc(app, anchor):
 
 placeholder(TAB, "وضعیت سند", "نمایش اطلاعات و وضعیت سند", order=50)
 placeholder(TAB, "ذخیرهٔ نسخه", "مدیریت نسخه‌های سند", order=60)
-
-@card(
-    TAB,
-    "ویراستاری",
-    "ویرایش سند",
-    order=40,
-    anchor=True,
-    settings=show_editing_settings_modal,
-)
-def editing(app, anchor):
-    app.editing_menu_action(anchor)
