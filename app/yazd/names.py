@@ -95,3 +95,77 @@ class Page(str, Enum):
     EVALUATION_FORM = "_page_EvaluationForm"
     ORIGINALITY_COMMITMENT = "_page_OriginalityCommitment"
     FORM_B = "_page_FormB"
+
+
+class VariableField(str, Enum):
+    NAME_OF_COURSE_FA = "_variable_field_NameOfCourse_Fa"
+    ABSTRACT_FA = "_variable_field_Abstract_Fa"
+    UNIVERSITY_FA = "_variable_field_University_Fa"
+    UNIVERSITY_EN = "_variable_field_University_En"
+    BRANCH_FA = "_variable_field_Branch_Fa"
+    BRANCH_EN = "_variable_field_Branch_En"
+    DEPARTMENT_FA = "_variable_field_Department_Fa"
+    DEPARTMENT_EN = "_variable_field_Department_En"
+    GROUP_FA = "_variable_field_Group_Fa"
+    GROUP_EN = "_variable_field_Group_En"
+    FIELD_OF_STUDY_FA = "_variable_field_FieldOfStudy_Fa"
+    FIELD_OF_STUDY_EN = "_variable_field_FieldOfStudy_En"
+    AREA_OF_STUDY_FA = "_variable_field_AreaOfStudy_Fa"
+    AREA_OF_STUDY_EN = "_variable_field_AreaOfStudy_En"
+    TITLE_FA = "_variable_field_Title_Fa"
+    TITLE_EN = "_variable_field_Title_En"
+    SUPERVISOR_FA = "_variable_field_Supervisor_Fa"
+    SUPERVISOR_EN = "_variable_field_Supervisor_En"
+    ADVISOR_FA = "_variable_field_Advisor_Fa"
+    ADVISOR_EN = "_variable_field_Advisor_En"
+    AUTHOR_FA = "_variable_field_Author_Fa"
+    AUTHOR_EN = "_variable_field_Author_En"
+    DEFENSE_DATE_FA = "_variable_field_DefenseDate_Fa"
+    DEFENSE_DATE_EN = "_variable_field_DefenseDate_En"
+    ACADEMIC_DEGREE_FA = "_variable_field_AcademicDegree_Fa"
+    ACADEMIC_DEGREE_EN = "_variable_field_AcademicDegree_En"
+    ABSTRACT_EN = "_variable_field_Abstract_En"
+    KEYWORDS_EN = "_variable_field_Keywords_En"
+
+
+class VariableType(str, Enum):
+    DOCUMENT = "_variable_type_Document"
+    TEMPLATE = "_variable_type_Template"
+
+
+class VariableId(str, Enum):
+    HARDWARE = "_variable_id_Hardware"
+    DOCUMENT = "_variable_id_Document"
+    TEMPLATE = "_variable_id_Template"
+    UNIVERSITY = "_variable_id_University"
+    ACADEMIC_DEGREE = "_variable_id_AcademicDegree"
+    GUID = "_variable_id_GUID"
+
+
+class VariableVersion(str, Enum):
+    ADD_IN = "_variable_version_AddIn"
+    TEMPLATE = "_variable_version_Template"
+
+
+class VariableDocument(str, Enum):
+    POSITION_CURRENT_PAGE = "_variable_document_PositionCurrentPage"
+    DEFAULT_PERSIAN_FONT = "_variable_document_DefaultPersianFont"
+    DEFAULT_ENGLISH_FONT = "_variable_document_DefaultEnglishFont"
+    SHARED_DOCUMENT = "_variable_document_SharedDocument"
+
+
+class VariableOption(str, Enum):
+    BIBLIOGRAPHY_STYLE = "_variable_option_BibliographyStyle"
+    FOOTNOTE_SEPARATOR_TYPE = "_variable_option_FootnoteSeparatorType"
+    FOOTNOTE_STYLE = "_variable_option_FootnoteStyle"
+    FOOTNOTE_NUMBER_STYLE = "_variable_option_FootnoteNumberStyle"
+    TABLE_OF_CONTENTS_STYLE = "_variable_option_TableOfContentsStyle"
+
+
+class VariableServer(str, Enum):
+    VERSION_NUMBER = "_variable_server_VersionNumber"
+    USER_TOKEN = "_variable_server_UserToken"
+    DOCUMENT_ID = "_variable_server_DocumentID"
+    UPDATED_AT = "_variable_server_UpdatedAt"
+    UPDATED_FILE = "_variable_server_UpdatedFile"
+    UPDATED_CONFIG = "_variable_server_UpdatedConfig"
