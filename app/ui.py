@@ -106,7 +106,7 @@ CARD_RADIUS = 16
 CONTENT_TOP_OFFSET = 14  # کارت اصلی کمی پایین‌تر از نوار شروع می‌شود
 
 # کارت‌های فهرست
-CARD_HEIGHT = 63
+CARD_HEIGHT = 68
 CARD_ICON_BOX = 38
 CARD_TEXT_INSET = CARD_ICON_BOX + 30
 
@@ -736,7 +736,7 @@ class LuxuryWordAssistant(
             self.root_frame,
             fg_color=COLORS["white"],
             corner_radius=0,
-            height=74,
+            height=50,
         )
 
         self.header.pack(
@@ -821,15 +821,28 @@ class LuxuryWordAssistant(
             anchor="e",
         )
 
+        # جداکننده زیر هدر
+        ctk.CTkFrame(
+            self.root_frame,
+            height=1,
+            fg_color="#E5E7EB",
+            corner_radius=0,
+        ).pack(
+            side="top",
+            fill="x",
+            padx=12,
+            pady=(8, 0),
+        )
+
         # ----------------------------------------------
-        # فوتر (قبل از محتوا pack می‌شود تا همیشه پایین بماند)
+        # فوتر
         # ----------------------------------------------
 
         self.footer = ctk.CTkFrame(
             self.root_frame,
             fg_color=COLORS["white"],
             corner_radius=0,
-            height=38,
+            height=20,
         )
 
         self.footer.pack(
@@ -840,17 +853,6 @@ class LuxuryWordAssistant(
         )
 
         self.footer.pack_propagate(False)
-
-        # خط جداکنندهٔ نازک بالای فوتر
-        ctk.CTkFrame(
-            self.footer,
-            height=1,
-            fg_color=COLORS["card_border"],
-            corner_radius=0,
-        ).pack(
-            side="top",
-            fill="x",
-        )
 
         footer_row = ctk.CTkFrame(
             self.footer,
@@ -902,6 +904,18 @@ class LuxuryWordAssistant(
 
         self.version_label.pack(
             side="right",
+        )
+
+        # جداکننده بالای فوتر
+        ctk.CTkFrame(
+            self.root_frame,
+            height=1,
+            fg_color="#E5E7EB",
+            corner_radius=0,
+        ).pack(
+            side="bottom",
+            fill="x",
+            padx=12,
         )
 
         # ----------------------------------------------
@@ -1102,7 +1116,7 @@ class LuxuryWordAssistant(
 
         # اسکرول‌بار عریض‌تر
         try:
-            cards._scrollbar.configure(width=10)
+            cards._scrollbar.configure(width=13)
         except Exception:
             pass
 
@@ -1164,7 +1178,7 @@ class LuxuryWordAssistant(
                 row=index,
                 column=0,
                 padx=2,
-                pady=(6,8),
+                pady=(6, 8),
                 sticky="ew",
             )
 
