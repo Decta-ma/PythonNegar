@@ -16,6 +16,7 @@ from app.yazd.names import (
     VariableVersion,
     chapter_title_tag,
     hidden_chapter_title_tag,
+    UniversityControl,
 )
 
 REFERENCE = Path(__file__).parent / "data" / "yazd_cs_field_tags.txt"
@@ -109,3 +110,9 @@ def test_variable_members_use_their_group_prefix():
             assert member.value.startswith(prefix), member
             stem = member.value[len(prefix):]
             assert member.name == to_upper_snake(stem), member
+
+def test_university_control_tags_match_csharp():
+    assert [c.value for c in UniversityControl] == [
+        "_university_DocumentID",
+        "_university_DocumentEditing",
+    ]
