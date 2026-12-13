@@ -2,6 +2,7 @@
 
 import traceback
 import tkinter as tk
+from functools import lru_cache
 
 import customtkinter as ctk
 import pythoncom
@@ -76,9 +77,38 @@ COLORS = {
     "text": "#252638",
     "muted": "#858697",
     "border": "#E5E5EC",
+    "rail_border": "#EDEDF2",
+    "card_border": "#ECECF1",
     "disabled": "#B8B8C2",
     "success": "#16A36A",
 }
+
+
+# --------------------------------------------------
+# ابعاد و ظاهر (مقادیر منطقی؛ CTk خودش با DPI مقیاسشان می‌کند)
+# --------------------------------------------------
+
+# رنگ کلیدی شفاف: هر جای پنجره که این رنگ باشد، شفاف و کلیک‌خور است.
+# این رنگ نباید در هیچ ویجت دیگری استفاده شود.
+KEY_COLOR = "#FEFEFE"
+
+# سایهٔ شبیه‌سازی‌شده: حلقه‌های تو در تو از بیرون (روشن) به داخل (تیره‌تر)
+SHADOW_RINGS = ("#F8F8FB", "#F2F2F7", "#ECECF2", "#E7E7EE")
+
+# نوار آیکون‌ها
+RAIL_BUTTON_SIZE = 40
+RAIL_RADIUS = (
+    27  # نصف عرض کارت نوار => کاملاً گرد (COLLAPSED_WIDTH منهای ۱۰، تقسیم بر ۲)
+)
+
+# کارت اصلی
+CARD_RADIUS = 16
+CONTENT_TOP_OFFSET = 14  # کارت اصلی کمی پایین‌تر از نوار شروع می‌شود
+
+# کارت‌های فهرست
+CARD_HEIGHT = 63
+CARD_ICON_BOX = 38
+CARD_TEXT_INSET = CARD_ICON_BOX + 30
 
 
 # --------------------------------------------------
@@ -186,6 +216,26 @@ LUCIDE_DRAWINGS = {
         [(8, 17), (16, 17)],
         [(8, 9), (10, 9)],
     ],
+    "book": [
+        [
+            (4, 19.5),
+            (4, 4.5),
+            (4.7, 2.8),
+            (6.5, 2),
+            (19, 2),
+            (20, 3),
+            (20, 21),
+            (19, 22),
+            (6.5, 22),
+            (5.2, 21.5),
+            (4.3, 20.5),
+            (4, 19.5),
+            (4.3, 18.5),
+            (5.2, 17.5),
+            (6.5, 17),
+            (20, 17),
+        ],
+    ],
     "x": [
         [(18, 6), (6, 18)],
         [(6, 6), (18, 18)],
@@ -193,8 +243,32 @@ LUCIDE_DRAWINGS = {
 }
 
 
+def _draw_paths(draw, paths, color, offset, scale, stroke):
+    """رسم مسیرهای آیکون با سر و اتصال گرد (مثل Lucide)."""
+
+    radius = stroke / 2
+
+    for path in paths:
+
+        points = [(offset + x * scale, offset + y * scale) for x, y in path]
+
+        draw.line(
+            points,
+            fill=color,
+            width=max(round(stroke), 1),
+            joint="curve",
+        )
+
+        for px, py in points:
+            draw.ellipse(
+                (px - radius, py - radius, px + radius, py + radius),
+                fill=color,
+            )
+
+
+@lru_cache(maxsize=None)
 def create_lucide_image(icon_name, color, size=20):
-    """رسم آیکون Lucide با Pillow و تبدیل آن به CTkImage."""
+    """رسم آیکون Lucide با Pillow و تبدیل آن به CTkImage (با کش)."""
 
     paths = LUCIDE_DRAWINGS.get(icon_name)
 
@@ -213,18 +287,7 @@ def create_lucide_image(icon_name, color, size=20):
 
     draw = ImageDraw.Draw(image)
 
-    stroke_width = round(1.8 * scale)
-
-    for path in paths:
-
-        coordinates = [(round(x * scale), round(y * scale)) for x, y in path]
-
-        draw.line(
-            coordinates,
-            fill=color,
-            width=stroke_width,
-            joint="curve",
-        )
+    _draw_paths(draw, paths, color, 0, scale, 1.8 * scale)
 
     # تبدیل تصویر به اندازه اصلی
     image = image.resize(
@@ -237,6 +300,147 @@ def create_lucide_image(icon_name, color, size=20):
         dark_image=image,
         size=(size, size),
     )
+
+
+# حالت‌های دکمهٔ گردِ نوار آیکون‌ها
+RAIL_STATES = {
+    "normal": {
+        "fill": COLORS["white"],
+        "border": COLORS["rail_border"],
+        "icon": COLORS["primary"],
+    },
+    "hover": {
+        "fill": COLORS["primary_light"],
+        "border": "#DCDBFB",
+        "icon": COLORS["primary"],
+    },
+    "active": {
+        "fill": COLORS["primary"],
+        "border": COLORS["primary"],
+        "icon": COLORS["white"],
+    },
+}
+
+
+@lru_cache(maxsize=None)
+def create_rail_button_image(icon_name, state, size=RAIL_BUTTON_SIZE):
+    """دکمهٔ گرد کامل (حاشیه + پس‌زمینه + آیکون) در یک تصویر.
+
+    چون همه‌چیز در یک تصویر است، آیکون همیشه دقیقاً وسط دایره می‌ماند.
+    """
+
+    style = RAIL_STATES[state]
+
+    scale = 8
+    px = size * scale
+
+    image = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+
+    border = max(round(1.2 * scale), 1)
+
+    draw.ellipse((0, 0, px - 1, px - 1), fill=style["border"])
+    draw.ellipse(
+        (border, border, px - 1 - border, px - 1 - border),
+        fill=style["fill"],
+    )
+
+    paths = LUCIDE_DRAWINGS.get(icon_name)
+
+    if paths:
+        icon_px = size * 0.5 * scale
+        offset = (px - icon_px) / 2
+        k = icon_px / 24
+
+        _draw_paths(draw, paths, style["icon"], offset, k, 1.9 * k)
+
+    image = image.resize((size * 2, size * 2), Image.Resampling.LANCZOS)
+
+    return ctk.CTkImage(
+        light_image=image,
+        dark_image=image,
+        size=(size, size),
+    )
+
+
+@lru_cache(maxsize=None)
+def create_card_icon_image(color, size=CARD_ICON_BOX):
+    """آیکون کارت: مربع گرد با حاشیهٔ رنگی و آیکون کتاب داخل آن."""
+
+    scale = 8
+    px = size * scale
+
+    image = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+
+    stroke = round(1.6 * scale)
+    half = stroke / 2
+
+    draw.rounded_rectangle(
+        (half, half, px - half - 1, px - half - 1),
+        radius=round(size * 0.24 * scale),
+        outline=color,
+        width=stroke,
+    )
+
+    icon_px = size * 0.52 * scale
+    offset = (px - icon_px) / 2
+    k = icon_px / 24
+
+    _draw_paths(draw, LUCIDE_DRAWINGS["book"], color, offset, k, 1.8 * k)
+
+    image = image.resize((size * 2, size * 2), Image.Resampling.LANCZOS)
+
+    return ctk.CTkImage(
+        light_image=image,
+        dark_image=image,
+        size=(size, size),
+    )
+
+
+def build_shadowed_card(parent, radius, fg_color=COLORS["white"]):
+    """کارت گرد با سایهٔ ملایم شبیه‌سازی‌شده.
+
+    سایهٔ واقعی روی پنجرهٔ شفاف ممکن نیست؛ به‌جای آن چند حلقهٔ تو در تو
+    (از روشن به تیره) دور کارت ساخته می‌شود. حلقه‌ها در پایین کمی ضخیم‌ترند.
+    """
+
+    host = parent
+    count = len(SHADOW_RINGS)
+
+    for index, color in enumerate(SHADOW_RINGS):
+
+        ring = ctk.CTkFrame(
+            host,
+            fg_color=color,
+            corner_radius=radius + count - index,
+            border_width=0,
+        )
+
+        ring.pack(
+            fill="both",
+            expand=True,
+            padx=1,
+            pady=(1, 2),
+        )
+
+        host = ring
+
+    card = ctk.CTkFrame(
+        host,
+        fg_color=fg_color,
+        corner_radius=radius,
+        border_width=0,
+    )
+
+    card.pack(
+        fill="both",
+        expand=True,
+        padx=1,
+        pady=(1, 2),
+    )
+
+    return card
 
 
 # --------------------------------------------------
@@ -316,8 +520,6 @@ class ToolbarTooltip:
 
         self.window.geometry(f"+{x}+{y}")
 
-        self.window.geometry(f"+{x}+{y}")
-
     def hide(self, event=None):
         if self.after_id is not None:
             try:
@@ -367,9 +569,9 @@ class LuxuryWordAssistant(
 
         ctk.set_appearance_mode("light")
 
-        self.configure(
-            fg_color=COLORS["white"],
-        )
+        # پس‌زمینهٔ پنجره شفاف است؛ فقط نوار و کارت دیده می‌شوند.
+        self.configure(fg_color=KEY_COLOR)
+        self.attributes("-transparentcolor", KEY_COLOR)
 
         self.expanded = False
         self.word_hwnd = None
@@ -397,6 +599,14 @@ class LuxuryWordAssistant(
 
         start_docking(self, word)
 
+    def report_callback_exception(self, exc, val, tb):
+        """نادیده گرفتن خطای بی‌ضررِ کارهای تأخیریِ ویجت‌های حذف‌شده."""
+
+        if isinstance(val, tk.TclError) and "invalid command name" in str(val):
+            return
+
+        traceback.print_exception(exc, val, tb)
+
     # --------------------------------------------------
     # رابط اصلی
     # --------------------------------------------------
@@ -404,24 +614,29 @@ class LuxuryWordAssistant(
     def setup_ui(self):
 
         # ----------------------------------------------
-        # نوار ابزار ثابت
+        # نوار آیکون‌ها (قرص عمودی سمت راست)
         # ----------------------------------------------
 
         self.toggle_strip = ctk.CTkFrame(
             self,
             width=COLLAPSED_WIDTH,
-            fg_color=COLORS["white"],
-            corner_radius=10,
-            border_width=1,
-            border_color=COLORS["border"],
+            fg_color=KEY_COLOR,
+            corner_radius=0,
         )
 
         self.toggle_strip.pack_propagate(False)
 
-        # فاصله بالای نوار
-        ctk.CTkFrame(
+        rail = build_shadowed_card(
             self.toggle_strip,
-            height=12,
+            RAIL_RADIUS,
+        )
+
+        self.rail_card = rail
+
+        # فاصله بالای اولین دکمه
+        ctk.CTkFrame(
+            rail,
+            height=8,
             fg_color="transparent",
         ).pack()
 
@@ -436,31 +651,33 @@ class LuxuryWordAssistant(
                 "file-text",
             )
 
-            icon = create_lucide_image(
-                icon_name,
-                COLORS["muted"],
-                size=19,
+            button = ctk.CTkLabel(
+                rail,
+                text="",
+                image=create_rail_button_image(
+                    icon_name,
+                    "normal",
+                    RAIL_BUTTON_SIZE,
+                ),
+                width=RAIL_BUTTON_SIZE,
+                height=RAIL_BUTTON_SIZE,
+                corner_radius=0,
+                fg_color="transparent",
             )
 
-            button = ctk.CTkButton(
-                self.toggle_strip,
-                text="",
-                image=icon,
-                width=26,
-                height=34,
-                corner_radius=8,
-                fg_color="transparent",
-                hover_color=COLORS["primary_light"],
-                border_spacing=0,
-                command=lambda name=tab_name: self.show_tab(name),
-            )
+            button.configure(cursor="hand2")
 
             button.pack(
-                padx=2,
-                pady=3,
+                pady=6,
             )
 
             self.tab_buttons[tab_name] = button
+
+            button.bind(
+                "<Button-1>",
+                lambda event, name=tab_name: self.show_tab(name),
+                add="+",
+            )
 
             button.bind(
                 "<Enter>",
@@ -470,7 +687,7 @@ class LuxuryWordAssistant(
 
             button.bind(
                 "<Leave>",
-                lambda event, name=tab_name: self._set_toolbar_icon_hover(name, False),
+                lambda event, name=tab_name: self._on_rail_leave(name),
                 add="+",
             )
 
@@ -480,31 +697,29 @@ class LuxuryWordAssistant(
             )
 
         # ----------------------------------------------
-        # پنل محتوایی سمت چپ
+        # کارت اصلی سمت چپ
         # ----------------------------------------------
 
         self.content_frame = ctk.CTkFrame(
             self,
-            fg_color=COLORS["white"],
-            corner_radius=12,
-            border_width=1,
-            border_color=COLORS["border"],
+            width=120,
+            fg_color=KEY_COLOR,
+            corner_radius=0,
         )
 
         self.content_frame.pack_propagate(False)
 
-        # قاب اصلی
-        self.root_frame = ctk.CTkFrame(
+        # کارت اصلی کمی پایین‌تر از نوار شروع می‌شود
+        ctk.CTkFrame(
             self.content_frame,
-            fg_color=COLORS["white"],
-            corner_radius=12,
-        )
+            height=CONTENT_TOP_OFFSET,
+            fg_color=KEY_COLOR,
+            corner_radius=0,
+        ).pack(fill="x")
 
-        self.root_frame.pack(
-            fill="both",
-            expand=True,
-            padx=5,
-            pady=5,
+        self.root_frame = build_shadowed_card(
+            self.content_frame,
+            CARD_RADIUS,
         )
 
         self.root_frame.bind(
@@ -514,146 +729,161 @@ class LuxuryWordAssistant(
         )
 
         # ----------------------------------------------
-        # هدر ثابت
+        # هدر
         # ----------------------------------------------
 
         self.header = ctk.CTkFrame(
             self.root_frame,
             fg_color=COLORS["white"],
-            corner_radius=10,
-            height=62,
+            corner_radius=0,
+            height=74,
         )
 
         self.header.pack(
+            side="top",
             fill="x",
-            padx=7,
-            pady=(7, 5),
+            padx=12,
+            pady=(10, 0),
         )
 
         self.header.pack_propagate(False)
 
-        self.close_button = ctk.CTkButton(
+        # دکمهٔ بستن: فقط یک آیکون X سمت چپ، هم‌تراز عنوان
+        self.close_button = ctk.CTkLabel(
             self.header,
             text="",
             image=create_lucide_image(
                 "x",
-                COLORS["muted"],
-                15,
+                COLORS["primary"],
+                18,
             ),
-            width=29,
-            height=29,
-            corner_radius=8,
-            fg_color=COLORS["gray_light"],
-            hover_color=COLORS["gray"],
-            command=self._close_content_panel,
+            width=24,
+            height=24,
+            fg_color="transparent",
         )
+
+        self.close_button.configure(cursor="hand2")
 
         self.close_button.pack(
             side="left",
-            padx=10,
-            pady=10,
+            anchor="n",
+            pady=(8, 0),
+        )
+
+        self.close_button.bind(
+            "<Button-1>",
+            lambda event: self._close_content_panel(),
+            add="+",
+        )
+
+        # عنوان و توضیحات زیر هم، راست‌چین
+        title_box = ctk.CTkFrame(
+            self.header,
+            fg_color="transparent",
+        )
+
+        title_box.pack(
+            side="right",
+            fill="both",
+            expand=True,
         )
 
         self.header_title = ctk.CTkLabel(
-            self.header,
+            title_box,
             text="مقاله‌نگار",
             font=ctk.CTkFont(
                 family="Vazirmatn",
-                size=17,
+                size=18,
                 weight="bold",
             ),
             text_color=COLORS["text"],
         )
 
         self.header_title.pack(
-            side="right",
-            padx=(12, 16),
+            anchor="e",
+            pady=(6, 0),
         )
 
-        # ----------------------------------------------
-        # توضیحات هدر
-        # ----------------------------------------------
-
         self.header_description = ctk.CTkLabel(
-            self.header,
+            title_box,
             text="دستیار قالب‌بندی و نگارش اسناد دانشگاهی",
             font=ctk.CTkFont(
                 family="Vazirmatn",
-                size=9,
+                size=10,
             ),
-            text_color=COLORS["muted"],
+            text_color=COLORS["primary"],
+            wraplength=200,
+            justify="right",
             anchor="e",
         )
 
         self.header_description.pack(
-            side="right",
-            padx=(0, 5),
+            anchor="e",
         )
 
         # ----------------------------------------------
-        # محتوای مرکزی
-        # ----------------------------------------------
-
-        self.content = ctk.CTkFrame(
-            self.root_frame,
-            fg_color=COLORS["gray_light"],
-            corner_radius=10,
-        )
-
-        self.content.pack(
-            fill="both",
-            expand=True,
-            padx=7,
-            pady=(0, 5),
-        )
-
-        self.content.bind(
-            "<Button-1>",
-            self._close_on_empty_click,
-            add="+",
-        )
-
-        # ----------------------------------------------
-        # فوتر ثابت
+        # فوتر (قبل از محتوا pack می‌شود تا همیشه پایین بماند)
         # ----------------------------------------------
 
         self.footer = ctk.CTkFrame(
             self.root_frame,
             fg_color=COLORS["white"],
-            corner_radius=8,
+            corner_radius=0,
             height=38,
         )
 
         self.footer.pack(
+            side="bottom",
             fill="x",
-            padx=9,
-            pady=(0, 5),
+            padx=12,
+            pady=(0, 8),
         )
 
         self.footer.pack_propagate(False)
 
-        self.status_dot = ctk.CTkLabel(
+        # خط جداکنندهٔ نازک بالای فوتر
+        ctk.CTkFrame(
             self.footer,
+            height=1,
+            fg_color=COLORS["card_border"],
+            corner_radius=0,
+        ).pack(
+            side="top",
+            fill="x",
+        )
+
+        footer_row = ctk.CTkFrame(
+            self.footer,
+            fg_color="transparent",
+        )
+
+        footer_row.pack(
+            fill="both",
+            expand=True,
+        )
+
+        self.status_dot = ctk.CTkLabel(
+            footer_row,
             text="●",
-            font=ctk.CTkFont(size=11),
+            font=ctk.CTkFont(size=9),
             text_color="#9CA3AF",
         )
 
         self.status_dot.pack(
             side="left",
-            padx=(4, 5),
+            padx=(0, 4),
         )
 
         self.status_text = ctk.CTkLabel(
-            self.footer,
+            footer_row,
             text="وضعیت: سندی متصل نیست",
             font=ctk.CTkFont(
                 family="Vazirmatn",
                 size=9,
             ),
-            text_color=COLORS["muted"],
-            wraplength=220,
-            justify="right",
+            text_color=COLORS["text"],
+            wraplength=120,
+            justify="left",
         )
 
         self.status_text.pack(
@@ -661,18 +891,41 @@ class LuxuryWordAssistant(
         )
 
         self.version_label = ctk.CTkLabel(
-            self.footer,
+            footer_row,
             text=f"نسخه {APP_VERSION}",
             font=ctk.CTkFont(
                 family="Vazirmatn",
                 size=9,
             ),
-            text_color=COLORS["muted"],
+            text_color=COLORS["text"],
         )
 
         self.version_label.pack(
             side="right",
-            padx=5,
+        )
+
+        # ----------------------------------------------
+        # محتوای مرکزی (فهرست کارت‌ها)
+        # ----------------------------------------------
+
+        self.content = ctk.CTkFrame(
+            self.root_frame,
+            fg_color=COLORS["white"],
+            corner_radius=0,
+        )
+
+        self.content.pack(
+            side="top",
+            fill="both",
+            expand=True,
+            padx=2,
+            pady=(4, 4),
+        )
+
+        self.content.bind(
+            "<Button-1>",
+            self._close_on_empty_click,
+            add="+",
         )
 
         # ----------------------------------------------
@@ -709,6 +962,22 @@ class LuxuryWordAssistant(
             )
 
     # --------------------------------------------------
+    # ابزارهای ظاهری
+    # --------------------------------------------------
+
+    def _fit_wrap(self, label, real_width):
+        """شکستن خودکار متن توضیحات کارت بر اساس عرض واقعی کارت."""
+
+        try:
+            scale = self._get_window_scaling()
+        except Exception:
+            scale = 1.0
+
+        label.configure(
+            wraplength=max(int(real_width / scale) - CARD_TEXT_INSET - 10, 80),
+        )
+
+    # --------------------------------------------------
     # مدیریت پنل محتوایی
     # --------------------------------------------------
 
@@ -742,49 +1011,59 @@ class LuxuryWordAssistant(
     # مدیریت وضعیت تب‌ها
     # --------------------------------------------------
 
-    def _set_toolbar_icon_hover(self, tab_name, is_hovered):
-        """تغییر رنگ آیکون هنگام ورود و خروج نشانگر موس."""
+    def _style_toolbar_button(self, tab_name, hovered=False):
+        """تصویر دکمهٔ یک تب را بر اساس وضعیت (عادی، hover، فعال) تنظیم می‌کند."""
 
         button = self.tab_buttons.get(tab_name)
 
         if button is None:
             return
 
-        is_active = self.current_tab == tab_name
-
-        if is_active:
-            color = COLORS["primary"]
-        elif is_hovered:
-            color = COLORS["primary_hover"]
+        if self.current_tab == tab_name:
+            state = "active"
+        elif hovered:
+            state = "hover"
         else:
-            color = COLORS["muted"]
+            state = "normal"
 
         button.configure(
-            image=create_lucide_image(
+            image=create_rail_button_image(
                 TAB_ICONS.get(tab_name, "file-text"),
-                color,
-                19,
-            )
+                state,
+                RAIL_BUTTON_SIZE,
+            ),
         )
+
+    def _set_toolbar_icon_hover(self, tab_name, is_hovered):
+        """تغییر ظاهر آیکون هنگام ورود و خروج نشانگر موس."""
+
+        self._style_toolbar_button(tab_name, is_hovered)
+
+    def _on_rail_leave(self, tab_name):
+        """خروج موس؛ اگر هنوز داخل دکمه است (رد شدن بین لایه‌ها) نادیده گرفته می‌شود."""
+
+        button = self.tab_buttons.get(tab_name)
+
+        if button is None:
+            return
+
+        x, y = button.winfo_pointerxy()
+        left = button.winfo_rootx()
+        top = button.winfo_rooty()
+
+        if (
+            left <= x < left + button.winfo_width()
+            and top <= y < top + button.winfo_height()
+        ):
+            return
+
+        self._set_toolbar_icon_hover(tab_name, False)
 
     def _update_toolbar_state(self, active_tab):
         """تغییر ظاهر آیکون فعال و غیرفعال."""
 
-        for name, button in self.tab_buttons.items():
-
-            is_active = name == active_tab
-
-            color = COLORS["primary"] if is_active else COLORS["muted"]
-
-            button.configure(
-                fg_color=(COLORS["primary_light"] if is_active else "transparent"),
-                hover_color=COLORS["primary_light"],
-                image=create_lucide_image(
-                    TAB_ICONS.get(name, "file-text"),
-                    color,
-                    19,
-                ),
-            )
+        for name in self.tab_buttons:
+            self._style_toolbar_button(name)
 
     # --------------------------------------------------
     # نمایش تب و کارت‌ها
@@ -800,63 +1079,38 @@ class LuxuryWordAssistant(
 
         self._update_toolbar_state(tab_name)
 
-        self.header_title.configure(
-            text=tab_name,
-        )
+        # self.header_title.configure(
+        #    text=tab_name,
+        # )
 
         # پاک کردن محتوای قبلی
         for widget in self.content.winfo_children():
             widget.destroy()
 
-        # ----------------------------------------------
-        # عنوان صفحه
-        # ----------------------------------------------
-
-        page_header = ctk.CTkFrame(
-            self.content,
-            fg_color="transparent",
-            height=42,
-        )
-
-        page_header.pack(
-            fill="x",
-            padx=12,
-            pady=(9, 3),
-        )
-
-        page_header.pack_propagate(False)
-
-        ctk.CTkLabel(
-            page_header,
-            text=tab_name,
-            font=ctk.CTkFont(
-                family="Vazirmatn",
-                size=14,
-                weight="bold",
-            ),
-            text_color=COLORS["text"],
-        ).pack(
-            side="right",
-            anchor="center",
-        )
-
-        # ----------------------------------------------
-        # ناحیه اسکرول کارت‌ها
-        # ----------------------------------------------
+            # ----------------------------------------------
+            # ناحیه اسکرول کارت‌ها
+            # ----------------------------------------------
 
         cards = ctk.CTkScrollableFrame(
             self.content,
             fg_color="transparent",
-            scrollbar_button_color=COLORS["sage"],
+            scrollbar_fg_color=COLORS["gray_light"],
+            scrollbar_button_color="#C7C7D4",
             scrollbar_button_hover_color=COLORS["primary"],
             corner_radius=0,
         )
 
+        # اسکرول‌بار عریض‌تر
+        try:
+            cards._scrollbar.configure(width=10)
+        except Exception:
+            pass
+
         cards.pack(
             fill="both",
             expand=True,
-            padx=8,
-            pady=(0, 7),
+            padx=2,
+            pady=(4, 2),
         )
 
         cards.grid_columnconfigure(
@@ -887,9 +1141,11 @@ class LuxuryWordAssistant(
 
             accent = COLORS["primary"] if active else COLORS["disabled"]
 
-            subtitle_color = COLORS["muted"] if active else "#A5A5AF"
+            title_color = COLORS["text"] if active else COLORS["disabled"]
 
-            border_color = COLORS["sage"] if active else COLORS["border"]
+            subtitle_color = "#9A9AAB" if active else "#A5A5AF"
+
+            border_color = COLORS["card_border"] if active else COLORS["border"]
 
             # ------------------------------------------
             # قاب کارت
@@ -898,89 +1154,102 @@ class LuxuryWordAssistant(
             card = ctk.CTkFrame(
                 cards,
                 fg_color=card_bg,
-                corner_radius=11,
-                border_width=1,
+                corner_radius=14,
+                border_width=2,
                 border_color=border_color,
-                height=84,
+                height=CARD_HEIGHT,
             )
 
             card.grid(
                 row=index,
                 column=0,
-                padx=3,
-                pady=4,
+                padx=2,
+                pady=(6,8),
                 sticky="ew",
             )
 
-            card.grid_propagate(False)
+            card.pack_propagate(False)
 
             self.card_widgets[title] = card
 
             # ------------------------------------------
-            # سربرگ کارت
+            # آیکون کارت (بالا-راست)
             # ------------------------------------------
 
-            card_header = ctk.CTkFrame(
+            card_icon = ctk.CTkLabel(
                 card,
+                text="",
+                image=create_card_icon_image(accent),
+                width=CARD_ICON_BOX,
+                height=CARD_ICON_BOX,
                 fg_color="transparent",
             )
 
-            card_header.pack(
+            card_icon.place(
+                relx=1.0,
+                x=-8,
+                y=7,
+                anchor="ne",
+            )
+
+            # ------------------------------------------
+            # عنوان و توضیحات (کنار آیکون، راست‌چین)
+            # ------------------------------------------
+
+            text_box = ctk.CTkFrame(
+                card,
+                fg_color="transparent",
+                height=CARD_HEIGHT - 20,
+            )
+
+            text_box.pack_propagate(False)
+
+            text_box.pack(
                 fill="x",
-                padx=11,
-                pady=(9, 0),
-            )
-
-            card_icon = ctk.CTkLabel(
-                card_header,
-                text="",
-                image=create_lucide_image(
-                    "file-text",
-                    accent,
-                    17,
-                ),
-            )
-
-            card_icon.pack(
-                side="right",
-                padx=(0, 10),
+                padx=(10, CARD_TEXT_INSET - 10),
+                pady=(13, 0),
             )
 
             card_title = ctk.CTkLabel(
-                card_header,
+                text_box,
                 text=title,
                 font=ctk.CTkFont(
                     family="Vazirmatn",
-                    size=12,
+                    size=13,
                     weight="bold",
                 ),
-                text_color=accent,
+                text_color=title_color,
             )
 
             card_title.pack(
-                side="right",
+                anchor="e",
             )
 
-            # ------------------------------------------
-            # توضیحات کارت
-            # ------------------------------------------
-
             card_description = ctk.CTkLabel(
-                card,
+                text_box,
                 text=subtitle,
                 font=ctk.CTkFont(
                     family="Vazirmatn",
-                    size=9,
+                    size=10,
                 ),
                 text_color=subtitle_color,
-                wraplength=230,
+                wraplength=140,
                 justify="right",
             )
 
             card_description.pack(
                 anchor="e",
-                padx=12,
-                pady=(5, 0),
+                pady=(1, 0),
+            )
+
+            # عرض شکستن متن با عرض واقعی کارت هماهنگ می‌شود.
+            card.bind(
+                "<Configure>",
+                lambda event, label=card_description: self._fit_wrap(
+                    label,
+                    event.width,
+                ),
+                add="+",
             )
 
             card.configure(

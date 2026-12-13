@@ -14,7 +14,7 @@ import win32api
 # همهٔ مقادیر «منطقی» هستند (برای DPI برابر ۹۶) و هنگام جایگیری
 # با Scale مانیتور ضرب می‌شوند.
 
-COLLAPSED_WIDTH = 52
+COLLAPSED_WIDTH = 60
 # دکمهٔ باز و بسته (مقادیر منطقی؛ CTk خودش با DPI مقیاسشان می‌کند)
 TOGGLE_OPEN_SIZE = (26, 26)  # حالت باز: عرض، ارتفاع
 TOGGLE_OPEN_X = 14  # فاصله از لبهٔ چپ پنل
@@ -24,13 +24,13 @@ TOGGLE_CLOSED_SIZE = (20, 28)  # حالت جمع
 TOGGLE_CLOSED_Y = 8
 
 EXPANDED_RATIO = 0.22  # سهم عرض پنل از عرض Word
-EXPANDED_MIN_WIDTH = 280
-EXPANDED_MAX_WIDTH = 400
+EXPANDED_MIN_WIDTH = 230
+EXPANDED_MAX_WIDTH = 260
 MAX_WIDTH_RATIO = 0.5  # پنل هیچ‌وقت بیشتر از نیمی از Word نشود
 
 MIN_PANEL_HEIGHT = 200  # زیر این ارتفاع پنل نمایش داده نمی‌شود
 
-PANEL_GAP = 8
+PANEL_GAP = 3
 CORNER_RADIUS = 12
 
 # فقط برای fallback وقتی ناحیهٔ سند پیدا نشد
@@ -232,9 +232,6 @@ def place_panel(panel, hwnd):
         panel_height,
         win32con.SWP_NOZORDER | win32con.SWP_NOACTIVATE,
     )
-
-    round_panel_corners(panel_hwnd, panel_width, panel_height, scale)
-
 
 
 def toggle_panel(panel, hwnd):
