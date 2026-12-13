@@ -13,8 +13,14 @@ class SubTemplate:
 
 @dataclass(frozen=True)
 class UniversityTemplate:
-
-    University: University
+    university: University
     subtemplates: tuple = ()
     titles: dict = field(default_factory=dict)
+
+@dataclass(frozen=True)
+class Part:
+    order: int
+    id: str
+    title_fa: str
+    required: bool
 
