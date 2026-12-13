@@ -31,7 +31,7 @@ def _logged_in(app):
     return False
 
 
-@card(TAB, ACCOUNT_CARD, "ورود یا خروج از حساب", order=40)
+@card(TAB, ACCOUNT_CARD, "ورود یا خروج از حساب کاربری", order=40)
 def account(app):
     if app.auth_token:
         if messagebox.askyesno("خروج", "از حساب کاربری خارج می‌شوید؟", parent=app):
