@@ -60,7 +60,7 @@ def test_cross_references():
     
     # معادله 1
     selection.TypeText("\nمعادله: E = mc²\n")
-    insert_caption(doc, selection, LABEL_EQUATION, "", position_below=True, add_parentheses=True)
+    insert_caption(doc, selection, LABEL_EQUATION, "", position_below=True)
     print("✓ معادله 1 درج شد")
     
     # === دریافت لیست ===
