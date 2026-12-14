@@ -31,3 +31,32 @@ TITLES = {
     "_field_Advisor_Title_En": "Advisor:",
 }
 
+YAZD_TEMPLATE = UniversityTemplate(University.YAZD, SUBTEMPLATES, TITLES)
+
+# بخش‌هایی که برای این نوع سند نمی‌آیند
+NOT_INCLUDE = {
+    T.PROJECT: ("DefenseMeeting", "LegalRights", "ResearchEthics"),
+    T.SCHOOL_RESEARCH: (
+        "DefenseMeeting", "LegalRights", "ResearchEthics",
+        "EnglishAbstract", "EnglishIdentity",
+    ),
+}
+
+_CHAPTERS_1_TO_5 = tuple(f"Chapter{n}" for n in range(1, 6))
+
+# پیش‌فرض: پروژه و تحقیق درسی
+DEFAULT_REQUIRED = (
+    "PersianIdentity", "InTheNameOfAllah", "PersianAbstract", "TableOfContents",
+    *_CHAPTERS_1_TO_5, "Sources",
+)
+
+_FORMAL_REQUIRED = (  # پایان نامه و رساله
+    "PersianIdentity", "InTheNameOfAllah", "DefenseMeeting", "LegalRights",
+    "ResearchEthics", "PersianAbstract", "TableOfContents",
+    *_CHAPTERS_1_TO_5, "Sources", "EnglishAbstract", "EnglishIdentity",
+)
+
+REQUIRED_BY_TYPE = {
+    T.THESIS: _FORMAL_REQUIRED,
+    T.DISSERTATION: _FORMAL_REQUIRED,
+}

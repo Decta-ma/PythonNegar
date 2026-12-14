@@ -20,6 +20,6 @@ def get_parts(document_type, get_all=False):
     required = REQUIRED_BY_TYPE.get(document_type, DEFAULT_REQUIRED)
     parts = []
     for sub in _pick_variant(document_type):
-        if get_all or (sub.id not in not_include and not sub.disable):
+        if get_all or (sub.id not in not_include and not sub.disabled):
             parts.append(Part(sub.order, sub.id, sub.title_fa, sub.id in required))
     return sorted(parts, key=lambda part: part.order)

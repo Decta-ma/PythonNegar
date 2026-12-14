@@ -5,7 +5,7 @@ TAB = "yazdnegar"
 class DocumentType(Enum):
     PROJECT = 0
     THESIS = 1
-    DISSRATION = 2
+    DISSERTATION = 2
     SCHOOL_RESEARCH = 3
 
 class University(Enum):
@@ -17,7 +17,7 @@ class TemplateType(Enum):
 DOCUMENT_TYPE_FA = {
     DocumentType.PROJECT : "پروژه",
     DocumentType.THESIS : "پایان نامه",
-    DocumentType.DISSRATION : "رساله",
+    DocumentType.DISSERTATION : "رساله",
     DocumentType.SCHOOL_RESEARCH: "تحقیق درسی"
 }
 
@@ -25,13 +25,13 @@ DOCUMENT_TYPE_MENU_FA = {
     DocumentType.SCHOOL_RESEARCH: "تحقیق درسی، موضوع ویژه و گزارش کارورزی",
     DocumentType.PROJECT : "پروژه",
     DocumentType.THESIS : "پایان نامه",
-    DocumentType.DISSRATION : "رساله"
+    DocumentType.DISSERTATION : "رساله"
 }
 
 DOCUMENT_TYPE_EN = {
     DocumentType.PROJECT: "Project",
     DocumentType.THESIS: "Thesis",
-    DocumentType.DISSRATION: "Dissertation",
+    DocumentType.DISSERTATION: "Dissertation",
     DocumentType.SCHOOL_RESEARCH: "School Research"
 }
 
