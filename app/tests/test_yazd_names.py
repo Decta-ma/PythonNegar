@@ -1,0 +1,38 @@
+import re
+from pathlib import Path
+
+from app.yazd.names import Field, chapter_title_tag, hidden_chapter_title_tag
+
+REFERENCE = Path(__file__).parent / "data" / "yazd_cs_field_tags.txt"
+
+
+def python_tags():
+    tags = {field.value for field in Field}
+    for n in range(1, 11):
+        tags.add(chapter_title_tag(n))
+        tags.add(hidden_chapter_title_tag(n))
+    return tags
+
+
+def to_upper_snake(text):
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", "_", text).upper()
+
+
+def test_tags_match_the_csharp_reference():
+    reference = set(REFERENCE.read_text(encoding="utf-8").split())
+    assert python_tags() == reference
+
+
+def test_no_two_members_share_a_tag():
+    assert len(Field) == len({field.value for field in Field})
+
+
+def test_member_names_follow_their_tags():
+    for field in Field:
+        stem = field.value.removeprefix("_field_")
+        assert field.name == to_upper_snake(stem), field
+
+
+def test_chapter_tag_examples():
+    assert chapter_title_tag(3) == "_field_Chapter3_Title"
+    assert hidden_chapter_title_tag(10) == "_field_Hidden_Chapter10_Title"

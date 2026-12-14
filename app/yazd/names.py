@@ -1,0 +1,62 @@
+"""نام Content Controlها، صفحه‌ها و متغیرهای سند یزدنگار (عین نسخهٔ C#)."""
+
+from enum import StrEnum
+
+
+class Field(StrEnum):
+    TYPE_FA = "_field_Type_Fa"
+    TYPE_EN = "_field_Type_En"
+    ICON_UNIVERSITY = "_field_Icon_University"
+    UNIVERSITY_FA = "_field_University_Fa"
+    BRANCH_FA = "_field_Branch_Fa"
+    DEPARTMENT_FA = "_field_Department_Fa"
+    GROUP_FA = "_field_Group_Fa"
+    FIELD_OF_STUDY_FA = "_field_FieldOfStudy_Fa"
+    AREA_OF_STUDY_FA = "_field_AreaOfStudy_Fa"
+    TITLE_FA = "_field_Title_Fa"
+    ADVISOR_TITLE_FA = "_field_Advisor_Title_Fa"
+    AREA_OF_STUDY_TITLE_FA = "_field_AreaOfStudy_Title_Fa"
+    AUTHOR_TITLE_FA = "_field_Author_Title_Fa"
+    SUPERVISOR_TITLE_FA = "_field_Supervisor_Title_Fa"
+    TITLE_TITLE_FA = "_field_Title_Title_Fa"
+    ADVISOR_TITLE_EN = "_field_Advisor_Title_En"
+    AREA_OF_STUDY_TITLE_EN = "_field_AreaOfStudy_Title_En"
+    AUTHOR_TITLE_EN = "_field_Author_Title_En"
+    SUPERVISOR_TITLE_EN = "_field_Supervisor_Title_En"
+    TITLE_TITLE_EN = "_field_Title_Title_En"
+    SUPERVISOR_FA = "_field_Supervisor_Fa"
+    ADVISOR_FA = "_field_Advisor_Fa"
+    AUTHOR_FA = "_field_Author_Fa"
+    DEFENSE_DATE_FA = "_field_DefenseDate_Fa"
+    ACADEMIC_DEGREE_FA = "_field_AcademicDegree_Fa"
+    NAME_OF_COURSE_FA = "_field_NameOfCourse_Fa"
+    IN_THE_NAME_OF_ALLAH = "_field_InTheNameOfAllah"
+    ABSTRACT_FA = "_field_Abstract_Fa"
+    KEYWORDS_FA = "_field_Keywords_Fa"
+    ABSTRACT_EN = "_field_Abstract_En"
+    KEYWORDS_EN = "_field_Keywords_En"
+    DEDICATION_FA = "_field_Dedication_Fa"
+    ACKNOWLEDGMENT_FA = "_field_Acknowledgment_Fa"
+    UNIVERSITY_EN = "_field_University_En"
+    BRANCH_EN = "_field_Branch_En"
+    DEPARTMENT_EN = "_field_Department_En"
+    GROUP_EN = "_field_Group_En"
+    FIELD_OF_STUDY_EN = "_field_FieldOfStudy_En"
+    AREA_OF_STUDY_EN = "_field_AreaOfStudy_En"
+    TITLE_EN = "_field_Title_En"
+    SUPERVISOR_EN = "_field_Supervisor_En"
+    ADVISOR_EN = "_field_Advisor_En"
+    AUTHOR_EN = "_field_Author_En"
+    DEFENSE_DATE_EN = "_field_DefenseDate_En"
+    ACADEMIC_DEGREE_EN = "_field_AcademicDegree_En"
+    DEFENSE_LOCATION_FA = "_field_DefenseLocation_Fa"
+    EXAMINER_FA = "_field_Examiner_Fa"
+    EXAMINER_TITLE_FA = "_field_Examiner_Title_Fa"
+
+
+def chapter_title_tag(n):
+    return f"_field_Chapter{n}_Title"
+
+
+def hidden_chapter_title_tag(n):
+    return f"_field_Hidden_Chapter{n}_Title"
