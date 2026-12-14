@@ -38,3 +38,8 @@ DOCUMENT_TYPE_EN = {
 UNIVERSITY_FA = {
     University.YAZD: "دانشگاه یزد",
 }
+
+NOTHING_FA = "ندارد"
+NOTHING_EN = "nothing"
+OTHER_FA = "موارد دیگر"
+OTHER_EN = "other"
