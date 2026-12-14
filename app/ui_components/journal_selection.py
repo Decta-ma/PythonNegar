@@ -1,4 +1,3 @@
-
 """رابط انتخاب نشریه و ساخت مقاله بر اساس قالب آن."""
 
 import re
@@ -17,22 +16,30 @@ from ..utils import get_category_path
 
 
 def show_journal_selection(app, tab):
-    """فهرست نشریه‌ها را داخل محتوای پنجرهٔ اصلی نشان می‌دهد."""
+    """فهرست نشریه‌ها را داخل محتوای پنجره اصلی نشان می‌دهد."""
 
     for widget in app.content.winfo_children():
         widget.destroy()
 
     ctk.CTkLabel(
         app.content,
-        text="انتخاب نشریه برای ساخت مقاله",
-        font=ctk.CTkFont(family=theme.FONT_FAMILY, size=18, weight="bold"),
+        text="انتخاب نشریه برای نوشتن مقاله",
+        font=ctk.CTkFont(
+            family=theme.FONT_FAMILY,
+            size=15,
+            weight="bold",
+        ),
         text_color=theme.PRIMARY,
     ).pack(anchor="e", padx=20, pady=(18, 6))
 
     try:
         journals = get_journals()
     except Exception as exc:
-        messagebox.showerror("خطا در بارگذاری نشریه‌ها", str(exc), parent=app)
+        messagebox.showerror(
+            "خطا در بارگذاری نشریه‌ها",
+            str(exc),
+            parent=app,
+        )
         return
 
     if not journals:
@@ -49,7 +56,12 @@ def show_journal_selection(app, tab):
         fg_color="transparent",
         corner_radius=10,
     )
-    list_frame.pack(fill="both", expand=True, padx=18, pady=(4, 14))
+    list_frame.pack(
+        fill="both",
+        expand=True,
+        padx=2,
+        pady=(4, 14),
+    )
 
     for journal in journals:
         card = ctk.CTkFrame(
@@ -59,49 +71,94 @@ def show_journal_selection(app, tab):
             border_width=1,
             border_color=theme.CARD_BORDER,
         )
-        card.pack(fill="x", padx=4, pady=6)
+        card.pack(fill="x", padx=0, pady=6)
 
-        ctk.CTkLabel(
+        title_label = ctk.CTkLabel(
             card,
             text=journal["name"],
-            font=ctk.CTkFont(family=theme.FONT_FAMILY, size=14, weight="bold"),
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=10,
+                weight="bold",
+            ),
             text_color=theme.TEXT_LIGHT,
-        ).pack(fill="x", padx=14, pady=10)
+            justify="center",
+            anchor="center",
+            wraplength=400,
+        )
+        title_label.pack(
+            fill="x",
+            padx=10,
+            pady=(12, 8),
+        )
+
+        def update_title_wrap(event, label=title_label):
+            available_width = event.width - 30
+
+            if available_width > 0:
+                label.configure(wraplength=available_width)
+
+        card.bind("<Configure>", update_title_wrap)
 
         ctk.CTkButton(
             card,
             text="ساخت مقاله با این نشریه",
-            font=ctk.CTkFont(family=theme.FONT_FAMILY, size=12),
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=12,
+            ),
             fg_color=theme.PRIMARY,
             hover_color=theme.PRIMARY_HOVER,
-            command=lambda item=journal: create_journal_article(app, tab, item),
-        ).pack(anchor="e", padx=12, pady=12)
+            command=lambda item=journal: create_journal_article(
+                app,
+                tab,
+                item,
+            ),
+        ).pack(
+            anchor="center",
+            padx=12,
+            pady=(4, 12),
+        )
 
 
 def create_journal_article(app, tab, journal):
-    """اول فرم اطلاعات مقاله را نشان می‌دهد؛ با تأیید فرم، سند ساخته می‌شود."""
+    """نمایش فرم اطلاعات مقاله."""
+
     from .article_form import show_article_form
 
     show_article_form(
         app,
         journal,
-        on_submit=lambda form: build_article_document(app, tab, journal, form),
+        on_submit=lambda form: build_article_document(
+            app,
+            tab,
+            journal,
+            form,
+        ),
         tab=tab,
     )
 
 
 def safe_filename(text, fallback="Article", max_len=80):
     """عنوان مقاله را به اسم فایل مجاز ویندوز تبدیل می‌کند."""
+
     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", text)
     name = re.sub(r"\s+", " ", name).strip(" .")
+
     return name[:max_len].strip(" .") or fallback
 
 
 def build_article_document(app, tab, journal, form):
     """سند Word را از قالب نشریه می‌سازد و با اطلاعات فرم پر می‌کند."""
-    safe_id = re.sub(
-        r"[^A-Za-z0-9_-]+", "_", str(journal["id"])
-    ).strip("_") or "journal"
+
+    safe_id = (
+        re.sub(
+            r"[^A-Za-z0-9_-]+",
+            "_",
+            str(journal["id"]),
+        ).strip("_")
+        or "journal"
+    )
 
     default_dir = get_category_path("مقاله نگار")
 
@@ -118,18 +175,33 @@ def build_article_document(app, tab, journal, form):
         return
 
     try:
-        template_dir = Path.home() / "Documents" / "PythonNegar" / "Templates"
+        template_dir = (
+            Path.home()
+            / "Documents"
+            / "PythonNegar"
+            / "Templates"
+        )
         template_dir.mkdir(parents=True, exist_ok=True)
+
         template_path = template_dir / f"{safe_id}.dotx"
 
         try:
             build_template(journal, template_path)
+
         except PermissionError:
-            # قالب قبلی در Word باز است؛ با نام تازه بساز
-            template_path = template_dir / f"{safe_id}_{uuid.uuid4().hex[:8]}.dotx"
+            # اگر قالب قبلی در Word باز باشد، با نام تازه می‌سازیم.
+            template_path = (
+                template_dir
+                / f"{safe_id}_{uuid.uuid4().hex[:8]}.dotx"
+            )
             build_template(journal, template_path)
 
-        doc_name = create_article(app.engine, form, output_path, template_path)
+        doc_name = create_article(
+            app.engine,
+            form,
+            output_path,
+            template_path,
+        )
 
         app.update_status(
             "مقاله ساخته و پر شد.",
@@ -151,4 +223,10 @@ def build_article_document(app, tab, journal, form):
         )
 
     else:
-        upload_article(app, tab, form, output_path, app.engine.doc)
+        upload_article(
+            app,
+            tab,
+            form,
+            output_path,
+            app.engine.doc,
+        )

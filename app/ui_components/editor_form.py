@@ -29,14 +29,14 @@ def show_editor_form(app):
     ctk.CTkLabel(
         app.content,
         text="اطلاعات سردبیر",
-        font=ctk.CTkFont(family=theme.FONT_FAMILY, size=18, weight="bold"),
+        font=ctk.CTkFont(family=theme.FONT_FAMILY, size=17, weight="bold"),
         text_color=theme.PRIMARY,
     ).pack(anchor="e", padx=20, pady=(18, 2))
 
     ctk.CTkLabel(
         app.content,
-        text="فقط فیلدهایی که پر کنید در مقالهٔ باز جایگذاری می‌شوند.",
-        font=ctk.CTkFont(family=theme.FONT_FAMILY, size=11),
+        text="فقط فیلدهایی که پر می کنید در مقالهٔ باز جایگذاری می‌شوند.",
+        font=ctk.CTkFont(family=theme.FONT_FAMILY, size=9),
         text_color=theme.MUTED_LIGHT,
     ).pack(anchor="e", padx=20, pady=(0, 8))
 
