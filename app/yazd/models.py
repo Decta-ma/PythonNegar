@@ -25,3 +25,14 @@ class Part:
     title_fa: str
     required: bool
 
+
+@dataclass(frozen=True)
+class Group:
+    fa: str
+    en: str
+
+@dataclass(frozen=True)
+class Department:
+    fa: str
+    en: str
+    groups: tuple = ()
