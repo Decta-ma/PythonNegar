@@ -24,12 +24,12 @@ def test_tags_match_the_csharp_reference():
 
 
 def test_no_two_members_share_a_tag():
-    assert len(Field) == len({field.value for field in Field})
+    assert len(Field.__members__) == len({f.value for f in Field})
 
 
 def test_member_names_follow_their_tags():
     for field in Field:
-        stem = field.value.removeprefix("_field_")
+        stem = field.value[len("_field_"):]
         assert field.name == to_upper_snake(stem), field
 
 

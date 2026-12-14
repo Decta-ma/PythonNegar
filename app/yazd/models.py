@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from typing import Optional
 
 from .constants import DocumentType, University
 
@@ -8,7 +9,7 @@ class SubTemplate:
     id: str
     order: int
     title_fa: str
-    document_type: DocumentType | None = None
+    document_type: Optional[DocumentType] = None
     disabled: bool = False
 
 @dataclass(frozen=True)

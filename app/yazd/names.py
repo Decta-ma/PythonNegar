@@ -1,9 +1,7 @@
-"""نام Content Controlها، صفحه‌ها و متغیرهای سند یزدنگار (عین نسخهٔ C#)."""
-
-from enum import StrEnum
+from enum import Enum
 
 
-class Field(StrEnum):
+class Field(str, Enum):
     TYPE_FA = "_field_Type_Fa"
     TYPE_EN = "_field_Type_En"
     ICON_UNIVERSITY = "_field_Icon_University"
