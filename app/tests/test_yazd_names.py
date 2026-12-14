@@ -1,5 +1,7 @@
 import re
 from pathlib import Path
+from app.yazd.names import Field, Page, chapter_title_tag, hidden_chapter_title_tag
+from app.yazd.templates_data import SUBTEMPLATES
 
 from app.yazd.names import Field, chapter_title_tag, hidden_chapter_title_tag
 
@@ -36,3 +38,27 @@ def test_member_names_follow_their_tags():
 def test_chapter_tag_examples():
     assert chapter_title_tag(3) == "_field_Chapter3_Title"
     assert hidden_chapter_title_tag(10) == "_field_Hidden_Chapter10_Title"
+
+
+PAGE_REFERENCE = Path(__file__).parent / "data" / "yazd_cs_page_ids.txt"
+
+
+def test_page_tags_match_the_csharp_reference():
+    reference = set(PAGE_REFERENCE.read_text(encoding="utf-8").split())
+    assert {p.value for p in Page} == reference
+
+
+def test_no_two_pages_share_a_tag():
+    assert len(Page.__members__) == len({p.value for p in Page})
+
+
+def test_page_member_names_follow_their_tags():
+    for page in Page:
+        stem = page.value[len("_page_"):]
+        assert page.name == to_upper_snake(stem), page
+
+
+def test_every_yazd_subtemplate_has_a_page_tag():
+    tags = {p.value for p in Page}
+    for sub in SUBTEMPLATES:
+        assert "_page_" + sub.id in tags, sub.id
