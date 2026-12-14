@@ -1,3 +1,4 @@
+
 """رابط انتخاب نشریه و ساخت مقاله بر اساس قالب آن."""
 
 import re
@@ -7,11 +8,13 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from .. import theme
 from ..journals.manager import get_journals
 from ..journals.template_builder import build_template
 from ..article.wizard import create_article
 from ..article.server_save import upload_article
 from ..utils import get_category_path
+
 
 def show_journal_selection(app, tab):
     """فهرست نشریه‌ها را داخل محتوای پنجرهٔ اصلی نشان می‌دهد."""
@@ -22,8 +25,8 @@ def show_journal_selection(app, tab):
     ctk.CTkLabel(
         app.content,
         text="انتخاب نشریه برای ساخت مقاله",
-        font=ctk.CTkFont(family="Vazirmatn", size=18, weight="bold"),
-        text_color="#60A5FA",
+        font=ctk.CTkFont(family=theme.FONT_FAMILY, size=18, weight="bold"),
+        text_color=theme.PRIMARY,
     ).pack(anchor="e", padx=20, pady=(18, 6))
 
     try:
@@ -36,35 +39,41 @@ def show_journal_selection(app, tab):
         ctk.CTkLabel(
             app.content,
             text="هیچ نشریه‌ای ثبت نشده است.",
-            text_color=app.muted,
+            text_color=theme.MUTED_LIGHT,
+            font=ctk.CTkFont(family=theme.FONT_FAMILY),
         ).pack(pady=30)
         return
 
     list_frame = ctk.CTkScrollableFrame(
-        app.content, fg_color="transparent", corner_radius=10
+        app.content,
+        fg_color="transparent",
+        corner_radius=10,
     )
     list_frame.pack(fill="both", expand=True, padx=18, pady=(4, 14))
 
     for journal in journals:
         card = ctk.CTkFrame(
             list_frame,
-            fg_color=app.panel_light,
+            fg_color=theme.GRAY_LIGHT,
             corner_radius=12,
             border_width=1,
-            border_color=app.line,
+            border_color=theme.CARD_BORDER,
         )
         card.pack(fill="x", padx=4, pady=6)
 
         ctk.CTkLabel(
             card,
             text=journal["name"],
-            font=ctk.CTkFont(family="Vazirmatn", size=14, weight="bold"),
-            text_color=app.text,
+            font=ctk.CTkFont(family=theme.FONT_FAMILY, size=14, weight="bold"),
+            text_color=theme.TEXT_LIGHT,
         ).pack(fill="x", padx=14, pady=10)
 
         ctk.CTkButton(
             card,
             text="ساخت مقاله با این نشریه",
+            font=ctk.CTkFont(family=theme.FONT_FAMILY, size=12),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
             command=lambda item=journal: create_journal_article(app, tab, item),
         ).pack(anchor="e", padx=12, pady=12)
 
@@ -79,6 +88,7 @@ def create_journal_article(app, tab, journal):
         on_submit=lambda form: build_article_document(app, tab, journal, form),
         tab=tab,
     )
+
 
 def safe_filename(text, fallback="Article", max_len=80):
     """عنوان مقاله را به اسم فایل مجاز ویندوز تبدیل می‌کند."""
@@ -103,6 +113,7 @@ def build_article_document(app, tab, journal, form):
         defaultextension=".docx",
         filetypes=[("Word Document", "*.docx")],
     )
+
     if not output_path:
         return
 
@@ -125,17 +136,19 @@ def build_article_document(app, tab, journal, form):
             is_connected=app.engine.doc is not None,
             doc_name=doc_name,
         )
-        
+
         messagebox.showinfo(
             "ساخت سند",
             f"سند مقاله با قالب «{journal['name']}» ساخته و پر شد.",
             parent=app,
         )
+
     except Exception as exc:
         messagebox.showerror(
             "خطا در ساخت مقاله",
             f"ساخت مقاله انجام نشد:\n{exc}",
             parent=app,
         )
+
     else:
         upload_article(app, tab, form, output_path, app.engine.doc)
