@@ -4,7 +4,7 @@ from .models import SubTemplate, UniversityTemplate
 
 SUBTEMPLATES = (
     SubTemplate("PersianIdentity", 1, "شناسنامه فارسی"),
-    SubTemplate("PersianIdentity", 1, "شناسنامه فارسی", document_type=T.SCHOOL_RESAERCH),
+    SubTemplate("PersianIdentity", 1, "شناسنامه فارسی", document_type=T.SCHOOL_RESEARCH),
     SubTemplate("InTheNameOfAllah", 2, "بسم الله"),
     SubTemplate("DefenseMeeting", 3, "صورت جلسه دفاع یا تاییدیه هیئت داوران"),
     SubTemplate("LegalRights", 4, "تعهد رعایت حقوق معنوی دانشگاه"),

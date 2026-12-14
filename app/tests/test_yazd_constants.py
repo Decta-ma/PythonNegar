@@ -9,7 +9,7 @@ from app.yazd.constants import (
 
 def test_documents_type_values():
     assert DocumentType.THESIS.value == 1
-    assert DocumentType.SCHOOL_RESAERCH.value == 3
+    assert DocumentType.SCHOOL_RESEARCH.value == 3
 
 def test_every_documents_type_has_lables():
     for doc_type in DocumentType:

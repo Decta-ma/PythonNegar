@@ -50,4 +50,3 @@ def test_school_research_uses_its_own_identity_variant():
     assert chosen["PersianIdentity"].document_type == DocumentType.SCHOOL_RESEARCH
     chosen = {s.id: s for s in _pick_variant(DocumentType.THESIS)}
     assert chosen["PersianIdentity"].document_type is None
-    
