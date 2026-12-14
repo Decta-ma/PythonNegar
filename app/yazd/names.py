@@ -169,3 +169,7 @@ class VariableServer(str, Enum):
     UPDATED_AT = "_variable_server_UpdatedAt"
     UPDATED_FILE = "_variable_server_UpdatedFile"
     UPDATED_CONFIG = "_variable_server_UpdatedConfig"
+
+class UniversityControl(str, Enum):
+    DOCUMENT_ID = "_university_DocumentID"
+    DOCUMENT_EDITING = "_university_DocumentEditing"
