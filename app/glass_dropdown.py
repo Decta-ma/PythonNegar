@@ -54,10 +54,10 @@ class _Node:
 
 
 class GlassDropdown:
-    ROW_H = 42
+    ROW_H = 35
     PAD = 8
     RADIUS = 18
-    MIN_W = 250
+    MIN_W = 230
 
     def __init__(self, master, anchor, items, on_select=None, scale=1.0):
         """
@@ -144,10 +144,10 @@ class GlassDropdown:
         self.bg_item = self.canvas.create_image(0, 0, anchor="nw")
 
         self.f_main = tkfont.Font(
-            root=self.master, family="Vazirmatn", size=-int(15 * S), weight="bold"
+            root=self.master, family="Vazirmatn", size=-int(13 * S), weight="bold"
         )
         self.f_sub = tkfont.Font(
-            root=self.master, family="Vazirmatn", size=-int(14 * S)
+            root=self.master, family="Vazirmatn", size=-int(12 * S)
         )
 
         top.bind("<Button-1>", self._on_click)

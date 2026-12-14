@@ -5,9 +5,9 @@ import customtkinter as ctk
 
 from ..glass_dropdown import GlassDropdown
 
-
 GUIDE_VIDEOS_URL = "https://shivanegar.ir/videos/4"
 SHIVANEGAR_URL = "https://shivanegar.ir/"
+
 
 def show_about_program_menu(app, anchor):
     """نمایش منوی کشویی کارت درباره برنامه."""
@@ -39,11 +39,17 @@ def show_about_program_menu(app, anchor):
         if current_dropdown and current_dropdown.is_open:
             return
 
+    try:
+        scale = ctk.ScalingTracker.get_window_scaling(app)
+    except Exception:
+        scale = 1.0
+
     app.about_program_dropdown = GlassDropdown(
         master=app,
         anchor=anchor,
         items=items,
         on_select=handle_selection,
+        scale=scale,
     )
 
     app.about_program_dropdown.open()

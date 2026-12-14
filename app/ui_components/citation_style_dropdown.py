@@ -1,8 +1,8 @@
-
 """منوی کشویی مستقل برای انتخاب سبک ارجاع‌دهی."""
 
 import tkinter as tk
 import customtkinter as ctk
+from .. import theme
 
 
 class CitationStyleDropdown:
@@ -25,21 +25,21 @@ class CitationStyleDropdown:
         self._app_unmap_binding_id = None
 
         # اندازه‌های منو
-        self.max_height = int(240 * self.scale)
-        self.item_height = int(34 * self.scale)
-        self.menu_width = int(220 * self.scale)
+        self.max_height = int(200 * self.scale)
+        self.item_height = int(30 * self.scale)
+        self.menu_width = int(200 * self.scale)
         self.corner_radius = int(14 * self.scale)
 
         # رنگ‌های هماهنگ با GlassDropdown
-        self.background_color = "#F6F6FF"
-        self.border_color = "#B4B2DC"
-        self.text_color = "#2A293E"
-        self.sub_text_color = "#5B5A70"
-        self.hover_color = "#EDEBFF"
-        self.accent_color = "#615EFC"
+        self.background_color = theme.GRAY_LIGHT
+        self.border_color = theme.BORDER
+        self.text_color = theme.TEXT_LIGHT
+        self.sub_text_color = theme.MUTED_LIGHT
+        self.hover_color = theme.PRIMARY_LIGHT
+        self.accent_color = theme.PRIMARY
 
-        self.scrollbar_color = "#C7C5E8"
-        self.scrollbar_hover_color = "#9693E8"
+        self.scrollbar_color = theme.SAGE
+        self.scrollbar_hover_color = theme.PRIMARY_HOVER
 
     def open(self):
         """باز کردن منو در کنار کارت و داخل محدوده پنجره اصلی."""
@@ -74,10 +74,7 @@ class CitationStyleDropdown:
         width = max(1, width)
 
         # محاسبه ارتفاع منو
-        content_height = (
-            len(self.items) * self.item_height
-            + int(16 * self.scale)
-        )
+        content_height = len(self.items) * self.item_height + int(16 * self.scale)
 
         available_height = app_height - 2 * margin
 
@@ -115,13 +112,17 @@ class CitationStyleDropdown:
         self._window.overrideredirect(True)
         self._window.attributes("-topmost", True)
 
+        # حذف گوشه‌های مستطیلی پنجره
+        transparent_color = "#010203"
+
+        self._window.configure(fg_color=transparent_color)
+        self._window.attributes("-transparentcolor", transparent_color)
+
         self._window.configure(
             fg_color=self.background_color,
         )
 
-        self._window.geometry(
-            f"{width}x{height}+{x}+{y}"
-        )
+        self._window.geometry(f"{width}x{height}+{x}+{y}")
 
         self._render(width, height)
 
@@ -177,7 +178,7 @@ class CitationStyleDropdown:
             width=width - int(16 * self.scale),
             height=height - int(16 * self.scale),
             fg_color=self.background_color,
-            corner_radius=max(0, self.corner_radius - 4),
+            corner_radius=max(0, self.corner_radius - 2),
             scrollbar_button_color=self.scrollbar_color,
             scrollbar_button_hover_color=self.scrollbar_hover_color,
             scrollbar_fg_color=self.background_color,
@@ -208,9 +209,9 @@ class CitationStyleDropdown:
             button = ctk.CTkButton(
                 self._scrollable_frame,
                 text=title,
-                font=(
-                    "Vazirmatn",
-                    max(10, int(10.5 * self.scale)),
+                font=ctk.CTkFont(
+                    family="Vazirmatn",
+                    size=max(6, int(9 * self.scale)),
                 ),
                 text_color=self.text_color,
                 fg_color="transparent",
