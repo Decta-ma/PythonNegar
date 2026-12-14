@@ -1,6 +1,7 @@
 """منوی افزودن منبع."""
 
 import tkinter.messagebox as messagebox
+import customtkinter as ctk
 
 from ..glass_dropdown import GlassDropdown
 from ..ui_components.import_source_dialog import ImportSourceDialog
@@ -30,11 +31,12 @@ def show_add_source_menu(app, anchor):
             return
 
     app.source_dropdown = GlassDropdown(
-        master=app,
-        anchor=anchor,
-        items=items,
-        on_select=handle_selection,
-    )
+    master=app,
+    anchor=anchor,
+    items=items,
+    on_select=handle_selection,
+    scale=ctk.ScalingTracker.get_window_scaling(app),
+   )
 
     app.source_dropdown.open()
 
