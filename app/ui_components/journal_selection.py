@@ -102,7 +102,7 @@ def show_journal_selection(app, tab):
 
         ctk.CTkButton(
             card,
-            text="ساخت مقاله با این نشریه",
+            text="نوشتن مقاله با این نشریه",
             font=ctk.CTkFont(
                 family=theme.FONT_FAMILY,
                 size=12,
