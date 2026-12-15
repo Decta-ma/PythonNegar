@@ -1,6 +1,7 @@
 
 """ورود/خروج کاربر، ذخیره امن توکن (keyring) و مدیریت انقضای نشست."""
 
+import threading
 import requests
 import keyring
 import keyring.errors
@@ -19,6 +20,43 @@ PUBLIC_CARDS = {ACCOUNT_CARD}
 
 class AuthActions:
 
+    def refresh_auth_user(self):
+
+        if not self.auth_token:
+            self.auth_user = None
+            self.refresh_editor_tab_visibility()
+            return
+
+        def request():
+            user = None
+
+            try:
+                response = self.api_request(
+                    "GET",
+                    "https://api.pynegar.ir/v1/user/me",
+                    timeout=20
+                )
+
+                data = response.json()
+
+                if response.ok and str(data.get("status")) == "1":
+                    user = data.get("data")
+
+            except Exception:
+                pass
+
+            def update_user():
+                if not self.winfo_exists():
+                    return
+
+                self.auth_user = user if isinstance(user, dict) else None
+                self.refresh_editor_tab_visibility()
+
+            self.after(0, update_user)
+
+        threading.Thread(target=request, demon=True).start()
+
+
     def save_editor_role(self, value):
         path = os.path.join(
             os.getenv("LOCALAPPDATA") or os.path.expanduser("~"),
@@ -36,19 +74,14 @@ class AuthActions:
 
 
     def is_sardabir(self):
-        path = os.path.join(
-            os.getenv("LOCALAPPDATA") or os.path.expanduser("~"),
-            "PythonNegar",
-            "auth_role.json"
-        )
+        user = self.auth_user
+
+        if not isinstance(user, dict):
+            return False
 
         try:
-            with open(path, "r", encoding="utf-8") as file:
-                data = json.load(file)
-
-            return int(data.get("Is_sardabir", 0)) == 1
-
-        except (FileNotFoundError, ValueError, TypeError, json.JSONDecodeError):
+            return int(user.get("Is_sardabir", 0)) == 1
+        except (ValueError, TypeError):
             return False
 
     def init_auth(self):
