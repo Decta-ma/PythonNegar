@@ -625,7 +625,7 @@ class LuxuryWordAssistant(
             self.root_frame,
             fg_color=theme.WHITE,
             corner_radius=0,
-            height=20,
+            height=25,
         )
 
         self.footer.pack(

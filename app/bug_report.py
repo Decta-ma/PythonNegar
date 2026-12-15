@@ -1,10 +1,11 @@
-
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
 import requests
 import threading
 import os
+import win32gui
 
+from . import theme
 
 API_URL = "https://shivanegar.ir/api/report"
 
@@ -14,9 +15,36 @@ def show_bug_report(parent):
     window.title("گزارش باگ")
     window.geometry("520x480")
     window.resizable(False, False)
-    window.configure(fg_color="#0A1124")
+    window.configure(fg_color=theme.GRAY_LIGHT)
     window.transient(parent)
     window.grab_set()
+
+    # قرارگیری مودال در مرکز پنجره Microsoft Word
+    parent.update_idletasks()
+    window.update_idletasks()
+
+    window_width = 520
+    window_height = 480
+
+    try:
+        word_hwnd = parent.word_hwnd
+
+        if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+            raise RuntimeError("پنجره Word در دسترس نیست.")
+
+        left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+        word_width = right - left
+        word_height = bottom - top
+
+        x = left + (word_width - window_width) // 2
+        y = top + (word_height - window_height) // 2
+
+    except Exception:
+        x = parent.winfo_rootx() + (parent.winfo_width() - window_width) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - window_height) // 2
+
+    window.geometry(f"{window_width}x{window_height}+{x}+{y}")
 
     selected_file = {"path": None}
 
@@ -24,14 +52,14 @@ def show_bug_report(parent):
         window,
         text="گزارش باگ",
         font=ctk.CTkFont(family="Vazirmatn", size=22, weight="bold"),
-        text_color="#F8FAFC",
+        text_color=theme.TEXT_LIGHT,
     ).pack(anchor="e", padx=25, pady=(25, 5))
 
     ctk.CTkLabel(
         window,
         text="لطفاً مشکل پیش‌آمده را شرح دهید و مستندات آن را پیوست کنید.",
         font=ctk.CTkFont(family="Vazirmatn", size=11),
-        text_color="#94A3B8",
+        text_color=theme.MUTED_LIGHT,
     ).pack(anchor="e", padx=25, pady=(0, 20))
 
     # شرح باگ
@@ -39,17 +67,17 @@ def show_bug_report(parent):
         window,
         text="شرح مشکل *",
         font=ctk.CTkFont(family="Vazirmatn", size=12, weight="bold"),
-        text_color="#F8FAFC",
+        text_color=theme.TEXT_LIGHT,
     ).pack(anchor="e", padx=25, pady=(5, 8))
 
     bug_text = ctk.CTkTextbox(
         window,
         height=130,
         corner_radius=10,
-        fg_color="#101D3F",
+        fg_color=theme.WHITE,
         border_width=1,
-        border_color="#23345B",
-        text_color="#F8FAFC",
+        border_color=theme.BORDER,
+        text_color=theme.TEXT_LIGHT,
         font=ctk.CTkFont(family="Vazirmatn", size=12),
     )
     bug_text.pack(fill="x", padx=25)
@@ -59,15 +87,15 @@ def show_bug_report(parent):
         window,
         text="مستندات *",
         font=ctk.CTkFont(family="Vazirmatn", size=12, weight="bold"),
-        text_color="#F8FAFC",
+        text_color=theme.TEXT_LIGHT,
     ).pack(anchor="e", padx=25, pady=(20, 8))
 
     file_frame = ctk.CTkFrame(
         window,
-        fg_color="#101D3F",
+        fg_color=theme.WHITE,
         corner_radius=10,
         border_width=1,
-        border_color="#23345B",
+        border_color=theme.BORDER,
     )
     file_frame.pack(fill="x", padx=25)
 
@@ -75,7 +103,7 @@ def show_bug_report(parent):
         file_frame,
         text="فایلی انتخاب نشده است",
         font=ctk.CTkFont(family="Vazirmatn", size=11),
-        text_color="#94A3B8",
+        text_color=theme.MUTED_LIGHT,
     )
     file_label.pack(side="right", padx=12, pady=12)
 
@@ -95,7 +123,7 @@ def show_bug_report(parent):
             selected_file["path"] = path
             file_label.configure(
                 text=os.path.basename(path),
-                text_color="#39FF88",
+                text_color=theme.SUCCESS,
             )
 
     ctk.CTkButton(
@@ -104,8 +132,9 @@ def show_bug_report(parent):
         width=110,
         height=34,
         corner_radius=8,
-        fg_color="#2563EB",
-        hover_color="#3B82F6",
+        fg_color=theme.PRIMARY,
+        hover_color=theme.PRIMARY_HOVER,
+        text_color=theme.WHITE,
         font=ctk.CTkFont(family="Vazirmatn", size=11),
         command=choose_file,
     ).pack(side="left", padx=10, pady=8)
@@ -139,10 +168,30 @@ def show_bug_report(parent):
             )
             return
 
-        submit_button.configure(
-            state="disabled",
-            text="در حال ارسال..."
-        )
+        submit_button.configure(state="disabled", text="در حال ارسال...")
+
+        def on_success():
+            if not window.winfo_exists():
+                return
+
+            messagebox.showinfo(
+                "گزارش باگ",
+                "گزارش شما با موفقیت ارسال شد.",
+                parent=window,
+            )
+            window.destroy()
+
+        def on_error(error):
+            if not window.winfo_exists():
+                return
+
+            submit_button.configure(state="normal", text="ارسال گزارش")
+
+            messagebox.showerror(
+                "خطا در ارسال",
+                str(error),
+                parent=window,
+            )
 
         def send_request():
             try:
@@ -169,53 +218,17 @@ def show_bug_report(parent):
                     result = {}
 
                 if response.ok and str(result.get("status")) == "1":
-                    window.after(0, lambda: on_success())
+                    window.after(0, on_success)
                 else:
                     error_message = result.get(
-                        "message",
-                        f"خطا در ارسال گزارش (کد {response.status_code})"
+                        "message", f"خطا در ارسال گزارش (کد {response.status_code})"
                     )
-                    window.after(
-                        0,
-                        lambda msg=error_message: on_error(msg)
-                    )
+                    window.after(0, lambda msg=error_message: on_error(msg))
 
             except requests.RequestException as error:
-                window.after(
-                    0,
-                    lambda msg=str(error): on_error(msg)
-                )
+                window.after(0, lambda msg=str(error): on_error(msg))
             except OSError as error:
-                window.after(
-                    0,
-                    lambda msg=str(error): on_error(msg)
-                )
-
-        def on_success():
-            if not window.winfo_exists():
-                return
-
-            messagebox.showinfo(
-                "گزارش باگ",
-                "گزارش شما با موفقیت ارسال شد.",
-                parent=window,
-            )
-            window.destroy()
-
-        def on_error(error):
-            if not window.winfo_exists():
-                return
-
-            submit_button.configure(
-                state="normal",
-                text="ارسال گزارش"
-            )
-
-            messagebox.showerror(
-                "خطا در ارسال",
-                str(error),
-                parent=window,
-            )
+                window.after(0, lambda msg=str(error): on_error(msg))
 
         threading.Thread(
             target=send_request,
@@ -227,8 +240,9 @@ def show_bug_report(parent):
         text="ارسال گزارش",
         height=42,
         corner_radius=9,
-        fg_color="#2563EB",
-        hover_color="#3B82F6",
+        fg_color=theme.PRIMARY,
+        hover_color=theme.PRIMARY_HOVER,
+        text_color=theme.WHITE,
         font=ctk.CTkFont(family="Vazirmatn", size=12, weight="bold"),
         command=submit_report,
     )

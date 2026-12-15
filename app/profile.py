@@ -1,8 +1,10 @@
-
 import customtkinter as ctk
 from tkinter import messagebox
 import threading
 
+from . import theme
+
+import win32gui
 
 API_URL = "https://shivanegar.ir/api/profile"
 
@@ -12,23 +14,50 @@ def show_profile(parent):
     window.title("پروفایل کاربری")
     window.geometry("480x560")
     window.resizable(False, False)
-    window.configure(fg_color="#0A1124")
+    window.configure(fg_color=theme.GRAY_LIGHT)
     window.transient(parent)
     window.grab_set()
 
+    # قرارگیری مودال در مرکز پنجره اصلی
+        # قرارگیری مودال دقیقاً در مرکز پنجره Microsoft Word
+    parent.update_idletasks()
+    window.update_idletasks()
+
+    window_width = 480
+    window_height = 560
+
+    try:
+        word_hwnd = parent.word_hwnd
+
+        if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+            raise RuntimeError("پنجره Word در دسترس نیست.")
+
+        left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+        word_width = right - left
+        word_height = bottom - top
+
+        x = left + (word_width - window_width) // 2
+        y = top + (word_height - window_height) // 2
+
+    except Exception:
+        x = parent.winfo_rootx() + (parent.winfo_width() - window_width) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - window_height) // 2
+
+    window.geometry(f"{window_width}x{window_height}+{x}+{y}")
 
     ctk.CTkLabel(
         window,
         text="پروفایل کاربری",
         font=ctk.CTkFont(family="Vazirmatn", size=22, weight="bold"),
-        text_color="#F8FAFC",
+        text_color=theme.TEXT_LIGHT,
     ).pack(anchor="e", padx=25, pady=(25, 5))
 
     ctk.CTkLabel(
         window,
         text="اطلاعات حساب کاربری خود را مشاهده و ویرایش کنید.",
         font=ctk.CTkFont(family="Vazirmatn", size=11),
-        text_color="#94A3B8",
+        text_color=theme.MUTED_LIGHT,
     ).pack(anchor="e", padx=25, pady=(0, 25))
 
     def create_field(label, readonly=False):
@@ -36,16 +65,16 @@ def show_profile(parent):
             window,
             text=label,
             font=ctk.CTkFont(family="Vazirmatn", size=12, weight="bold"),
-            text_color="#F8FAFC",
+            text_color=theme.TEXT_LIGHT,
         ).pack(anchor="e", padx=25, pady=(8, 6))
 
         entry = ctk.CTkEntry(
             window,
             height=42,
             corner_radius=9,
-            fg_color="#101D3F",
-            border_color="#23345B",
-            text_color="#94A3B8" if readonly else "#F8FAFC",
+            fg_color=theme.WHITE,
+            border_color=theme.BORDER,
+            text_color=theme.MUTED_LIGHT if readonly else theme.TEXT_LIGHT,
             font=ctk.CTkFont(family="Vazirmatn", size=12),
             justify="right",
         )
@@ -64,7 +93,7 @@ def show_profile(parent):
         window,
         text="در حال دریافت اطلاعات...",
         font=ctk.CTkFont(family="Vazirmatn", size=10),
-        text_color="#94A3B8",
+        text_color=theme.MUTED_LIGHT,
     )
     status_label.pack(anchor="e", padx=25, pady=(12, 0))
 
@@ -91,22 +120,13 @@ def show_profile(parent):
 
                 if response.ok and str(data.get("status")) == "1":
                     user = data.get("user") or {}
-                    window.after(
-                        0,
-                        lambda: fill_profile(user)
-                    )
+                    window.after(0, lambda: fill_profile(user))
                 else:
                     error = data.get("message", "دریافت اطلاعات ناموفق بود.")
-                    window.after(
-                        0,
-                        lambda msg=error: show_error(msg)
-                    )
+                    window.after(0, lambda msg=error: show_error(msg))
 
             except Exception as error:
-                window.after(
-                    0,
-                    lambda msg=str(error): show_error(msg)
-                )
+                window.after(0, lambda msg=str(error): show_error(msg))
 
         threading.Thread(target=request, daemon=True).start()
 
@@ -120,7 +140,7 @@ def show_profile(parent):
 
         status_label.configure(
             text="اطلاعات حساب دریافت شد.",
-            text_color="#39FF88",
+            text_color=theme.SUCCESS,
         )
 
     def show_error(error):
@@ -158,10 +178,7 @@ def show_profile(parent):
             )
             return
 
-        save_button.configure(
-            state="disabled",
-            text="در حال ذخیره..."
-        )
+        save_button.configure(state="disabled", text="در حال ذخیره...")
 
         def request():
             try:
@@ -181,19 +198,12 @@ def show_profile(parent):
                     window.after(0, on_save_success)
                 else:
                     error = data.get(
-                        "message",
-                        f"ذخیره اطلاعات ناموفق بود ({response.status_code})"
+                        "message", f"ذخیره اطلاعات ناموفق بود ({response.status_code})"
                     )
-                    window.after(
-                        0,
-                        lambda msg=error: on_save_error(msg)
-                    )
+                    window.after(0, lambda msg=error: on_save_error(msg))
 
             except Exception as error:
-                window.after(
-                    0,
-                    lambda msg=str(error): on_save_error(msg)
-                )
+                window.after(0, lambda msg=str(error): on_save_error(msg))
 
         threading.Thread(target=request, daemon=True).start()
 
@@ -201,14 +211,11 @@ def show_profile(parent):
         if not window.winfo_exists():
             return
 
-        save_button.configure(
-            state="normal",
-            text="ذخیره تغییرات"
-        )
+        save_button.configure(state="normal", text="ذخیره تغییرات")
 
         status_label.configure(
             text="اطلاعات با موفقیت ذخیره شد.",
-            text_color="#39FF88",
+            text_color=theme.SUCCESS,
         )
 
         messagebox.showinfo(
@@ -221,10 +228,7 @@ def show_profile(parent):
         if not window.winfo_exists():
             return
 
-        save_button.configure(
-            state="normal",
-            text="ذخیره تغییرات"
-        )
+        save_button.configure(state="normal", text="ذخیره تغییرات")
 
         messagebox.showerror(
             "خطا در ذخیره",
@@ -237,8 +241,9 @@ def show_profile(parent):
         text="ذخیره تغییرات",
         height=42,
         corner_radius=9,
-        fg_color="#2563EB",
-        hover_color="#3B82F6",
+        fg_color=theme.PRIMARY,
+        hover_color=theme.PRIMARY_HOVER,
+        text_color=theme.WHITE,
         font=ctk.CTkFont(family="Vazirmatn", size=12, weight="bold"),
         command=save_profile,
     )

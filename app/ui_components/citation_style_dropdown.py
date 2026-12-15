@@ -3,6 +3,27 @@
 import tkinter as tk
 import customtkinter as ctk
 from .. import theme
+import ctypes
+
+
+def hide_from_taskbar(window):
+    """جلوگیری از ساخته شدن دکمهٔ تسک‌بار برای پنجرهٔ شناور (فقط Windows)."""
+
+    GWL_EXSTYLE = -20
+    WS_EX_TOOLWINDOW = 0x00000080
+    WS_EX_APPWINDOW = 0x00040000
+
+    try:
+        window.update_idletasks()
+        user32 = ctypes.windll.user32
+
+        hwnd = user32.GetParent(window.winfo_id()) or window.winfo_id()
+        style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        style = (style & ~WS_EX_APPWINDOW) | WS_EX_TOOLWINDOW
+
+        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, style)
+    except Exception:
+        pass
 
 
 class CitationStyleDropdown:
@@ -110,6 +131,7 @@ class CitationStyleDropdown:
         self._window = ctk.CTkToplevel(self.app)
         self._window.withdraw()
         self._window.overrideredirect(True)
+        self._window.transient(self.app)
         self._window.attributes("-topmost", True)
 
         # حذف گوشه‌های مستطیلی پنجره
@@ -134,6 +156,9 @@ class CitationStyleDropdown:
         self._alive = True
         self._closing = False
         self.is_open = True
+
+        hide_from_taskbar(self._window)
+        self._window.after(300, lambda: hide_from_taskbar(self._window))
 
         self._window.deiconify()
         self._window.lift()

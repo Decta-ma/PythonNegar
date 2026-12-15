@@ -1,6 +1,10 @@
 """پنجره درج منبع."""
 
 import customtkinter as ctk
+import tkinter.messagebox as messagebox
+import win32gui
+
+from .. import theme
 
 
 class CitationDialog(ctk.CTkToplevel):
@@ -17,6 +21,7 @@ class CitationDialog(ctk.CTkToplevel):
         self.title("درج منبع")
         self.geometry("400x540")
         self.minsize(360, 500)
+        self.configure(fg_color=theme.GRAY_LIGHT)
 
         self.transient(app)
         self.grab_set()
@@ -33,7 +38,11 @@ class CitationDialog(ctk.CTkToplevel):
         self.grid_rowconfigure(2, weight=1)
         self.grid_columnconfigure(0, weight=1)
 
-        normal_font = ctk.CTkFont(size=14, weight="normal")
+        normal_font = ctk.CTkFont(
+            family=theme.FONT_FAMILY,
+            size=14,
+            weight="normal",
+        )
 
         # ------------------------------ header
 
@@ -55,7 +64,12 @@ class CitationDialog(ctk.CTkToplevel):
         title = ctk.CTkLabel(
             header,
             text="درج منبع",
-            font=ctk.CTkFont(size=18, weight="bold"),
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=18,
+                weight="bold",
+            ),
+            text_color=theme.TEXT_LIGHT,
             anchor="e",
         )
         title.grid(row=0, column=0, sticky="w")
@@ -66,6 +80,9 @@ class CitationDialog(ctk.CTkToplevel):
             width=38,
             height=32,
             font=ctk.CTkFont(size=20),
+            fg_color=theme.PRIMARY_LIGHT,
+            hover_color="#E2E2FF",
+            text_color=theme.PRIMARY,
             command=self._refresh_sources,
         )
         refresh_button.grid(row=0, column=1, padx=(8, 4))
@@ -77,8 +94,8 @@ class CitationDialog(ctk.CTkToplevel):
             height=32,
             font=ctk.CTkFont(size=20),
             fg_color="transparent",
-            hover_color=("gray85", "gray25"),
-            text_color=("gray20", "gray85"),
+            hover_color=theme.GRAY,
+            text_color=theme.MUTED_LIGHT,
             command=self.destroy,
         )
         close_button.grid(row=0, column=2)
@@ -90,10 +107,14 @@ class CitationDialog(ctk.CTkToplevel):
         self.search_entry = ctk.CTkEntry(
             self,
             textvariable=self.search_var,
-            placeholder_text="جستجو",
+            placeholder_text="جستجو در منابع...",
             height=40,
             justify="right",
             font=normal_font,
+            fg_color=theme.WHITE,
+            border_color=theme.BORDER,
+            text_color=theme.TEXT_LIGHT,
+            placeholder_text_color=theme.MUTED_LIGHT,
         )
         self.search_entry.grid(
             row=1,
@@ -112,7 +133,9 @@ class CitationDialog(ctk.CTkToplevel):
 
         self.source_list = ctk.CTkScrollableFrame(
             self,
-            fg_color=("gray95", "#101D3F"),
+            fg_color=theme.WHITE,
+            scrollbar_button_color="#C5C5D5",
+            scrollbar_button_hover_color="#AFAFC3",
         )
         self.source_list.grid(
             row=2,
@@ -126,7 +149,10 @@ class CitationDialog(ctk.CTkToplevel):
 
         details = ctk.CTkFrame(
             self,
-            fg_color=("gray92", "#16264D"),
+            fg_color=theme.WHITE,
+            border_width=1,
+            border_color=theme.BORDER,
+            corner_radius=10,
         )
         details.grid(
             row=3,
@@ -153,6 +179,11 @@ class CitationDialog(ctk.CTkToplevel):
             text="ارجاع داخل پرانتز باشد",
             variable=self.parentheses_var,
             font=normal_font,
+            text_color=theme.TEXT_LIGHT,
+            progress_color=theme.PRIMARY,
+            button_color="#B8B8C8",
+            button_hover_color="#A3A3B5",
+            fg_color="#858697",
         )
         parentheses_switch.grid(
             row=4,
@@ -168,7 +199,15 @@ class CitationDialog(ctk.CTkToplevel):
             self,
             text="درج منبع",
             height=42,
-            font=normal_font,
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=14,
+                weight="bold",
+            ),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            corner_radius=9,
             command=self._insert_citation,
         )
         insert_button.grid(
@@ -184,14 +223,23 @@ class CitationDialog(ctk.CTkToplevel):
     def _create_detail_row(self, parent, row, label_text):
         """ساخت ردیف اطلاعات؛ برچسب راست و مقدار چپ."""
 
-        label_font = ctk.CTkFont(size=14, weight="bold")
-        value_font = ctk.CTkFont(size=14, weight="normal")
+        label_font = ctk.CTkFont(
+            family=theme.FONT_FAMILY,
+            size=14,
+            weight="bold",
+        )
 
-        # مقدار در سمت چپ با فونت معمولی
+        value_font = ctk.CTkFont(
+            family=theme.FONT_FAMILY,
+            size=14,
+            weight="normal",
+        )
+
         value = ctk.CTkLabel(
             parent,
             text="-",
             font=value_font,
+            text_color=theme.TEXT_LIGHT,
             anchor="w",
             justify="left",
         )
@@ -203,11 +251,11 @@ class CitationDialog(ctk.CTkToplevel):
             pady=(10 if row == 0 else 4, 4),
         )
 
-        # برچسب در سمت راست با فونت بولد
         label = ctk.CTkLabel(
             parent,
             text=label_text,
             font=label_font,
+            text_color=theme.TEXT_LIGHT,
             anchor="e",
             justify="right",
         )
@@ -252,7 +300,11 @@ class CitationDialog(ctk.CTkToplevel):
             empty_label = ctk.CTkLabel(
                 self.source_list,
                 text="منبعی پیدا نشد.",
-                font=ctk.CTkFont(size=14, weight="normal"),
+                font=ctk.CTkFont(
+                    family=theme.FONT_FAMILY,
+                    size=14,
+                ),
+                text_color=theme.MUTED_LIGHT,
             )
             empty_label.pack(pady=30)
             return
@@ -264,9 +316,7 @@ class CitationDialog(ctk.CTkToplevel):
         """ساخت آیتم منبع با عنوان، نویسنده و نوع منبع."""
 
         title = self._clean_text(source.get("title")) or "بدون عنوان"
-
         author = self._clean_text(source.get("author")) or "نامشخص"
-
         source_type = self._clean_text(source.get("type")) or "نامشخص"
 
         item_text = (
@@ -278,10 +328,15 @@ class CitationDialog(ctk.CTkToplevel):
             text=item_text,
             anchor="e",
             height=82,
-            font=ctk.CTkFont(size=14, weight="normal"),
-            fg_color="transparent",
-            hover_color=("gray85", "#1D356B"),
-            text_color=("gray10", "gray90"),
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=14,
+                weight="normal",
+            ),
+            fg_color=theme.GRAY_LIGHT,
+            hover_color=theme.PRIMARY_LIGHT,
+            text_color=theme.TEXT_LIGHT,
+            corner_radius=8,
             command=lambda s=source: self._select_source(s),
         )
 
@@ -346,7 +401,6 @@ class CitationDialog(ctk.CTkToplevel):
             return
 
         try:
-
             self.app.engine.insert_citation(
                 source_tag=self.selected_source["tag"],
                 parenthesized=self.parentheses_var.get(),
@@ -355,15 +409,13 @@ class CitationDialog(ctk.CTkToplevel):
 
         except Exception as exc:
             traceback.print_exc()
-            
+
             self._show_error(f"خطا هنگام درج منبع:\n{type(exc).__name__}: {exc}")
 
     # ---------------------------------------------------------- errors
 
     def _show_error(self, message):
         """نمایش خطا."""
-
-        import tkinter.messagebox as messagebox
 
         messagebox.showerror(
             "درج منبع",
@@ -374,17 +426,30 @@ class CitationDialog(ctk.CTkToplevel):
     # ---------------------------------------------------------- positioning
 
     def _center_window(self):
-        """قرار دادن پنجره در مرکز صفحه."""
+        """قرار دادن پنجره در مرکز Microsoft Word."""
 
         self.update_idletasks()
 
         width = self.winfo_width()
         height = self.winfo_height()
 
-        screen_width = self.winfo_screenwidth()
-        screen_height = self.winfo_screenheight()
+        try:
+            word_hwnd = self.app.word_hwnd
 
-        x = (screen_width - width) // 2
-        y = (screen_height - height) // 2
+            if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+                raise RuntimeError("پنجره Word در دسترس نیست.")
+
+            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+            word_width = right - left
+            word_height = bottom - top
+
+            x = left + (word_width - width) // 2
+            y = top + (word_height - height) // 2
+
+        except Exception:
+            x = self.app.winfo_rootx() + (self.app.winfo_width() - width) // 2
+
+            y = self.app.winfo_rooty() + (self.app.winfo_height() - height) // 2
 
         self.geometry(f"{width}x{height}+{x}+{y}")
