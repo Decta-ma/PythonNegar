@@ -33,7 +33,7 @@ class AuthActions:
             try:
                 response = self.api_request(
                     "GET",
-                    "https://api.pynegar.ir/v1/user/me",
+                    "https://س.ir/v1/user/me",
                     timeout=20
                 )
 
@@ -54,7 +54,7 @@ class AuthActions:
 
             self.after(0, update_user)
 
-        threading.Thread(target=request, demon=True).start()
+        threading.Thread(target=request, daemon=True).start()
 
 
     def save_editor_role(self, value):
