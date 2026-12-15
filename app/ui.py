@@ -560,6 +560,47 @@ class LuxuryWordAssistant(
     CitationActions,
 ):
 
+
+    def refresh_editor_tab_visibility(self):
+        button = self.tab_buttons.get("سردبیر")
+
+        if button is None:
+            return
+
+        if self.is_sardabir():
+            if not button.winfo_manager():
+                next_button = self.tab_buttons.get("مدیریت متن")
+
+                if next_button:
+                    button.pack(before=next_button, pady=6)
+                else:
+                    button.pack(pady=6)
+        else:
+            button.pack_forget()
+
+            if self.current_tab == "سردبیر":
+                self.show_tab("مقاله‌نگار")
+
+    def refresh_editor_tab_visibility(self):
+        button = self.tab_buttons.get("سردبیر")
+        if button is None:
+            return 
+
+        if self.is_sardabir():
+            if not button.winfo_manager():
+                next_button = self.tab_buttons.get("مدیریت متن")
+
+                if next_button:
+                    button.pack(before=next_button, pady=6)
+                else:
+                    button.pack(pady=6)
+
+        else:
+            button.pack_forget()
+
+            if self.current_tab == "سردبیر":
+                self.show_tab("مقاله‌نگار")
+
     def __init__(self):
         super().__init__()
 
@@ -711,6 +752,9 @@ class LuxuryWordAssistant(
             fg_color=KEY_COLOR,
             corner_radius=0,
         )
+
+        self.refresh_editor_tab_visibility()
+        self.refresh_editor_tab_visibility()
 
         self.content_frame.pack_propagate(False)
 
@@ -1089,6 +1133,9 @@ class LuxuryWordAssistant(
     # --------------------------------------------------
 
     def show_tab(self, tab_name):
+
+        if tab_name == "سردبیر" and not self.is_sardabir():
+            return
 
         self.current_tab = tab_name
 

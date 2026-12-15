@@ -176,9 +176,6 @@ def test_caption_separator():
     print("پایان آزمایش")
     print("=" * 60)
     print("\nلطفاً سند را بررسی کنید و بعد ببندید (ذخیره نمی‌شود).")
-    
-    # سند را باز نگه می‌داریم برای بررسی دستی
-    # doc.Close(SaveChanges=0)
 
 if __name__ == "__main__":
     test_caption_separator()

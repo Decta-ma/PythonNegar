@@ -4,6 +4,8 @@
 import requests
 import keyring
 import keyring.errors
+import json
+import os
 
 from tkinter import messagebox
 from .ui_components.login import show_login_window
@@ -16,6 +18,44 @@ PUBLIC_CARDS = {ACCOUNT_CARD}
 
 
 class AuthActions:
+
+    def save_editor_role(self, value):
+        path = os.path.join(
+            os.getenv("LOCALAPPDATA") or os.path.expanduser("~"),
+            "PythonNegar",
+            "auth_role.json"
+        )
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(
+                {"Is_sardabir": int(value)},
+                file,
+                ensure_ascii=False
+            )
+
+
+    def is_sardabir(self):
+        path = os.path.join(
+            os.getenv("LOCALAPPDATA") or os.path.expanduser("~"),
+            "PythonNegar",
+            "auth_role.json"
+        )
+
+        try:
+            with open(path, "r", encoding="utf-8") as file:
+                data = json.load(file)
+
+            return int(data.get("Is_sardabir", 0)) == 1
+
+        except (FileNotFoundError, ValueError, TypeError, json.JSONDecodeError):
+            return False
+
+    def is_sardabir(self):
+        return (
+            isinstance(self.auth_user, dict)
+            and str(self.auth_user.get("Is_sardabir", 0)) == "1"
+        )
 
     def init_auth(self):
         """خواندن توکن ذخیره‌شده."""
@@ -34,6 +74,12 @@ class AuthActions:
     def on_login_success(self):
         self._auth_expiry_handled = False
         self.save_session()
+        self.save_editor_role(
+            self.auth_user.get("Is_sardabir", 0)
+            if isinstance(self.auth_user, dict)
+            else 0
+        )
+        self.refresh_editor_tab_visibility()
         self.show_tab(self.current_tab)
 
         messagebox.showinfo(
@@ -49,6 +95,10 @@ class AuthActions:
         self.auth_token = None
         self.auth_user = None
         self._auth_expiry_handled = False
+        self.save_editor_role(0)
+        self.refresh_editor_tab_visibility()
+
+        self.refresh_editor_tab_visibility()
 
         try:
             keyring.delete_password(SERVICE, TOKEN_KEY)
@@ -81,11 +131,14 @@ class AuthActions:
         self.auth_token = None
         self.auth_user = None
 
+        self.save_editor_role(0)
+        self.refresh_editor_tab_visibility()
+
         try:
             keyring.delete_password(SERVICE, TOKEN_KEY)
         except Exception:
             pass
-
+        self.refresh_editor_tab_visibility()
         self.show_tab(self.current_tab)
 
         messagebox.showwarning(
