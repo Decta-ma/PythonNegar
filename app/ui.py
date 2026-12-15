@@ -560,27 +560,6 @@ class LuxuryWordAssistant(
     CitationActions,
 ):
 
-
-    def refresh_editor_tab_visibility(self):
-        button = self.tab_buttons.get("سردبیر")
-
-        if button is None:
-            return
-
-        if self.is_sardabir():
-            if not button.winfo_manager():
-                next_button = self.tab_buttons.get("مدیریت متن")
-
-                if next_button:
-                    button.pack(before=next_button, pady=6)
-                else:
-                    button.pack(pady=6)
-        else:
-            button.pack_forget()
-
-            if self.current_tab == "سردبیر":
-                self.show_tab("مقاله‌نگار")
-
     def refresh_editor_tab_visibility(self):
         button = self.tab_buttons.get("سردبیر")
         if button is None:
@@ -631,12 +610,17 @@ class LuxuryWordAssistant(
 
         self.setup_ui()
 
-        # در شروع فقط نوار ابزار نمایش داده می‌شود.
-        self.content_frame.pack_forget()
+        self.expanded = True
+
+        self.content_frame.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
 
         self.toggle_strip.pack(
             side="right",
-            fill="y",
+            fill="y"
         )
 
         word = self.engine.get_word_app(
@@ -753,7 +737,6 @@ class LuxuryWordAssistant(
             corner_radius=0,
         )
 
-        self.refresh_editor_tab_visibility()
         self.refresh_editor_tab_visibility()
 
         self.content_frame.pack_propagate(False)

@@ -73,17 +73,22 @@ def show_journal_selection(app, tab):
         )
         card.pack(fill="x", padx=0, pady=6)
 
+
+        journal_name = str(journal.get("name", ""))
+        is_persian = bool(re.search(r"[\u0600-\u06FF]", journal_name))
+
+        
         title_label = ctk.CTkLabel(
             card,
-            text=journal["name"],
+            text=journal_name,
             font=ctk.CTkFont(
                 family=theme.FONT_FAMILY,
-                size=10,
+                size=12,
                 weight="bold",
             ),
             text_color=theme.TEXT_LIGHT,
-            justify="center",
-            anchor="center",
+            justify="right" if is_persian else "left",
+            anchor="e" if is_persian else "w",
             wraplength=400,
         )
         title_label.pack(
@@ -102,7 +107,7 @@ def show_journal_selection(app, tab):
 
         ctk.CTkButton(
             card,
-            text="ساخت مقاله با این نشریه",
+            text="نوشتن مقاله با این نشریه",
             font=ctk.CTkFont(
                 family=theme.FONT_FAMILY,
                 size=12,

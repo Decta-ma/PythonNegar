@@ -325,7 +325,7 @@ def show_article_form(app, journal, on_submit, tab):
     cy = min(max(app.winfo_pointery() - content.winfo_rooty(), 0), height)
 
     photo = _snapshot(content)
-    canvas = tk.Canvas(content, highlightthickness=0, bd=0, bg=theme.BG)
+    canvas = tk.Canvas(content, highlightthickness=0, bd=0, bg=PAGE_BG)
     canvas.place(x=0, y=0, relwidth=1, relheight=1)
     if photo is not None:
         canvas.create_image(0, 0, image=photo, anchor="nw")

@@ -51,12 +51,6 @@ class AuthActions:
         except (FileNotFoundError, ValueError, TypeError, json.JSONDecodeError):
             return False
 
-    def is_sardabir(self):
-        return (
-            isinstance(self.auth_user, dict)
-            and str(self.auth_user.get("Is_sardabir", 0)) == "1"
-        )
-
     def init_auth(self):
         """خواندن توکن ذخیره‌شده."""
         self.auth_user = None
