@@ -2,10 +2,11 @@
 
 import tkinter as tk
 import customtkinter as ctk
+from .. import theme
 
 
 class CitationStyleDropdown:
-    """نمایش سبک‌های ارجاع‌دهی در یک منوی کشویی قابل اسکرول."""
+    """نمایش سبک‌های ارجاع‌دهی در منوی کشویی با طراحی Liquid Glass روشن."""
 
     def __init__(self, app, anchor, items, on_select, scale=1.0):
         self.app = app
@@ -24,16 +25,21 @@ class CitationStyleDropdown:
         self._app_unmap_binding_id = None
 
         # اندازه‌های منو
-        self.max_height = int(240 * self.scale)
+        self.max_height = int(200 * self.scale)
         self.item_height = int(30 * self.scale)
-        self.menu_width = int(220 * self.scale)
-        self.corner_radius = int(10 * self.scale)
+        self.menu_width = int(200 * self.scale)
+        self.corner_radius = int(14 * self.scale)
 
-        # رنگ‌ها
-        self.background_color = "#101D3F"
-        self.border_color = "#34476B"
-        self.text_color = "#F1F5FF"
-        self.hover_color = "#263B63"
+        # رنگ‌های هماهنگ با GlassDropdown
+        self.background_color = theme.GRAY_LIGHT
+        self.border_color = theme.BORDER
+        self.text_color = theme.TEXT_LIGHT
+        self.sub_text_color = theme.MUTED_LIGHT
+        self.hover_color = theme.PRIMARY_LIGHT
+        self.accent_color = theme.PRIMARY
+
+        self.scrollbar_color = theme.SAGE
+        self.scrollbar_hover_color = theme.PRIMARY_HOVER
 
     def open(self):
         """باز کردن منو در کنار کارت و داخل محدوده پنجره اصلی."""
@@ -105,6 +111,13 @@ class CitationStyleDropdown:
         self._window.withdraw()
         self._window.overrideredirect(True)
         self._window.attributes("-topmost", True)
+
+        # حذف گوشه‌های مستطیلی پنجره
+        transparent_color = "#010203"
+
+        self._window.configure(fg_color=transparent_color)
+        self._window.attributes("-transparentcolor", transparent_color)
+
         self._window.configure(
             fg_color=self.background_color,
         )
@@ -143,6 +156,7 @@ class CitationStyleDropdown:
     def _render(self, width, height):
         """ساخت قاب اصلی و ناحیه اسکرول منو."""
 
+        # قاب اصلی
         outer_frame = ctk.CTkFrame(
             self._window,
             fg_color=self.background_color,
@@ -163,11 +177,11 @@ class CitationStyleDropdown:
             outer_frame,
             width=width - int(16 * self.scale),
             height=height - int(16 * self.scale),
-            fg_color="transparent",
-            corner_radius=0,
-            scrollbar_button_color="#526487",
-            scrollbar_button_hover_color="#8195B8",
-            scrollbar_fg_color="transparent",
+            fg_color=self.background_color,
+            corner_radius=max(0, self.corner_radius - 2),
+            scrollbar_button_color=self.scrollbar_color,
+            scrollbar_button_hover_color=self.scrollbar_hover_color,
+            scrollbar_fg_color=self.background_color,
         )
 
         self._scrollable_frame.pack(
@@ -195,23 +209,24 @@ class CitationStyleDropdown:
             button = ctk.CTkButton(
                 self._scrollable_frame,
                 text=title,
-                font=(
-                    "Vazirmatn",
-                    max(10, int(10.5 * self.scale)),
+                font=ctk.CTkFont(
+                    family="Vazirmatn",
+                    size=max(6, int(9 * self.scale)),
                 ),
                 text_color=self.text_color,
                 fg_color="transparent",
                 hover_color=self.hover_color,
-                corner_radius=int(6 * self.scale),
+                corner_radius=int(8 * self.scale),
                 height=self.item_height,
                 anchor="e",
+                border_spacing=8,
                 command=lambda selected=item_value: self._select_item(selected),
             )
 
             button.pack(
                 fill="x",
-                padx=int(3 * self.scale),
-                pady=int(1 * self.scale),
+                padx=int(4 * self.scale),
+                pady=int(2 * self.scale),
             )
 
     def _select_item(self, item):

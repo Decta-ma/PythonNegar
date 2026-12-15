@@ -2,17 +2,27 @@
 
 FONT_FAMILY = "Vazirmatn"
 
-BG = "#0A1124"
-PANEL = "#101D3F"
-PANEL_LIGHT = "#14244D"
-BLUE = "#2563EB"
-BLUE_HOVER = "#3B82F6"
-TEXT = "#F8FAFC"
-MUTED = "#94A3B8"
-LINE = "#23345B"
+# --------------------------------------------------
+# پالت رابط کاربری
+# --------------------------------------------------
 
-ACTIVE_ACCENT = "#39FF88"
-ACTIVE_SUBTITLE = "#A7F3D0"
-DISABLED_BG = "#1E293B"
-DISABLED_ACCENT = "#64748B"
-DISABLED_BORDER = "#475569"
+WHITE = "#FFFFFF"
+
+PRIMARY = "#615EFC"
+PRIMARY_HOVER = "#504DE5"
+PRIMARY_LIGHT = "#F0F0FF"
+
+SAGE = "#D1D8C5"
+
+GRAY = "#EEEEEE"
+GRAY_LIGHT = "#F7F7F7"
+
+TEXT_LIGHT = "#252638"
+MUTED_LIGHT = "#858697"
+
+BORDER = "#E5E5EC"
+RAIL_BORDER = "#EDEDF2"
+CARD_BORDER = "#ECECF1"
+
+DISABLED = "#B8B8C2"
+SUCCESS = "#16A36A"

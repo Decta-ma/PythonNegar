@@ -14,8 +14,7 @@ import win32api
 # همهٔ مقادیر «منطقی» هستند (برای DPI برابر ۹۶) و هنگام جایگیری
 # با Scale مانیتور ضرب می‌شوند.
 
-COLLAPSED_WIDTH = 30
-
+COLLAPSED_WIDTH = 60
 # دکمهٔ باز و بسته (مقادیر منطقی؛ CTk خودش با DPI مقیاسشان می‌کند)
 TOGGLE_OPEN_SIZE = (26, 26)  # حالت باز: عرض، ارتفاع
 TOGGLE_OPEN_X = 14  # فاصله از لبهٔ چپ پنل
@@ -25,13 +24,13 @@ TOGGLE_CLOSED_SIZE = (20, 28)  # حالت جمع
 TOGGLE_CLOSED_Y = 8
 
 EXPANDED_RATIO = 0.22  # سهم عرض پنل از عرض Word
-EXPANDED_MIN_WIDTH = 280
-EXPANDED_MAX_WIDTH = 400
+EXPANDED_MIN_WIDTH = 230
+EXPANDED_MAX_WIDTH = 260
 MAX_WIDTH_RATIO = 0.5  # پنل هیچ‌وقت بیشتر از نیمی از Word نشود
 
 MIN_PANEL_HEIGHT = 200  # زیر این ارتفاع پنل نمایش داده نمی‌شود
 
-PANEL_GAP = 8
+PANEL_GAP = 3
 CORNER_RADIUS = 12
 
 # فقط برای fallback وقتی ناحیهٔ سند پیدا نشد
@@ -119,15 +118,38 @@ def get_work_area(hwnd):
 
 
 def get_panel_width(panel, word_width, scale):
-    """عرض پنل بر حسب پیکسل واقعی، متناسب با اندازهٔ Word و DPI."""
-    if not panel.expanded:
-        return round(COLLAPSED_WIDTH * scale)
+    """محاسبه عرض کل پنل شامل نوار ابزار ثابت و بخش محتوایی."""
 
-    width = word_width * EXPANDED_RATIO
-    width = max(width, EXPANDED_MIN_WIDTH * scale)
-    width = min(width, EXPANDED_MAX_WIDTH * scale)
-    width = min(width, word_width * MAX_WIDTH_RATIO)
-    return round(width)
+    toolbar_width = round(COLLAPSED_WIDTH * scale)
+
+    if not panel.expanded:
+        return toolbar_width
+
+    # عرض بخش محتوایی
+    content_width = word_width * EXPANDED_RATIO
+
+    content_width = max(
+        content_width,
+        EXPANDED_MIN_WIDTH * scale,
+    )
+
+    content_width = min(
+        content_width,
+        EXPANDED_MAX_WIDTH * scale,
+    )
+
+    # محدودیت مجموع عرض پنل نسبت به Word
+    max_total_width = word_width * MAX_WIDTH_RATIO
+
+    content_width = min(
+        content_width,
+        max_total_width - toolbar_width,
+    )
+
+    # فاصله میان نوار ابزار و پنل محتوا
+    total_width = content_width + toolbar_width + round(PANEL_GAP * scale)
+
+    return round(total_width)
 
 
 def get_document_area(hwnd):
@@ -211,22 +233,22 @@ def place_panel(panel, hwnd):
         win32con.SWP_NOZORDER | win32con.SWP_NOACTIVATE,
     )
 
-    round_panel_corners(panel_hwnd, panel_width, panel_height, scale)
-
 
 def toggle_panel(panel, hwnd):
-    """تغییر حالت پنل بین نوار باریک و محتوای کامل."""
+    """باز و بسته کردن بخش محتوایی؛ نوار ابزار همیشه ثابت می‌ماند."""
+
     panel.expanded = not panel.expanded
 
     if panel.expanded:
-        panel.toggle_strip.pack_forget()
-        panel.content_frame.pack(side="left", fill="both", expand=True)
+        panel.content_frame.pack(
+            side="left",
+            fill="both",
+            expand=True,
+        )
     else:
         panel.content_frame.pack_forget()
-        panel.toggle_strip.pack(side="right", fill="y")
 
     place_panel(panel, hwnd)
-
 
 def attach_to_word(panel, word_hwnd):
     """قرار دادن Word به‌عنوان Owner پنل؛ بدون SetParent."""

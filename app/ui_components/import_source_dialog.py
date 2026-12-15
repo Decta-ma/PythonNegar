@@ -1,7 +1,10 @@
 """پنجره ورود خودکار منابع."""
 
 import customtkinter as ctk
+import win32gui
 from tkinter import filedialog
+
+from .. import theme
 
 
 class ImportSourceDialog:
@@ -14,8 +17,9 @@ class ImportSourceDialog:
 
         self.window = ctk.CTkToplevel(parent)
         self.window.title("وارد کردن منابع")
-        self.window.geometry("400x500")
+        self.window.geometry("420x480")
         self.window.resizable(False, False)
+        self.window.configure(fg_color=theme.GRAY_LIGHT)
 
         self.window.transient(parent)
 
@@ -31,18 +35,40 @@ class ImportSourceDialog:
         self._build_ui()
 
     def _center_window(self):
-        """قرار دادن پنجره در مرکز صفحه."""
+        """قرار دادن پنجره در مرکز Microsoft Word."""
 
         self.window.update_idletasks()
 
         width = self.window.winfo_width()
         height = self.window.winfo_height()
 
-        screen_width = self.window.winfo_screenwidth()
-        screen_height = self.window.winfo_screenheight()
+        try:
+            word_hwnd = getattr(self.parent, "word_hwnd", None)
 
-        x = (screen_width - width) // 2
-        y = (screen_height - height) // 2
+            if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+                raise RuntimeError("پنجره Word در دسترس نیست.")
+
+            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+            word_width = right - left
+            word_height = bottom - top
+
+            x = left + (word_width - width) // 2
+            y = top + (word_height - height) // 2
+
+        except Exception:
+            # در صورت در دسترس نبودن Word، مرکز پنجره والد
+            self.parent.update_idletasks()
+
+            x = (
+                self.parent.winfo_rootx()
+                + (self.parent.winfo_width() - width) // 2
+            )
+
+            y = (
+                self.parent.winfo_rooty()
+                + (self.parent.winfo_height() - height) // 2
+            )
 
         self.window.geometry(
             f"{width}x{height}+{x}+{y}"
@@ -53,62 +79,74 @@ class ImportSourceDialog:
 
         main = ctk.CTkFrame(
             self.window,
-            fg_color="transparent",
+            fg_color=theme.WHITE,
+            corner_radius=16,
+            border_width=1,
+            border_color=theme.BORDER,
         )
+
         main.pack(
             fill="both",
             expand=True,
-            padx=18,
-            pady=18,
+            padx=14,
+            pady=14,
         )
 
         title = ctk.CTkLabel(
             main,
             text="وارد کردن منابع",
-            font=ctk.CTkFont(
-                size=18,
-                weight="bold",
-            ),
+            font=("Vazirmatn", 18, "bold"),
+            text_color=theme.TEXT_LIGHT,
         )
-        title.pack(pady=(5, 20))
+
+        title.pack(pady=(22, 8))
+
+        description = ctk.CTkLabel(
+            main,
+            text="فایل منابع کتابخانه Word خود را انتخاب کنید.",
+            font=("Vazirmatn", 10),
+            text_color=theme.MUTED_LIGHT,
+        )
+
+        description.pack(pady=(0, 18))
 
         drop_area = ctk.CTkFrame(
             main,
-            height=150,
+            height=165,
             corner_radius=12,
             border_width=2,
-            border_color="#1689FF",
-            fg_color="transparent",
+            border_color=theme.PRIMARY,
+            fg_color=theme.PRIMARY_LIGHT,
             cursor="hand2",
         )
+
         drop_area.pack(
             fill="x",
-            padx=15,
-            pady=10,
+            padx=18,
+            pady=5,
         )
+
         drop_area.pack_propagate(False)
 
         icon = ctk.CTkLabel(
             drop_area,
             text="↓",
-            font=ctk.CTkFont(
-                size=46,
-            ),
-            text_color="#1689FF",
+            font=("Vazirmatn", 44, "bold"),
+            text_color=theme.PRIMARY,
             cursor="hand2",
         )
-        icon.pack(pady=(15, 0))
+
+        icon.pack(pady=(20, 2))
 
         text = ctk.CTkLabel(
             drop_area,
-            text="فایل‌های خود را انتخاب نمایید\nیا در اینجا رها کنید",
-            font=ctk.CTkFont(
-                size=14,
-            ),
-            text_color="#1689FF",
+            text="برای انتخاب فایل کلیک کنید\nفایل XML منابع را انتخاب نمایید",
+            font=("Vazirmatn", 12),
+            text_color=theme.PRIMARY,
             justify="center",
             cursor="hand2",
         )
+
         text.pack(pady=5)
 
         # کلیک روی هر قسمت از محدوده، فایل را انتخاب می‌کند.
@@ -130,22 +168,28 @@ class ImportSourceDialog:
         self.file_label = ctk.CTkLabel(
             main,
             text="هیچ فایلی انتخاب نشده است",
-            text_color="gray",
-            wraplength=330,
+            font=("Vazirmatn", 10),
+            text_color=theme.MUTED_LIGHT,
+            wraplength=320,
+            justify="center",
         )
+
         self.file_label.pack(
-            pady=(18, 10),
+            fill="x",
+            padx=20,
+            pady=(18, 8),
         )
 
         buttons = ctk.CTkFrame(
             main,
             fg_color="transparent",
         )
+
         buttons.pack(
             side="bottom",
             fill="x",
-            padx=0,
-            pady=(20, 0),
+            padx=18,
+            pady=(15, 18),
         )
 
         buttons.grid_columnconfigure(
@@ -156,8 +200,12 @@ class ImportSourceDialog:
         ctk.CTkButton(
             buttons,
             text="لغو",
-            fg_color="#F59E0B",
-            hover_color="#D97706",
+            height=38,
+            corner_radius=8,
+            font=("Vazirmatn", 11),
+            fg_color=theme.GRAY_LIGHT,
+            hover_color=theme.BORDER,
+            text_color=theme.TEXT_LIGHT,
             command=self.close,
         ).grid(
             row=0,
@@ -169,8 +217,12 @@ class ImportSourceDialog:
         ctk.CTkButton(
             buttons,
             text="وارد کردن منابع",
-            fg_color="#1689FF",
-            hover_color="#0F6FCC",
+            height=38,
+            corner_radius=8,
+            font=("Vazirmatn", 11, "bold"),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
             command=self._import,
         ).grid(
             row=0,
@@ -204,7 +256,7 @@ class ImportSourceDialog:
 
         self.file_label.configure(
             text=path,
-            text_color="white",
+            text_color=theme.TEXT_LIGHT,
         )
 
     def _import(self):

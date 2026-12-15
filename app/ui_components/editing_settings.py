@@ -3,6 +3,8 @@
 import customtkinter as ctk
 import win32gui
 
+from .. import theme
+
 
 def _add_settings_switch(app, parent, text, key, default=False):
     """ساخت یک گزینه روشن/خاموش در تنظیمات ویراستاری."""
@@ -19,7 +21,7 @@ def _add_settings_switch(app, parent, text, key, default=False):
         row,
         text=text,
         font=ctk.CTkFont(family="Vazirmatn", size=11),
-        text_color=app.text,
+        text_color=theme.TEXT_LIGHT,
         anchor="e",
     )
     label.pack(side="right", fill="both", expand=True, padx=8)
@@ -28,10 +30,10 @@ def _add_settings_switch(app, parent, text, key, default=False):
         row,
         text="",
         width=42,
-        progress_color=app.blue,
-        button_color="#F8FAFC",
-        button_hover_color="#CBD5E1",
-        fg_color=app.line,
+        button_color="#B8B8C8",
+        button_hover_color="#A3A3B5",
+        fg_color="#858697",
+        progress_color=theme.PRIMARY,
         onvalue=True,
         offvalue=False,
     )
@@ -76,7 +78,7 @@ def show_editing_settings_modal(app):
     modal.title("تنظیمات ویراستاری")
     modal.geometry("460x590")
     modal.resizable(False, False)
-    modal.configure(fg_color=app.bg)
+    modal.configure(fg_color=theme.GRAY_LIGHT)
 
     modal.transient(app)
     modal.grab_set()
@@ -116,10 +118,10 @@ def show_editing_settings_modal(app):
     # قاب اصلی
     main = ctk.CTkFrame(
         modal,
-        fg_color=app.panel,
+        fg_color=theme.WHITE,
         corner_radius=16,
         border_width=1,
-        border_color=app.line,
+        border_color=theme.BORDER,
     )
     main.pack(
         fill="both",
@@ -143,8 +145,8 @@ def show_editing_settings_modal(app):
         corner_radius=9,
         font=ctk.CTkFont(size=22),
         fg_color="transparent",
-        hover_color=app.panel_light,
-        text_color=app.muted,
+        hover_color=theme.PRIMARY_LIGHT,
+        text_color=theme.MUTED_LIGHT,
         command=modal.destroy,
     ).pack(side="left")
 
@@ -156,14 +158,14 @@ def show_editing_settings_modal(app):
             size=17,
             weight="bold",
         ),
-        text_color=app.text,
+        text_color=theme.TEXT_LIGHT,
     ).pack(side="right")
 
     # خط جداکننده
     ctk.CTkFrame(
         main,
         height=2,
-        fg_color=app.blue,
+        fg_color=theme.PRIMARY,
     ).pack(fill="x", padx=16, pady=(0, 12))
 
     # بخش ویراستار
@@ -175,7 +177,7 @@ def show_editing_settings_modal(app):
             size=12,
             weight="bold",
         ),
-        text_color=app.blue_hover,
+        text_color=theme.PRIMARY_HOVER,
     ).pack(anchor="e", padx=20, pady=(4, 8))
 
     _add_settings_switch(
@@ -211,7 +213,7 @@ def show_editing_settings_modal(app):
     ctk.CTkFrame(
         main,
         height=2,
-        fg_color=app.line,
+        fg_color=theme.BORDER,
     ).pack(fill="x", padx=16, pady=(14, 10))
 
     ctk.CTkLabel(
@@ -222,7 +224,7 @@ def show_editing_settings_modal(app):
             size=12,
             weight="bold",
         ),
-        text_color=app.blue_hover,
+        text_color=theme.PRIMARY_HOVER,
     ).pack(anchor="e", padx=20, pady=(2, 8))
 
     _add_settings_switch(
@@ -236,7 +238,7 @@ def show_editing_settings_modal(app):
     ctk.CTkFrame(
         main,
         height=2,
-        fg_color=app.line,
+        fg_color=theme.BORDER,
     ).pack(fill="x", padx=16, pady=(14, 10))
 
     ctk.CTkLabel(
@@ -247,7 +249,7 @@ def show_editing_settings_modal(app):
             size=12,
             weight="bold",
         ),
-        text_color=app.blue_hover,
+        text_color=theme.PRIMARY_HOVER,
     ).pack(anchor="e", padx=20, pady=(2, 8))
 
     poetry_frame = ctk.CTkFrame(
@@ -263,7 +265,7 @@ def show_editing_settings_modal(app):
             family="Vazirmatn",
             size=11,
         ),
-        text_color=app.muted,
+        text_color=theme.MUTED_LIGHT,
     ).pack(anchor="e", pady=(0, 8))
 
     poetry_menu = ctk.CTkOptionMenu(
@@ -278,13 +280,13 @@ def show_editing_settings_modal(app):
             family="Vazirmatn",
             size=11,
         ),
-        fg_color=app.panel_light,
-        button_color=app.blue,
-        button_hover_color=app.blue_hover,
-        text_color=app.text,
-        dropdown_fg_color=app.panel,
-        dropdown_hover_color=app.panel_light,
-        dropdown_text_color=app.text,
+        fg_color=theme.GRAY_LIGHT,
+        button_color=theme.PRIMARY,
+        button_hover_color=theme.PRIMARY_HOVER,
+        text_color=theme.TEXT_LIGHT,
+        dropdown_fg_color=theme.WHITE,
+        dropdown_hover_color=theme.PRIMARY_LIGHT,
+        dropdown_text_color=theme.TEXT_LIGHT,
         dynamic_resizing=False,
     )
 

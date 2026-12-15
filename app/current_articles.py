@@ -3,7 +3,9 @@ import json
 import threading
 import requests
 import customtkinter as ctk
+import win32gui
 
+from . import theme
 from tkinter import messagebox
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -54,17 +56,19 @@ SAVE_DIR = (
 
 
 # ==================================================
-# رنگ‌ها
+# رنگ‌ها - هماهنگ با تم جدید PythonNegar
 # ==================================================
 
-BG = "#0A1124"
-PANEL = "#111D35"
-CARD = "#172640"
-BLUE = "#423A9E"
-BLUE_HOVER = "#554BC2"
-TEXT = "#F8FAFC"
-MUTED = "#94A3B8"
-LINE = "#263650"
+BG = theme.GRAY_LIGHT
+PANEL = theme.WHITE
+CARD = theme.GRAY_LIGHT
+
+BLUE = theme.PRIMARY
+BLUE_HOVER = theme.PRIMARY_HOVER
+
+TEXT = theme.TEXT_LIGHT
+MUTED = theme.MUTED_LIGHT
+LINE = theme.BORDER
 
 
 # ==================================================

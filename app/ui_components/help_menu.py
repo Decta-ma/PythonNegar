@@ -1,9 +1,9 @@
 """منوی راهنمای برنامه."""
 
 import webbrowser
+import customtkinter as ctk
 
 from ..glass_dropdown import GlassDropdown
-
 
 HELP_LINKS = {
     "دسترسی به سامانه فصل‌نامه": "https://sanad.iau.ir/journal/ichs",
@@ -35,11 +35,17 @@ def show_help_menu(app, anchor):
         if current_dropdown and current_dropdown.is_open:
             return
 
+    try:
+     scale = ctk.ScalingTracker.get_window_scaling(app)
+    except Exception:
+        scale = 1.0
+
     app.help_dropdown = GlassDropdown(
         master=app,
         anchor=anchor,
         items=items,
         on_select=handle_selection,
+        scale=scale,
     )
 
     app.help_dropdown.open()

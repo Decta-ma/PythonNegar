@@ -19,11 +19,11 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageGrab, ImageTk
 KEY_COLOR = "#010203"
 KEY_RGB = (1, 2, 3)
 
-# رنگ‌های هماهنگ با پالت برنامه
-GLASS_RGB = (28, 44, 92)  # رنگ پایهٔ شیشه
-TEXT_RGB = (248, 250, 252)  # متن آیتم‌ها
-SUB_RGB = (191, 219, 254)  # متن زیرآیتم‌ها
-ACCENT_RGB = (96, 165, 250)  # آیتم بازشده
+# رنگ‌های هماهنگ با تم روشن PythonNegar
+GLASS_RGB = (246, 246, 255)
+TEXT_RGB = (42, 41, 62)
+SUB_RGB = (91, 90, 112)
+ACCENT_RGB = (97, 94, 252)
 
 
 def _hex(rgb):
@@ -54,10 +54,10 @@ class _Node:
 
 
 class GlassDropdown:
-    ROW_H = 42
+    ROW_H = 35
     PAD = 8
     RADIUS = 18
-    MIN_W = 250
+    MIN_W = 230
 
     def __init__(self, master, anchor, items, on_select=None, scale=1.0):
         """
@@ -144,14 +144,15 @@ class GlassDropdown:
         self.bg_item = self.canvas.create_image(0, 0, anchor="nw")
 
         self.f_main = tkfont.Font(
-            root=self.master, family="Vazirmatn", size=-int(15 * S), weight="bold"
+            root=self.master, family="Vazirmatn", size=-int(13 * S), weight="bold"
         )
         self.f_sub = tkfont.Font(
-            root=self.master, family="Vazirmatn", size=-int(14 * S)
+            root=self.master, family="Vazirmatn", size=-int(12 * S)
         )
 
         top.bind("<Button-1>", self._on_click)
         top.bind("<Escape>", lambda e: self.close())
+        top.bind("<FocusOut>", self._on_focus_out)
 
         # بستن منو هنگام مخفی شدن پنجره اصلی
         self._master_unmap_binding = self.master.bind(
@@ -189,11 +190,15 @@ class GlassDropdown:
         except Exception:
             shot = Image.new("RGB", (w, h), GLASS_RGB)
 
-        glass = shot.filter(ImageFilter.GaussianBlur(radius=16 * self.S))  # محو
-        glass = ImageEnhance.Color(glass).enhance(1.4)  # رنگ‌های زنده‌تر
+        glass = shot.filter(ImageFilter.GaussianBlur(radius=16 * self.S))
+
+        glass = ImageEnhance.Color(glass).enhance(1.15)
+
         glass = Image.blend(
-            glass, Image.new("RGB", (w, h), GLASS_RGB), 0.55
-        )  # رنگ شیشه
+            glass,
+            Image.new("RGB", (w, h), GLASS_RGB),
+            0.42,
+        )
 
         # درخشش ملایم لبهٔ بالا
         grad = (
@@ -244,12 +249,15 @@ class GlassDropdown:
         )
         mask = mask.resize((W, H), Image.LANCZOS)
 
+        # حذف پیکسل‌های نیمه‌شفاف برای جلوگیری از هاله مشکی
+        mask = mask.point(lambda pixel: 255 if pixel > 0 else 0)
+
         overlay = Image.new("RGBA", big, (0, 0, 0, 0))
         d = ImageDraw.Draw(overlay)
         d.rounded_rectangle(
             (0, 0, big[0] - 1, big[1] - 1),
             radius=R * SS,
-            outline=(255, 255, 255, 80),
+            outline=(180, 178, 220, 100),
             width=SS,
         )
         for node, y, h, depth, sc in rows:
@@ -258,7 +266,7 @@ class GlassDropdown:
                 d.rounded_rectangle(
                     (m * SS, int((y + 2) * SS), (W - m) * SS, int((y + h - 2) * SS)),
                     radius=int(10 * S) * SS,
-                    fill=(255, 255, 255, 40),
+                    fill=(97, 94, 252, 28),
                 )
         overlay = overlay.resize((W, H), Image.LANCZOS)
 
@@ -395,12 +403,29 @@ class GlassDropdown:
             self.close()
 
     def _on_focus_out(self, event=None):
-        """بستن منو هنگام از دست رفتن فوکوس."""
+        """بستن منو فقط هنگام خروج واقعی فوکوس از منو."""
 
         if not self._alive or self._closing:
             return
 
-        self.close()
+        def check_focus():
+            if not self._alive or self._closing:
+                return
+
+            try:
+                focused = self.top.focus_get()
+
+                if focused is None:
+                    self.close()
+                    return
+
+                if focused.winfo_toplevel() != self.top:
+                    self.close()
+
+            except tk.TclError:
+                self.close()
+
+        self.top.after(100, check_focus)
 
     def _on_master_unmap(self, event=None):
         """بستن منو هنگام مخفی یا Minimize شدن پنجره اصلی."""

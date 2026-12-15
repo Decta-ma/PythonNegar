@@ -3,6 +3,9 @@
 import customtkinter as ctk
 import win32gui
 
+from .. import theme
+
+
 def _add_option_row(app, panel, controls, settings, title, key, options):
     """ساخت یک ردیف تنظیمات کشویی."""
 
@@ -20,12 +23,13 @@ def _add_option_row(app, panel, controls, settings, title, key, options):
         width=180,
         height=48,
         corner_radius=8,
-        fg_color=app.panel_light,
-        button_color=app.panel_light,
-        button_hover_color=app.blue,
-        dropdown_fg_color=app.panel,
-        dropdown_hover_color=app.panel_light,
-        text_color=app.text,
+        fg_color="#EEEEF4",
+        button_color="#C5C5D5",
+        button_hover_color="#B5B5C9",
+        dropdown_fg_color="#F7F7FA",
+        dropdown_hover_color="#E8E8F2",
+        text_color=theme.TEXT_LIGHT,
+        dropdown_text_color=theme.TEXT_LIGHT,
         font=ctk.CTkFont(
             family="Vazirmatn",
             size=11,
@@ -51,7 +55,7 @@ def _add_option_row(app, panel, controls, settings, title, key, options):
             family="Vazirmatn",
             size=11,
         ),
-        text_color=app.text,
+        text_color=theme.TEXT_LIGHT,
     )
     label.pack(side="right", padx=8)
 
@@ -95,7 +99,7 @@ def show_footnote_settings_modal(app):
     window.title("تنظیمات پانویس")
     window.geometry("440x620")
     window.resizable(False, False)
-    window.configure(fg_color=app.bg)
+    window.configure(fg_color=theme.GRAY_LIGHT)
     window.transient(app)
     window.grab_set()
 
@@ -133,10 +137,10 @@ def show_footnote_settings_modal(app):
     # پنل اصلی
     panel = ctk.CTkFrame(
         window,
-        fg_color=app.panel,
+        fg_color=theme.WHITE,
         corner_radius=16,
         border_width=1,
-        border_color=app.line,
+        border_color=theme.BORDER,
     )
     panel.pack(fill="both", expand=True, padx=14, pady=14)
 
@@ -154,8 +158,8 @@ def show_footnote_settings_modal(app):
         height=30,
         corner_radius=15,
         fg_color="transparent",
-        hover_color=app.line,
-        text_color=app.muted,
+        hover_color=theme.BORDER,
+        text_color=theme.MUTED_LIGHT,
         command=close_window,
     )
     close_button.pack(side="left")
@@ -168,7 +172,7 @@ def show_footnote_settings_modal(app):
             size=16,
             weight="bold",
         ),
-        text_color=app.text,
+        text_color=theme.TEXT_LIGHT,
     )
     title.pack(side="right")
 
@@ -176,7 +180,7 @@ def show_footnote_settings_modal(app):
     ctk.CTkFrame(
         panel,
         height=2,
-        fg_color=app.blue,
+        fg_color=theme.PRIMARY,
     ).pack(fill="x", padx=18, pady=(0, 14))
 
     # نگهداری کنترل‌های تنظیمات
@@ -244,9 +248,9 @@ def show_footnote_settings_modal(app):
         text="ذخیره تنظیمات",
         height=40,
         corner_radius=10,
-        fg_color=app.blue,
-        hover_color=app.blue_hover,
-        text_color=app.text,
+        fg_color=theme.PRIMARY,
+        hover_color=theme.PRIMARY_HOVER,
+        text_color=theme.WHITE,
         font=ctk.CTkFont(
             family="Vazirmatn",
             size=12,
