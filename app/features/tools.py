@@ -12,12 +12,12 @@ TAB = "ابزارها"
 placeholder(TAB, "تنظیمات", "تنظیمات برنامه", order=10)
 
 
-@card(TAB, "راهنما", "راهنمای استفاده", order=20, anchor=True)
+@card(TAB, "راهنما", "راهنمای استفاده", order=20, anchor=True, icon="circle-help")
 def help_menu(app, anchor):
     show_help_menu(app, anchor)
 
 
-@card(TAB, "دربارهٔ برنامه", "اطلاعات نسخه", order=30, anchor=True)
+@card(TAB, "دربارهٔ برنامه", "اطلاعات نسخه", order=30, anchor=True, icon="info")
 def about(app, anchor):
     show_about_program_menu(app, anchor)
 
@@ -25,13 +25,11 @@ def about(app, anchor):
 def _logged_in(app):
     if app.auth_token:
         return True
-    messagebox.showinfo(
-        "ورود لازم است", "ابتدا وارد حساب کاربری شوید.", parent=app
-    )
+    messagebox.showinfo("ورود لازم است", "ابتدا وارد حساب کاربری شوید.", parent=app)
     return False
 
 
-@card(TAB, ACCOUNT_CARD, "ورود یا خروج از حساب کاربری", order=40)
+@card(TAB, ACCOUNT_CARD, "ورود یا خروج از حساب کاربری", order=40, icon="user-round")
 def account(app):
     if app.auth_token:
         if messagebox.askyesno("خروج", "از حساب کاربری خارج می‌شوید؟", parent=app):
@@ -40,11 +38,17 @@ def account(app):
         app.open_login()
 
 
-@card(TAB, "پروفایل کاربری", "مشاهده و ویرایش اطلاعات حساب", order=50)
+@card(
+    TAB,
+    "پروفایل کاربری",
+    "مشاهده و ویرایش اطلاعات حساب",
+    order=50,
+    icon="user-round-pen",
+)
 def profile_card(app):
     show_profile(app)
 
 
-@card(TAB, "گزارش باگ", "ثبت و ارسال مشکلات برنامه", order=60)
+@card(TAB, "گزارش باگ", "ثبت و ارسال مشکلات برنامه", order=60, icon="bug")
 def bug_report_card(app):
     show_bug_report(app)

@@ -19,6 +19,7 @@ placeholder(
     "نوشتن مقاله جدید",
     "تنظیم ساختار مقاله",
     order=20,
+    icon="pencil-line"
 )
 def article_template(app):
     show_journal_selection(app, "maghalenegar")
@@ -29,6 +30,7 @@ def article_template(app):
     "مدیریت مقاله‌ها",
     "مشاهده و مدیریت مقاله‌های مقاله‌نگار",
     order=21,
+    icon="square-chart-gantt"
 )
 def current_articles(app):
     show_current_articles(app, "maghalenegar")

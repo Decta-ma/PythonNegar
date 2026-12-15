@@ -1,8 +1,8 @@
-
 """رجیستری کارت‌های منو."""
 
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional
+
 
 # ترتیب تب‌ها (تنها جایی که نام تب‌ها تعریف می‌شود)
 TAB_NAMES = [
@@ -32,9 +32,12 @@ class Card:
     order: int = 100
     anchor: bool = False
     settings: Optional[Callable] = None
+    icon: str = "file"
 
 
-_CARDS: Dict[str, Dict[str, Card]] = {name: {} for name in TAB_NAMES}
+_CARDS: Dict[str, Dict[str, Card]] = {
+    name: {} for name in TAB_NAMES
+}
 
 
 def _add(new: Card) -> None:
@@ -42,16 +45,38 @@ def _add(new: Card) -> None:
         raise ValueError(f"تب ناشناخته: {new.tab!r}")
 
     if new.title in _CARDS[new.tab]:
-        raise ValueError(f"کارت تکراری در تب {new.tab!r}: {new.title!r}")
+        raise ValueError(
+            f"کارت تکراری در تب {new.tab!r}: {new.title!r}"
+        )
 
     _CARDS[new.tab][new.title] = new
 
 
-def card(tab, title, subtitle="", *, order=100, anchor=False, settings=None):
+def card(
+    tab,
+    title,
+    subtitle="",
+    *,
+    order=100,
+    anchor=False,
+    settings=None,
+    icon="file",
+):
     """دکوراتور: تابع fn(app) را به‌عنوان کارت قابل نمایش ثبت می‌کند."""
 
     def decorator(fn):
-        _add(Card(tab, title, subtitle, fn, order, anchor, settings))
+        _add(
+            Card(
+                tab=tab,
+                title=title,
+                subtitle=subtitle,
+                command=fn,
+                order=order,
+                anchor=anchor,
+                settings=settings,
+                icon=icon,
+            )
+        )
         return fn
 
     return decorator
@@ -60,7 +85,15 @@ def card(tab, title, subtitle="", *, order=100, anchor=False, settings=None):
 def placeholder(tab, title, subtitle="", *, order=100):
     """ثبت جایگاه مخفی برای قابلیتی که هنوز پیاده‌سازی نشده است."""
 
-    _add(Card(tab, title, subtitle, None, order))
+    _add(
+        Card(
+            tab=tab,
+            title=title,
+            subtitle=subtitle,
+            command=None,
+            order=order,
+        )
+    )
 
 
 def cards_for(tab: str) -> List[Card]:
@@ -68,9 +101,9 @@ def cards_for(tab: str) -> List[Card]:
 
     return sorted(
         (
-            card
-            for card in _CARDS[tab].values()
-            if card.command is not None
+            item
+            for item in _CARDS[tab].values()
+            if item.command is not None
         ),
-        key=lambda card: (card.order, card.title),
+        key=lambda item: (item.order, item.title),
     )

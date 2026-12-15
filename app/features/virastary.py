@@ -10,6 +10,7 @@ TAB = "ویراستاری"
     order=10,
     anchor=True,
     settings=show_editing_settings_modal,
+    icon="file-pen-line"
 )
 def editing(app, anchor):
     app.editing_menu_action(anchor)

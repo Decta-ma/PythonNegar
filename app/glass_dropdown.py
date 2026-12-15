@@ -428,12 +428,16 @@ class GlassDropdown:
         self.top.after(100, check_focus)
 
     def _on_master_unmap(self, event=None):
-        """بستن منو هنگام مخفی یا Minimize شدن پنجره اصلی."""
+            """بستن منو هنگام مخفی یا Minimize شدن پنجره اصلی."""
 
-        if not self._alive or self._closing:
-            return
+            if not self._alive or self._closing:
+                return
 
-        self.close()
+            # فقط Unmap خودِ پنجرهٔ اصلی باید منو را ببندد
+            if event is not None and str(event.widget) != str(self.master):
+                return
+
+            self.close()
 
     # ----------------------------------------------------------------- بستن
     def close(self):
