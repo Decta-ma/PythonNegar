@@ -12,3 +12,5 @@ TABS = {
     "yazdnegar": 5,
     "azadnegar": 6,
 }
+
+PROFILE_URL = f"{BASE_URL}/profile"

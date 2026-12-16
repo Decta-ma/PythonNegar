@@ -1001,12 +1001,10 @@ class LuxuryWordAssistant(
             is_connected=False,
         )
 
-        if not self.auth_token:
-            self.after(
-                300,
-                self.open_login,
-            )
-
+        if self.auth_token:
+            self.after(300, self.refresh_auth_user)
+        else:
+            self.after(300, self.open_login)
     # --------------------------------------------------
     # ابزارهای ظاهری
     # --------------------------------------------------
