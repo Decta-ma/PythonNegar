@@ -19,6 +19,11 @@ PUBLIC_CARDS = {ACCOUNT_CARD}
 
 class AuthActions:
 
+    def save_session(self):
+        print("DEBUG save_session, token:", bool(self.auth_token))
+        if self.auth_token:
+            keyring.set_password(SERVICE, TOKEN_KEY, self.auth_token)
+
     def refresh_auth_user(self):
         token = self.auth_token
         if not token:
@@ -86,6 +91,7 @@ class AuthActions:
         show_login_window(self)
 
     def logout(self):
+        print("DEBUG logout")  
         self.auth_token = None
         self.auth_user = None
         self._auth_expiry_handled = False
@@ -117,6 +123,7 @@ class AuthActions:
         self.after(0, self._expire_session)
 
     def _expire_session(self):
+        print("DEBUG _expire_session")   
         """پاک کردن نشست و درخواست ورود مجدد."""
 
         self.auth_token = None
