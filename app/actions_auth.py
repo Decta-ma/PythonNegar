@@ -74,12 +74,12 @@ class AuthActions:
         except Exception:
             self.auth_token = None
 
-    def save_session(self):
-        if self.auth_token:
-            keyring.set_password(SERVICE, TOKEN_KEY, self.auth_token)
-
     def on_login_success(self):
-        save_role(self.is_sardabir)
+        self._auth_expiry_handled = False
+        self.save_session()
+        save_role(self.is_sardabir())
+        self.refresh_editor_tab_visibility()
+        self.show_tab(self.current_tab)
 
         messagebox.showinfo(
             "حساب کاربری",
@@ -91,7 +91,6 @@ class AuthActions:
         show_login_window(self)
 
     def logout(self):
-        print("DEBUG logout")  
         self.auth_token = None
         self.auth_user = None
         self._auth_expiry_handled = False
@@ -123,7 +122,6 @@ class AuthActions:
         self.after(0, self._expire_session)
 
     def _expire_session(self):
-        print("DEBUG _expire_session")   
         """پاک کردن نشست و درخواست ورود مجدد."""
 
         self.auth_token = None
