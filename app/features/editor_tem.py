@@ -1,7 +1,27 @@
-from ..registry import card
+
+from ..registry import card, placeholder
 from ..ui_components.editor_form import TAB, show_editor_form
+from ..editor_panel.view import show_pending_articles
 
 
 @card(TAB, "اطلاعات نشریه", "درج دوره، شماره و تاریخ‌ها در مقالهٔ باز", order=10)
 def editor_info(app):
     show_editor_form(app)
+
+
+@card(
+    TAB,
+    "مقاله‌های در انتظار بررسی",
+    "مشاهده مقاله‌های ارسال‌شده برای بررسی",
+    order=20,
+)
+def pending_articles(app):
+    show_pending_articles(app)
+
+
+placeholder(
+    TAB,
+    "تاریخچه‌ی بررسی",
+    "مشاهده مقاله‌های تأیید یا رد شده",
+    order=30,
+)
