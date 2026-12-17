@@ -353,14 +353,13 @@ class LuxuryWordAssistant(
 
         self.setup_ui()
 
-        # ساخت لودر مشترک
-        self.page_loader = PageLoader(
-            self.root_frame,
-            theme,
-        )
+        self.expanded = True
 
-        # در شروع فقط نوار ابزار نمایش داده می‌شود.
-        self.content_frame.pack_forget()
+        self.content_frame.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
 
         self.toggle_strip.pack(
             side="right",
@@ -872,6 +871,9 @@ class LuxuryWordAssistant(
     # --------------------------------------------------
 
     def show_tab(self, tab_name):
+        if tab_name == "سردبیر" and not self.is_sardabir():
+            return
+        
         self.show_page_loader("در حال آماده‌سازی صفحه...")
 
         try:
