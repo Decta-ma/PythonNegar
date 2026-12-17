@@ -2,6 +2,7 @@
 
 import customtkinter as ctk
 from .. import theme
+from .form_components import FormSelect
 
 BISMILLAH_TEMPLATES = [
     "قالب نوع اول",
@@ -425,41 +426,19 @@ class CreateDocWizard(ctk.CTkToplevel):
 
     def _build_bismillah_step(self):
 
-        label = ctk.CTkLabel(
+        self.template_select = FormSelect(
             self.step_content,
-            text="نوع قالب",
-            font=(theme.FONT_FAMILY, 14, "bold"),
-            text_color=theme.TEXT_LIGHT,
-            anchor="e",
-        )
-        label.grid(
-            row=0,
-            column=0,
-            sticky="e",
-            pady=(0, 10),
-        )
-
-        self.template_select = ctk.CTkOptionMenu(
-            self.step_content,
+            label="نوع قالب",
             values=BISMILLAH_TEMPLATES,
             variable=self.bismillah_template,
-            width=260,
+            width=600,
             height=42,
-            font=(theme.FONT_FAMILY, 13),
-            dropdown_font=(theme.FONT_FAMILY, 13),
-            fg_color=theme.PRIMARY,
-            button_color=theme.PRIMARY,
-            button_hover_color=theme.PRIMARY_HOVER,
-            dropdown_fg_color=theme.WHITE,
-            dropdown_text_color=theme.TEXT_LIGHT,
-            dropdown_hover_color=theme.PRIMARY_LIGHT,
-            text_color=theme.WHITE,
-            anchor="e",
         )
+
         self.template_select.grid(
-            row=1,
+            row=0,
             column=0,
-            sticky="e",
+            sticky="ew",
         )
 
 
