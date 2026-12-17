@@ -26,6 +26,13 @@ try:
     from .ui_components.settings_btn import settings_btn
     from .actions_citation import CitationActions
     from .config import APP_VERSION
+    from .ui_components.loader import PageLoader
+    from .icons import (
+        create_lucide_image,
+        create_card_icon_image,
+        LUCIDE_DRAWINGS,
+        _draw_pathsX,
+    )
 
 except ImportError:
     import os
@@ -53,7 +60,13 @@ except ImportError:
     from app.ui_components.settings_btn import settings_btn
     from app.actions_citation import CitationActions
     from app.config import APP_VERSION
-
+    from app.ui_components.loader import PageLoader
+    from app.icons import (
+        create_lucide_image,
+        create_card_icon_image,
+        LUCIDE_DRAWINGS,
+        _draw_paths,
+    )
 
 print("LOADED UI:", __file__)
 
@@ -91,220 +104,6 @@ CARD_TEXT_INSET = CARD_ICON_BOX + 30
 # --------------------------------------------------
 # آیکون‌های Lucide با رسم مستقیم توسط Pillow
 # --------------------------------------------------
-
-LUCIDE_DRAWINGS = {
-    "file-pen-line": [
-        [(12, 20), (21, 20)],
-        [
-            (16.5, 3.5),
-            (18, 3),
-            (19.5, 3.5),
-            (20, 5),
-            (19.5, 6.5),
-            (8, 18),
-            (4, 19),
-            (5, 15),
-            (16.5, 3.5),
-        ],
-        [(15, 5), (19, 9)],
-    ],
-    "spell-check": [
-        [(6, 16), (12, 4), (18, 16)],
-        [(8, 12), (16, 12)],
-        [(16, 20), (18, 22), (22, 18)],
-        [(3, 20), (10, 20)],
-    ],
-    "text-cursor-input": [
-        [(5, 4), (19, 4)],
-        [(5, 20), (19, 20)],
-        [(12, 4), (12, 20)],
-        [(9, 7), (12, 4), (15, 7)],
-        [(9, 17), (12, 20), (15, 17)],
-    ],
-    "list-tree": [
-        [(8, 6), (21, 6)],
-        [(8, 12), (21, 12)],
-        [(8, 18), (21, 18)],
-        [(3, 6), (3.01, 6)],
-        [(3, 12), (3.01, 12)],
-        [(3, 18), (3.01, 18)],
-    ],
-    "superscript": [
-        [(4, 11), (12, 19)],
-        [(12, 11), (4, 19)],
-        [(19, 8), (19, 7), (20, 6), (21, 6), (22, 7), (22, 8), (19, 12), (23, 12)],
-    ],
-    "library": [
-        [(16, 6), (20, 20)],
-        [(12, 6), (16, 20)],
-        [(8, 7), (8, 20)],
-        [(4, 7), (4, 20)],
-        [(2, 20), (22, 20)],
-        [(4, 4), (20, 4)],
-    ],
-    "files": [
-        [(15, 2), (6, 2), (4, 4), (4, 16)],
-        [
-            (18, 8),
-            (9, 8),
-            (7, 10),
-            (7, 20),
-            (9, 22),
-            (18, 22),
-            (20, 20),
-            (20, 10),
-            (18, 8),
-        ],
-        [(15, 2), (15, 8), (21, 8)],
-    ],
-    "wrench": [
-        [
-            (14.7, 6.3),
-            (13.5, 5.2),
-            (12, 4.5),
-            (10, 4.5),
-            (8.5, 5),
-            (7, 6),
-            (6, 8),
-            (6, 10),
-            (7, 12),
-            (3, 18),
-            (3, 20),
-            (5, 22),
-            (7, 20),
-            (11, 16),
-        ],
-        [(14, 12), (11, 9), (12, 7)],
-    ],
-    "file-text": [
-        [
-            (14, 2),
-            (6, 2),
-            (4, 4),
-            (4, 20),
-            (6, 22),
-            (18, 22),
-            (20, 20),
-            (20, 8),
-            (14, 2),
-        ],
-        [(14, 2), (14, 8), (20, 8)],
-        [(8, 13), (16, 13)],
-        [(8, 17), (16, 17)],
-        [(8, 9), (10, 9)],
-    ],
-    "book": [
-        [
-            (4, 19.5),
-            (4, 4.5),
-            (4.7, 2.8),
-            (6.5, 2),
-            (19, 2),
-            (20, 3),
-            (20, 21),
-            (19, 22),
-            (6.5, 22),
-            (5.2, 21.5),
-            (4.3, 20.5),
-            (4, 19.5),
-            (4.3, 18.5),
-            (5.2, 17.5),
-            (6.5, 17),
-            (20, 17),
-        ],
-    ],
-    "square-pen": [
-        [
-            (12, 3),
-            (5, 3),
-            (3, 5),
-            (3, 19),
-            (5, 21),
-            (19, 21),
-            (21, 19),
-            (21, 12),
-        ],
-        [
-            (18.4, 2.6),
-            (19.5, 2.2),
-            (21, 2.5),
-            (22, 4),
-            (21.5, 5.6),
-            (12.5, 14.6),
-            (11.6, 15.5),
-            (10.7, 15.9),
-            (7.8, 16.8),
-            (7.2, 16.2),
-            (8.1, 13.3),
-            (8.5, 12.4),
-            (18.4, 2.6),
-        ],
-    ],
-    "x": [
-        [(18, 6), (6, 18)],
-        [(6, 6), (18, 18)],
-    ],
-}
-
-
-def _draw_paths(draw, paths, color, offset, scale, stroke):
-    """رسم مسیرهای آیکون با سر و اتصال گرد (مثل Lucide)."""
-
-    radius = stroke / 2
-
-    for path in paths:
-
-        points = [(offset + x * scale, offset + y * scale) for x, y in path]
-
-        draw.line(
-            points,
-            fill=color,
-            width=max(round(stroke), 1),
-            joint="curve",
-        )
-
-        for px, py in points:
-            draw.ellipse(
-                (px - radius, py - radius, px + radius, py + radius),
-                fill=color,
-            )
-
-
-@lru_cache(maxsize=None)
-def create_lucide_image(icon_name, color, size=20):
-    """رسم آیکون Lucide با Pillow و تبدیل آن به CTkImage (با کش)."""
-
-    paths = LUCIDE_DRAWINGS.get(icon_name)
-
-    if not paths:
-        return None
-
-    # بزرگ‌نمایی برای جلوگیری از لبه‌های دندانه‌دار
-    scale = 4
-    image_size = size * scale
-
-    image = Image.new(
-        "RGBA",
-        (image_size, image_size),
-        (0, 0, 0, 0),
-    )
-
-    draw = ImageDraw.Draw(image)
-
-    _draw_paths(draw, paths, color, 0, scale, 1.8 * scale)
-
-    # تبدیل تصویر به اندازه اصلی
-    image = image.resize(
-        (size, size),
-        Image.Resampling.LANCZOS,
-    )
-
-    return ctk.CTkImage(
-        light_image=image,
-        dark_image=image,
-        size=(size, size),
-    )
-
 
 # حالت‌های دکمهٔ گردِ نوار آیکون‌ها
 RAIL_STATES = {
@@ -357,41 +156,6 @@ def create_rail_button_image(icon_name, state, size=RAIL_BUTTON_SIZE):
         k = icon_px / 24
 
         _draw_paths(draw, paths, style["icon"], offset, k, 1.9 * k)
-
-    image = image.resize((size * 2, size * 2), Image.Resampling.LANCZOS)
-
-    return ctk.CTkImage(
-        light_image=image,
-        dark_image=image,
-        size=(size, size),
-    )
-
-
-@lru_cache(maxsize=None)
-def create_card_icon_image(color, size=CARD_ICON_BOX):
-    """آیکون کارت: مربع گرد با حاشیهٔ رنگی و آیکون کتاب داخل آن."""
-
-    scale = 8
-    px = size * scale
-
-    image = Image.new("RGBA", (px, px), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-
-    stroke = round(1.6 * scale)
-    half = stroke / 2
-
-    draw.rounded_rectangle(
-        (half, half, px - half - 1, px - half - 1),
-        radius=round(size * 0.24 * scale),
-        outline=color,
-        width=stroke,
-    )
-
-    icon_px = size * 0.52 * scale
-    offset = (px - icon_px) / 2
-    k = icon_px / 24
-
-    _draw_paths(draw, LUCIDE_DRAWINGS["book"], color, offset, k, 1.8 * k)
 
     image = image.resize((size * 2, size * 2), Image.Resampling.LANCZOS)
 
@@ -594,7 +358,6 @@ class LuxuryWordAssistant(
 
         ctk.set_appearance_mode("light")
 
-        # پس‌زمینهٔ پنجره شفاف است؛ فقط نوار و کارت دیده می‌شوند.
         self.configure(fg_color=KEY_COLOR)
         self.attributes("-transparentcolor", KEY_COLOR)
 
@@ -628,6 +391,15 @@ class LuxuryWordAssistant(
         )
 
         start_docking(self, word)
+
+    def show_page_loader(self, message="لطفاً کمی صبر کنید..."):
+        self.page_loader.show(
+            self.content,
+            message,
+        )
+
+    def hide_page_loader(self):
+        self.page_loader.hide()
 
     def report_callback_exception(self, exc, val, tb):
         """نادیده گرفتن خطای بی‌ضررِ کارهای تأخیریِ ویجت‌های حذف‌شده."""
@@ -874,7 +646,7 @@ class LuxuryWordAssistant(
             self.root_frame,
             fg_color=theme.WHITE,
             corner_radius=0,
-            height=20,
+            height=25,
         )
 
         self.footer.pack(
@@ -966,6 +738,11 @@ class LuxuryWordAssistant(
             expand=True,
             padx=2,
             pady=(4, 4),
+        )
+
+        self.page_loader = PageLoader(
+            self.root_frame,
+            theme,
         )
 
         self.content.bind(
@@ -1114,366 +891,367 @@ class LuxuryWordAssistant(
     # --------------------------------------------------
 
     def show_tab(self, tab_name):
-
         if tab_name == "سردبیر" and not self.is_sardabir():
             return
+        
+        self.show_page_loader("در حال آماده‌سازی صفحه...")
 
-        self.current_tab = tab_name
+        try:
+            self.current_tab = tab_name
 
-        # در صورت بسته بودن، صفحه باز شود.
-        if not self.expanded:
-            self._toggle_docked_panel()
+            # در صورت بسته بودن، صفحه باز شود.
+            if not self.expanded:
+                self._toggle_docked_panel()
 
-        self._update_toolbar_state(tab_name)
+            self._update_toolbar_state(tab_name)
 
-        # self.header_title.configure(
-        #    text=tab_name,
-        # )
-
-        # پاک کردن محتوای قبلی
-        for widget in self.content.winfo_children():
-            widget.destroy()
+            # پاک کردن محتوای قبلی
+            for widget in self.content.winfo_children():
+                widget.destroy()
 
             # ----------------------------------------------
             # ناحیه اسکرول کارت‌ها
             # ----------------------------------------------
 
-        cards = ctk.CTkScrollableFrame(
-            self.content,
-            fg_color="transparent",
-            scrollbar_fg_color=theme.GRAY_LIGHT,
-            scrollbar_button_color="#C7C7D4",
-            scrollbar_button_hover_color=theme.PRIMARY,
-            corner_radius=0,
-        )
-
-        # اسکرول‌بار عریض‌تر
-        try:
-            cards._scrollbar.configure(width=13)
-        except Exception:
-            pass
-
-        cards.pack(
-            fill="both",
-            expand=True,
-            padx=2,
-            pady=(4, 2),
-        )
-
-        cards.grid_columnconfigure(
-            0,
-            weight=1,
-        )
-
-        cards.bind(
-            "<Button-1>",
-            self._close_on_empty_click,
-            add="+",
-        )
-
-        self.card_widgets = {}
-
-        logged_in = bool(self.auth_token)
-
-        for index, item in enumerate(registry.cards_for(tab_name)):
-
-            title = item.title
-            subtitle = item.subtitle
-
-            active = item.command is not None and (
-                logged_in or item.title in PUBLIC_CARDS
+            cards = ctk.CTkScrollableFrame(
+                self.content,
+                fg_color="transparent",
+                scrollbar_fg_color=theme.GRAY_LIGHT,
+                scrollbar_button_color="#C7C7D4",
+                scrollbar_button_hover_color=theme.PRIMARY,
+                corner_radius=0,
             )
 
-            card_bg = theme.WHITE if active else theme.GRAY
+            # اسکرول‌بار عریض‌تر
+            try:
+                cards._scrollbar.configure(width=13)
+            except Exception:
+                pass
 
-            accent = theme.PRIMARY if active else theme.DISABLED
-
-            title_color = theme.TEXT_LIGHT if active else theme.DISABLED
-
-            subtitle_color = "#9A9AAB" if active else "#A5A5AF"
-
-            border_color = theme.CARD_BORDER if active else theme.BORDER
-
-            # ------------------------------------------
-            # قاب کارت
-            # ------------------------------------------
-
-            card = ctk.CTkFrame(
-                cards,
-                fg_color=card_bg,
-                corner_radius=14,
-                border_width=2,
-                border_color=border_color,
-                height=CARD_HEIGHT,
-            )
-
-            card.grid(
-                row=index,
-                column=0,
+            cards.pack(
+                fill="both",
+                expand=True,
                 padx=2,
-                pady=4,
-                sticky="ew",
+                pady=(4, 2),
             )
 
-            card.pack_propagate(False)
-
-            self.card_widgets[title] = card
-
-            # ------------------------------------------
-            # آیکون کارت (بالا-راست)
-            # ------------------------------------------
-
-            card_icon = ctk.CTkLabel(
-                card,
-                text="",
-                image=create_card_icon_image(accent),
-                width=CARD_ICON_BOX,
-                height=CARD_ICON_BOX,
-                fg_color="transparent",
+            cards.grid_columnconfigure(
+                0,
+                weight=1,
             )
 
-            card_icon.place(
-                relx=1.0,
-                x=-8,
-                y=7,
-                anchor="ne",
-            )
-
-            # ------------------------------------------
-            # عنوان و توضیحات (کنار آیکون، راست‌چین)
-            # ------------------------------------------
-
-            text_box = ctk.CTkFrame(
-                card,
-                fg_color="transparent",
-                height=CARD_HEIGHT - 20,
-            )
-
-            text_box.pack_propagate(False)
-
-            text_box.pack(
-                fill="x",
-                padx=(10, CARD_TEXT_INSET - 10),
-                pady=(13, 0),
-            )
-
-            card_title = ctk.CTkLabel(
-                text_box,
-                text=title,
-                font=ctk.CTkFont(
-                    family="Vazirmatn",
-                    size=13,
-                    weight="bold",
-                ),
-                text_color=title_color,
-            )
-
-            card_title.pack(
-                anchor="e",
-            )
-
-            card_description = ctk.CTkLabel(
-                text_box,
-                text=subtitle,
-                font=ctk.CTkFont(
-                    family="Vazirmatn",
-                    size=10,
-                ),
-                text_color=subtitle_color,
-                wraplength=140,
-                justify="right",
-            )
-
-            card_description.pack(
-                anchor="e",
-                pady=(1, 0),
-            )
-
-            # عرض شکستن متن با عرض واقعی کارت هماهنگ می‌شود.
-            card.bind(
-                "<Configure>",
-                lambda event, label=card_description: self._fit_wrap(
-                    label,
-                    event.width,
-                ),
+            cards.bind(
+                "<Button-1>",
+                self._close_on_empty_click,
                 add="+",
             )
 
-            card.configure(
-                cursor="hand2" if active else "arrow",
-            )
+            self.card_widgets = {}
 
-            # ------------------------------------------
-            # رویداد اجرای کارت
-            # ------------------------------------------
+            logged_in = bool(self.auth_token)
 
-            if active:
+            for index, item in enumerate(registry.cards_for(tab_name)):
 
-                invoke = lambda event, item=item: self._run_card(item)
+                title = item.title
+                subtitle = item.subtitle
 
-                card.bind(
-                    "<Button-1>",
-                    invoke,
+                active = item.command is not None and (
+                    logged_in or item.title in PUBLIC_CARDS
                 )
 
-                for child in card.winfo_children():
+                card_bg = theme.WHITE if active else theme.GRAY
+                accent = theme.PRIMARY if active else theme.DISABLED
+                title_color = theme.TEXT_LIGHT if active else theme.DISABLED
+                subtitle_color = "#9A9AAB" if active else "#A5A5AF"
+                border_color = theme.CARD_BORDER if active else theme.BORDER
 
-                    child.configure(
-                        cursor="hand2",
-                    )
+                # ------------------------------------------
+                # قاب کارت
+                # ------------------------------------------
 
-                    child.bind(
+                card = ctk.CTkFrame(
+                    cards,
+                    fg_color=card_bg,
+                    corner_radius=14,
+                    border_width=2,
+                    border_color=border_color,
+                    height=CARD_HEIGHT,
+                )
+
+                card.grid(
+                    row=index,
+                    column=0,
+                    padx=2,
+                    pady=4,
+                    sticky="ew",
+                )
+
+                card.pack_propagate(False)
+
+                self.card_widgets[title] = card
+
+                # ------------------------------------------
+                # آیکون کارت
+                # ------------------------------------------
+
+                card_icon = ctk.CTkLabel(
+                    card,
+                    text="",
+                    image=create_card_icon_image(
+                        accent,
+                        item.icon,
+                        38
+                    ),
+                    width=CARD_ICON_BOX,
+                    height=CARD_ICON_BOX,
+                    fg_color="transparent",
+                )
+
+                card_icon.place(
+                    relx=1.0,
+                    x=-8,
+                    y=7,
+                    anchor="ne",
+                )
+
+                # ------------------------------------------
+                # عنوان و توضیحات
+                # ------------------------------------------
+
+                text_box = ctk.CTkFrame(
+                    card,
+                    fg_color="transparent",
+                    height=CARD_HEIGHT - 20,
+                )
+
+                text_box.pack_propagate(False)
+
+                text_box.pack(
+                    fill="x",
+                    padx=(10, CARD_TEXT_INSET - 10),
+                    pady=(13, 0),
+                )
+
+                card_title = ctk.CTkLabel(
+                    text_box,
+                    text=title,
+                    font=ctk.CTkFont(
+                        family="Vazirmatn",
+                        size=13,
+                        weight="bold",
+                    ),
+                    text_color=title_color,
+                )
+
+                card_title.pack(
+                    anchor="e",
+                )
+
+                card_description = ctk.CTkLabel(
+                    text_box,
+                    text=subtitle,
+                    font=ctk.CTkFont(
+                        family="Vazirmatn",
+                        size=10,
+                    ),
+                    text_color=subtitle_color,
+                    wraplength=140,
+                    justify="right",
+                )
+
+                card_description.pack(
+                    anchor="e",
+                    pady=(1, 0),
+                )
+
+                # هماهنگی عرض متن با عرض واقعی کارت
+                card.bind(
+                    "<Configure>",
+                    lambda event, label=card_description: self._fit_wrap(
+                        label,
+                        event.width,
+                    ),
+                    add="+",
+                )
+
+                card.configure(
+                    cursor="hand2" if active else "arrow",
+                )
+
+                # ------------------------------------------
+                # رویداد اجرای کارت
+                # ------------------------------------------
+
+                if active:
+
+                    invoke = lambda event, item=item: self._run_card(item)
+
+                    card.bind(
                         "<Button-1>",
                         invoke,
                     )
 
-                    for nested in child.winfo_children():
+                    for child in card.winfo_children():
 
-                        nested.configure(
+                        child.configure(
                             cursor="hand2",
                         )
 
-                        nested.bind(
+                        child.bind(
                             "<Button-1>",
                             invoke,
                         )
 
-            else:
+                        for nested in child.winfo_children():
 
-                for child in card.winfo_children():
+                            nested.configure(
+                                cursor="hand2",
+                            )
 
-                    child.configure(
-                        cursor="arrow",
-                    )
+                            nested.bind(
+                                "<Button-1>",
+                                invoke,
+                            )
 
-                    for nested in child.winfo_children():
+                else:
 
-                        nested.configure(
+                    for child in card.winfo_children():
+
+                        child.configure(
                             cursor="arrow",
                         )
 
-            # ------------------------------------------
-            # تنظیمات کارت
-            # ------------------------------------------
+                        for nested in child.winfo_children():
 
-            if item.settings is not None and active:
+                            nested.configure(
+                                cursor="arrow",
+                            )
 
-                settings_btn(
-                    card,
-                    theme.PRIMARY,
-                    theme.PRIMARY_HOVER,
-                    theme.WHITE,
-                    lambda item=item: item.settings(self),
-                )
+                # ------------------------------------------
+                # تنظیمات کارت
+                # ------------------------------------------
 
-        # ----------------------------------------------
-        # اسکرول موس و تاچ‌پد
-        # ----------------------------------------------
+                if item.settings is not None and active:
 
-        self._active_cards = cards
-
-        if not getattr(
-            self,
-            "_mousewheel_initialized",
-            False,
-        ):
-
-            self._wheel_remainder = 0
-
-            def on_mousewheel(event):
-
-                try:
-
-                    active_cards = self._active_cards
-                    canvas = active_cards._parent_canvas
-
-                    widget = self.winfo_containing(
-                        event.x_root,
-                        event.y_root,
+                    settings_btn(
+                        card,
+                        theme.PRIMARY,
+                        theme.PRIMARY_HOVER,
+                        theme.WHITE,
+                        lambda item=item: item.settings(self),
                     )
 
-                    # اسکرول فقط زمانی اجرا شود که نشانگر
-                    # روی ناحیه کارت‌ها قرار دارد.
-                    while widget is not None:
+            # ----------------------------------------------
+            # اسکرول موس و تاچ‌پد
+            # ----------------------------------------------
 
-                        if widget == active_cards:
-                            break
+            self._active_cards = cards
 
-                        widget = getattr(
-                            widget,
-                            "master",
-                            None,
+            if not getattr(
+                self,
+                "_mousewheel_initialized",
+                False,
+            ):
+
+                self._wheel_remainder = 0
+
+                def on_mousewheel(event):
+
+                    try:
+
+                        active_cards = self._active_cards
+                        canvas = active_cards._parent_canvas
+
+                        widget = self.winfo_containing(
+                            event.x_root,
+                            event.y_root,
                         )
 
-                    else:
-                        return
+                        # اسکرول فقط روی ناحیه کارت‌ها
+                        while widget is not None:
 
-                    if getattr(event, "num", None) == 4:
+                            if widget == active_cards:
+                                break
 
-                        canvas.yview_scroll(
-                            -6,
-                            "units",
-                        )
-
-                    elif getattr(event, "num", None) == 5:
-
-                        canvas.yview_scroll(
-                            6,
-                            "units",
-                        )
-
-                    elif event.delta:
-
-                        delta = event.delta
-
-                        if abs(delta) >= 120:
-
-                            steps = -int(delta / 120) * 25
-
-                            canvas.yview_scroll(
-                                steps,
-                                "units",
+                            widget = getattr(
+                                widget,
+                                "master",
+                                None,
                             )
 
                         else:
+                            return
 
-                            self._wheel_remainder -= delta * 2
+                        if getattr(event, "num", None) == 4:
 
-                            steps = int(self._wheel_remainder)
+                            canvas.yview_scroll(
+                                -6,
+                                "units",
+                            )
 
-                            if steps:
+                        elif getattr(event, "num", None) == 5:
 
-                                self._wheel_remainder -= steps
+                            canvas.yview_scroll(
+                                6,
+                                "units",
+                            )
+
+                        elif event.delta:
+
+                            delta = event.delta
+
+                            if abs(delta) >= 120:
+
+                                steps = -int(delta / 120) * 25
 
                                 canvas.yview_scroll(
                                     steps,
                                     "units",
                                 )
 
-                    return "break"
+                            else:
 
-                except Exception:
-                    return
+                                self._wheel_remainder -= delta * 2
 
-            self.bind_all(
-                "<MouseWheel>",
-                on_mousewheel,
-                add="+",
-            )
+                                steps = int(self._wheel_remainder)
 
-            self.bind_all(
-                "<Button-4>",
-                on_mousewheel,
-                add="+",
-            )
+                                if steps:
 
-            self.bind_all(
-                "<Button-5>",
-                on_mousewheel,
-                add="+",
-            )
+                                    self._wheel_remainder -= steps
 
-            self._mousewheel_initialized = True
+                                    canvas.yview_scroll(
+                                        steps,
+                                        "units",
+                                    )
+
+                        return "break"
+
+                    except Exception:
+                        return
+
+                self.bind_all(
+                    "<MouseWheel>",
+                    on_mousewheel,
+                    add="+",
+                )
+
+                self.bind_all(
+                    "<Button-4>",
+                    on_mousewheel,
+                    add="+",
+                )
+
+                self.bind_all(
+                    "<Button-5>",
+                    on_mousewheel,
+                    add="+",
+                )
+
+                self._mousewheel_initialized = True
+
+        finally:
+            # در هر شرایطی لودر مخفی می‌شود.
+            self.hide_page_loader()
 
     # --------------------------------------------------
     # وضعیت اتصال
@@ -1550,29 +1328,30 @@ class LuxuryWordAssistant(
     # --------------------------------------------------
 
     def _run_card(self, item):
-        """اجرای فرمان کارت؛ خطای یک قابلیت کل برنامه را نمی‌بندد."""
 
         if not self.auth_token and item.title not in PUBLIC_CARDS:
             return
 
+        self.show_page_loader(f"در حال اجرای «{item.title}»...")
+
         try:
+            self.update_idletasks()
 
             if item.anchor:
-
                 item.command(
                     self,
                     self.card_widgets[item.title],
                 )
-
             else:
-
                 item.command(self)
 
         except Exception:
-
             traceback.print_exc()
 
             self.update_status(
                 f"خطا در اجرای «{item.title}»",
                 is_connected=False,
             )
+
+        finally:
+            self.hide_page_loader()
