@@ -1,6 +1,3 @@
-
-"""صفحهٔ اطلاعات سردبیر: دوره، شماره، فصل، سال و تاریخ‌ها را در سند باز می‌نویسد."""
-
 from tkinter import messagebox
 
 import customtkinter as ctk
