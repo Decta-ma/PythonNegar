@@ -12,6 +12,7 @@ from .steps.step_2_document_info import (
     DOCUMENT_TEMPLATES,
     DOCUMENT_TYPES,
 )
+from .steps.step_3_academic_info import AcademicInfoStep
 
 
 STEPS = [
@@ -58,6 +59,18 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         self.transient(app)
         self.protocol("WM_DELETE_WINDOW", self.close)
+        
+        # متغیرهای مشخصات تحصیلی
+        self.university = ctk.StringVar(value="")
+        self.faculty = ctk.StringVar(value="")
+        self.department = ctk.StringVar(value="")
+        self.education_level = ctk.StringVar(value="")
+        
+        self.major = ctk.StringVar(value="")
+        self.major_english = ctk.StringVar(value="")
+        
+        self.specialization = ctk.StringVar(value="")
+        self.specialization_english = ctk.StringVar(value="")
 
         self._build_ui()
         self._center_on_word()
@@ -85,7 +98,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             column=0,
             sticky="ew",
             padx=30,
-            pady=(22, 10),
+            pady=(10, 4),
         )
         self.header.grid_columnconfigure(0, weight=1)
 
@@ -110,8 +123,8 @@ class CreateDocWizard(ctk.CTkToplevel):
             row=1,
             column=0,
             sticky="nsew",
-            padx=30,
-            pady=10,
+            padx=20,
+            pady=2,
         )
 
         self.main_frame.grid_columnconfigure(0, weight=1)
@@ -139,7 +152,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             row=0,
             column=0,
             sticky="ew",
-            pady=(10, 25),
+            pady=(3, 12),
         )
 
         self.progress_frame.grid_columnconfigure(
@@ -170,19 +183,19 @@ class CreateDocWizard(ctk.CTkToplevel):
             circle = ctk.CTkLabel(
                 step_frame,
                 text=str(index + 1),
-                width=34,
-                height=34,
+                width=30,
+                height=30,
                 corner_radius=17,
-                font=(theme.FONT_FAMILY, 13, "bold"),
+                font=(theme.FONT_FAMILY, 11, "bold"),
                 fg_color=theme.GRAY,
                 text_color=theme.MUTED_LIGHT,
             )
-            circle.pack(pady=(0, 9))
+            circle.pack(pady=(0, 5))
 
             name = ctk.CTkLabel(
                 step_frame,
                 text=step_name,
-                font=(theme.FONT_FAMILY, 12, "bold"),
+                font=(theme.FONT_FAMILY, 10, "bold"),
                 text_color=theme.MUTED_LIGHT,
             )
             name.pack()
@@ -193,7 +206,7 @@ class CreateDocWizard(ctk.CTkToplevel):
                 corner_radius=2,
                 fg_color=theme.BORDER,
             )
-            line.pack(fill="x", pady=(12, 0))
+            line.pack(fill="x", pady=(8, 0))
 
             self.step_widgets.append(
                 {
@@ -236,8 +249,8 @@ class CreateDocWizard(ctk.CTkToplevel):
             row=0,
             column=0,
             sticky="nsew",
-            padx=35,
-            pady=30,
+            padx=25,
+            pady=25,
         )
 
         self.step_content.grid_columnconfigure(0, weight=1)
@@ -264,7 +277,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             column=0,
             sticky="ew",
             padx=30,
-            pady=(5, 20),
+            pady=(2, 8),
         )
 
         self.footer.grid_columnconfigure(0, weight=1)
@@ -389,6 +402,7 @@ class CreateDocWizard(ctk.CTkToplevel):
         step_classes = {
             0: BismillahStep,
             1: DocumentInfoStep,
+            2: AcademicInfoStep,
         }
 
         step_class = step_classes.get(self.current_step)

@@ -5,7 +5,7 @@ from .. import theme
 
 
 class FormEntry(ctk.CTkFrame):
-    """فیلد متنی همراه با برچسب."""
+    """فیلد متنی با Placeholder."""
 
     def __init__(
         self,
@@ -15,6 +15,7 @@ class FormEntry(ctk.CTkFrame):
         height=42,
         placeholder_text="",
         textvariable=None,
+        show_label=True,
         **kwargs,
     ):
         super().__init__(
@@ -26,26 +27,30 @@ class FormEntry(ctk.CTkFrame):
 
         self.grid_columnconfigure(0, weight=1)
 
-        self.label = ctk.CTkLabel(
-            self,
-            text=label,
-            font=(theme.FONT_FAMILY, 13, "bold"),
-            text_color=theme.TEXT_LIGHT,
-            anchor="e",
-        )
-        self.label.grid(
-            row=0,
-            column=0,
-            sticky="e",
-            pady=(0, 8),
-        )
+        if not placeholder_text:
+            placeholder_text = label
+
+        if show_label:
+            self.label = ctk.CTkLabel(
+                self,
+                text=label,
+                font=(theme.FONT_FAMILY, 10, "bold"),
+                text_color=theme.TEXT_LIGHT,
+                anchor="e",
+            )
+            self.label.grid(
+                row=0,
+                column=0,
+                sticky="e",
+                pady=(0, 8),
+            )
 
         self.entry = ctk.CTkEntry(
             self,
             height=height,
             placeholder_text=placeholder_text,
             textvariable=textvariable,
-            font=(theme.FONT_FAMILY, 13),
+            font=(theme.FONT_FAMILY, 10),
             fg_color=theme.WHITE,
             border_color=theme.BORDER,
             text_color=theme.TEXT_LIGHT,
@@ -53,8 +58,9 @@ class FormEntry(ctk.CTkFrame):
             corner_radius=9,
             justify="right",
         )
+
         self.entry.grid(
-            row=1,
+            row=1 if show_label else 0,
             column=0,
             sticky="ew",
         )
@@ -70,7 +76,7 @@ class FormEntry(ctk.CTkFrame):
 
 
 class FormSelect(ctk.CTkFrame):
-    """منوی انتخابی همراه با برچسب."""
+    """منوی انتخابی با متن راهنمای داخل منو."""
 
     def __init__(
         self,
@@ -80,6 +86,8 @@ class FormSelect(ctk.CTkFrame):
         width=260,
         height=42,
         variable=None,
+        placeholder_text="",
+        show_label=False,
         **kwargs,
     ):
         super().__init__(
@@ -91,24 +99,37 @@ class FormSelect(ctk.CTkFrame):
 
         self.grid_columnconfigure(0, weight=1)
 
-        self.label = ctk.CTkLabel(
-            self,
-            text=label,
-            font=(theme.FONT_FAMILY, 13, "bold"),
-            text_color=theme.TEXT_LIGHT,
-            anchor="e",
-        )
-        self.label.grid(
-            row=0,
-            column=0,
-            sticky="e",
-            pady=(0, 8),
-        )
+        if variable is None:
+            variable = ctk.StringVar()
+
+        self.variable = variable
+
+        if not placeholder_text:
+            placeholder_text = label
+
+        # مقدار اولیه منو
+        if not self.variable.get():
+            self.variable.set(placeholder_text)
+
+        if show_label:
+            self.label = ctk.CTkLabel(
+                self,
+                text=label,
+                font=(theme.FONT_FAMILY, 13, "bold"),
+                text_color=theme.TEXT_LIGHT,
+                anchor="e",
+            )
+            self.label.grid(
+                row=0,
+                column=0,
+                sticky="e",
+                pady=(0, 8),
+            )
 
         self.select = ctk.CTkOptionMenu(
             self,
             values=values,
-            variable=variable,
+            variable=self.variable,
             width=width,
             height=height,
             font=(theme.FONT_FAMILY, 13),
@@ -123,13 +144,17 @@ class FormSelect(ctk.CTkFrame):
             corner_radius=9,
             anchor="e",
         )
+
         self.select.grid(
-            row=1,
+            row=1 if show_label else 0,
             column=0,
             sticky="ew",
         )
-        
+
         self.select.configure(width=width)
+
+        # اطمینان از نمایش مقدار اولیه
+        self.select.set(self.variable.get())
 
     def get(self):
         return self.select.get()
