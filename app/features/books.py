@@ -1,7 +1,7 @@
 
 from ..registry import card
 from ..ui_components.dedication_dialog import show_dedication_dialog
-
+from ..ui_components.quran_dialog import show_quran_dialog
 
 TAB = "ابزارها و کتاب‌ها"
 
@@ -20,15 +20,14 @@ def insert_dedication(app, anchor):
 
 @card(
     TAB,
-    "درج قرآن مجید",
+    "درج قرآن آیات مجید",
     "درج آیات قرآن مجید در سند",
     order=20,
     anchor=True,
     icon="book-open",
 )
 def insert_quran(app, anchor):
-    pass
-
+    show_quran_dialog(app)
 
 @card(
     TAB,
