@@ -8,6 +8,9 @@ from .. import theme
 from ..quran_service import get_surahs, get_ayahs
 
 
+BATCH_SIZE = 20
+
+
 def show_quran_dialog(parent):
     # ذخیره محل نشانگر در Word
     try:
@@ -24,7 +27,7 @@ def show_quran_dialog(parent):
         return
 
     window = ctk.CTkToplevel(parent)
-    window.title("درج قرآن مجید")
+    window.title("درج آیات قرآن مجید")
     window.geometry("520x620")
     window.resizable(False, False)
     window.configure(fg_color=theme.GRAY_LIGHT)
@@ -63,7 +66,7 @@ def show_quran_dialog(parent):
     # عنوان
     ctk.CTkLabel(
         window,
-        text="درج قرآن مجید",
+        text="درج آیات قرآن مجید",
         font=ctk.CTkFont(
             family="Vazirmatn",
             size=22,
@@ -198,6 +201,8 @@ def show_quran_dialog(parent):
         corner_radius=10,
         border_width=1,
         border_color=theme.BORDER,
+        scrollbar_button_color=theme.PRIMARY,
+        scrollbar_button_hover_color=theme.PRIMARY_HOVER,
     )
 
     ayah_frame.pack(
@@ -208,7 +213,13 @@ def show_quran_dialog(parent):
     )
 
     selected_index = ctk.IntVar(value=-1)
+
+    # اطلاعات بارگذاری آیات
     current_ayahs = []
+    ayahs_iterator = None
+    loading_id = 0
+    is_loading = False
+    has_more = False
 
     status_label = ctk.CTkLabel(
         window,
@@ -234,122 +245,255 @@ def show_quran_dialog(parent):
             text_color=theme.SUCCESS,
         )
 
-    def load_surah(surah_name):
-        nonlocal current_ayahs
-
+    def clear_ayahs():
         for widget in ayah_frame.winfo_children():
             widget.destroy()
 
-        current_ayahs = []
-        selected_index.set(-1)
+    def show_loader():
+        loader_frame = ctk.CTkFrame(
+            ayah_frame,
+            fg_color="transparent",
+        )
 
-        try:
-            current_ayahs = get_ayahs(surah_name)
+        loader_frame.pack(
+            fill="x",
+            pady=15,
+        )
 
-        except Exception as error:
-            messagebox.showerror(
-                "خطا در دریافت آیات",
-                str(error),
-                parent=window,
-            )
-            return
+        progress = ctk.CTkProgressBar(
+            loader_frame,
+            width=160,
+            height=5,
+            mode="indeterminate",
+            progress_color=theme.PRIMARY,
+        )
 
-        if not current_ayahs:
-            ctk.CTkLabel(
+        progress.pack(pady=8)
+        progress.start()
+
+        return loader_frame, progress
+
+    def show_ayah(index, ayah):
+        row = ctk.CTkFrame(
+            ayah_frame,
+            fg_color="transparent",
+        )
+
+        row.pack(
+            fill="x",
+            padx=10,
+            pady=8,
+        )
+
+        radio = ctk.CTkRadioButton(
+            row,
+            text="",
+            variable=selected_index,
+            value=index,
+            width=24,
+            height=24,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            border_color=theme.BORDER,
+            radiobutton_width=18,
+            radiobutton_height=18,
+            command=lambda i=index: select_ayah(i),
+        )
+
+        radio.pack(
+            side="right",
+            padx=(5, 8),
+            pady=3,
+        )
+
+        number_text = (
+            "بسم‌الله"
+            if ayah["number"] == 0
+            else f"آیه {ayah['number']}"
+        )
+
+        label = ctk.CTkLabel(
+            row,
+            text=f"{number_text} - {ayah['text']}",
+            font=ctk.CTkFont(
+                family="Vazirmatn",
+                size=13,
+            ),
+            text_color=theme.TEXT_LIGHT,
+            wraplength=400,
+            justify="right",
+            anchor="e",
+        )
+
+        label.pack(
+            side="right",
+            fill="x",
+            expand=True,
+            padx=(5, 0),
+        )
+
+        label.bind(
+            "<Button-1>",
+            lambda event, i=index: select_ayah(i),
+        )
+
+        if index < len(current_ayahs) - 1:
+            ctk.CTkFrame(
                 ayah_frame,
-                text="آیه‌ای برای این سوره پیدا نشد.",
-                font=ctk.CTkFont(
-                    family="Vazirmatn",
-                    size=11,
-                ),
-                text_color=theme.MUTED_LIGHT,
-            ).pack(pady=20)
-
-            status_label.configure(
-                text="آیه‌ای برای انتخاب وجود ندارد.",
-                text_color=theme.MUTED_LIGHT,
-            )
-            return
-
-        for index, ayah in enumerate(current_ayahs):
-
-            row = ctk.CTkFrame(
-                ayah_frame,
-                fg_color="transparent",
-            )
-
-            row.pack(
+                height=1,
+                fg_color=theme.BORDER,
+            ).pack(
                 fill="x",
                 padx=10,
-                pady=8,
             )
 
-            radio = ctk.CTkRadioButton(
-                row,
-                text="",
-                variable=selected_index,
-                value=index,
-                width=24,
-                height=24,
-                fg_color=theme.PRIMARY,
-                hover_color=theme.PRIMARY_HOVER,
-                border_color=theme.BORDER,
-                radiobutton_width=18,
-                radiobutton_height=18,
-                command=lambda i=index: select_ayah(i),
-            )
+    def load_more():
+        nonlocal is_loading, has_more
 
-            radio.pack(
-                side="right",
-                padx=(5, 8),
-                pady=3,
-            )
+        if is_loading or not has_more or ayahs_iterator is None:
+            return
 
-            number_text = (
-                "بسم‌الله"
-                if ayah["number"] == 0
-                else f"آیه {ayah['number']}"
-            )
+        is_loading = True
 
-            label = ctk.CTkLabel(
-                row,
-                text=f"{number_text} - {ayah['text']}",
-                font=ctk.CTkFont(
-                    family="Vazirmatn",
-                    size=13,
-                ),
-                text_color=theme.TEXT_LIGHT,
-                wraplength=400,
-                justify="right",
-                anchor="e",
-            )
+        loader_frame, progress = show_loader()
 
-            label.pack(
-                side="right",
-                fill="x",
-                expand=True,
-                padx=(5, 0),
-            )
+        def process_batch():
+            nonlocal is_loading, has_more
 
-            label.bind(
-                "<Button-1>",
-                lambda event, i=index: select_ayah(i),
-            )
+            if not window.winfo_exists():
+                return
 
-            if index < len(current_ayahs) - 1:
-                ctk.CTkFrame(
-                    ayah_frame,
-                    height=1,
-                    fg_color=theme.BORDER,
-                ).pack(
-                    fill="x",
-                    padx=10,
+            loaded_count = 0
+
+            try:
+                while loaded_count < BATCH_SIZE:
+                    ayah = next(ayahs_iterator)
+
+                    current_ayahs.append(ayah)
+
+                    index = len(current_ayahs) - 1
+                    show_ayah(index, ayah)
+
+                    loaded_count += 1
+
+            except StopIteration:
+                has_more = False
+
+            except Exception as error:
+                has_more = False
+
+                progress.stop()
+                loader_frame.destroy()
+                is_loading = False
+
+                messagebox.showerror(
+                    "خطا در دریافت آیات",
+                    str(error),
+                    parent=window,
                 )
+                return
+
+            progress.stop()
+            loader_frame.destroy()
+
+            is_loading = False
+
+            # بررسی نیاز به بارگذاری دسته بعدی
+            window.after(100, check_scroll)
+
+        window.after(100, process_batch)
+
+    def check_scroll():
+        if not window.winfo_exists():
+            return
+
+        if is_loading or not has_more:
+            return
+
+        try:
+            canvas = ayah_frame._parent_canvas
+            position = canvas.yview()
+
+            if position[1] >= 0.85:
+                load_more()
+
+        except Exception:
+            pass
+
+    def load_surah(surah_name):
+        nonlocal current_ayahs
+        nonlocal ayahs_iterator
+        nonlocal loading_id
+        nonlocal has_more
+        nonlocal is_loading
+
+        loading_id += 1
+        current_loading_id = loading_id
+
+        current_ayahs = []
+        ayahs_iterator = None
+        has_more = False
+        is_loading = False
+
+        selected_index.set(-1)
+
+        clear_ayahs()
 
         status_label.configure(
-            text=f"{len(current_ayahs)} آیه پیدا شد.",
+            text="در حال دریافت آیات...",
             text_color=theme.MUTED_LIGHT,
         )
+
+        loader_frame, progress = show_loader()
+
+        def start_loading():
+            nonlocal ayahs_iterator, has_more
+
+            if not window.winfo_exists():
+                return
+
+            if current_loading_id != loading_id:
+                return
+
+            try:
+                all_ayahs = get_ayahs(surah_name)
+
+                if not all_ayahs:
+                    progress.stop()
+                    loader_frame.destroy()
+
+                    status_label.configure(
+                        text="آیه‌ای برای این سوره پیدا نشد.",
+                        text_color=theme.MUTED_LIGHT,
+                    )
+                    return
+
+                # تبدیل فهرست آیات به iterator
+                ayahs_iterator = iter(all_ayahs)
+                has_more = True
+
+                progress.stop()
+                loader_frame.destroy()
+
+                # بارگذاری اولین ۲۰ آیه
+                load_more()
+
+            except Exception as error:
+                progress.stop()
+                loader_frame.destroy()
+
+                status_label.configure(
+                    text="خطا در دریافت آیات.",
+                    text_color=theme.MUTED_LIGHT,
+                )
+
+                messagebox.showerror(
+                    "خطا در دریافت آیات",
+                    str(error),
+                    parent=window,
+                )
+
+        window.after(100, start_loading)
 
     # انیمیشن منوی کشویی
     def animate_dropdown():
@@ -387,7 +531,7 @@ def show_quran_dialog(parent):
                 12,
                 animate_dropdown,
             )
-            
+
     def toggle_dropdown():
         nonlocal dropdown_open, dropdown_target
 
@@ -426,7 +570,6 @@ def show_quran_dialog(parent):
 
     # ساخت گزینه‌های سوره
     for surah in surahs:
-
         is_selected = surah == selected_surah.get()
 
         item = ctk.CTkButton(
@@ -498,6 +641,28 @@ def show_quran_dialog(parent):
         add="+",
     )
 
+    # بررسی اسکرول با چرخ ماوس
+    canvas = ayah_frame._parent_canvas
+
+    def on_mousewheel(event):
+        window.after(100, check_scroll)
+
+    canvas.bind(
+        "<MouseWheel>",
+        on_mousewheel,
+        add="+",
+    )
+
+    # بررسی اسکرول با نوار کناری
+    scrollbar = ayah_frame._scrollbar
+
+    def scroll_and_check(*args):
+        canvas.yview(*args)
+        window.after(100, check_scroll)
+
+    scrollbar.configure(command=scroll_and_check)
+
+    # درج آیه
     def insert_ayah():
         index = selected_index.get()
 
@@ -530,7 +695,7 @@ def show_quran_dialog(parent):
             saved_range.Collapse(0)
             saved_range.Select()
 
-            window.destroy()
+            # پنجره باز می‌ماند
 
         except Exception as error:
             messagebox.showerror(

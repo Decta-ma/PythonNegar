@@ -372,8 +372,6 @@ def show_dedication_dialog(parent):
             saved_range.Collapse(0)
             saved_range.Select()
 
-            window.destroy()
-
         except Exception as error:
             messagebox.showerror(
                 "خطا در درج متن",

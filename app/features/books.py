@@ -21,7 +21,7 @@ def insert_dedication(app, anchor):
 
 @card(
     TAB,
-    "درج قرآن آیات مجید",
+    "درج آیات قرآن مجید",
     "درج آیات قرآن مجید در سند",
     order=20,
     anchor=True,
