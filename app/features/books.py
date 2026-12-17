@@ -2,6 +2,7 @@
 from ..registry import card
 from ..ui_components.dedication_dialog import show_dedication_dialog
 from ..ui_components.quran_dialog import show_quran_dialog
+from ..ui_components.nahj_dialog import show_nahj_dialog
 
 TAB = "ابزارها و کتاب‌ها"
 
@@ -32,10 +33,10 @@ def insert_quran(app, anchor):
 @card(
     TAB,
     "درج نهج‌البلاغه",
-    "درج متن نهج‌البلاغه در سند",
+    "درج خطبه‌ها، حکمت‌ها و نامه‌های",
     order=30,
     anchor=True,
-    icon="book-text",
+    icon="book-open",
 )
-def insert_nahj_al_balagha(app, anchor):
-    pass
+def insert_nahj(app, anchor):
+    show_nahj_dialog(app)
