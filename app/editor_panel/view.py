@@ -1,13 +1,16 @@
 
 import threading
 import customtkinter as ctk
-
+from ..api.constants import sardabir_url, SARDABIR_PENDING
 from .. import theme
 from ..api.constants import BASE_URL
 from .logic import merge_documents, filter_pending
 
-
+NAME = "maghalenegar"
 UNIVERSITY_ID = 4
+SARDABIR_APPROVED = 1
+SARDABIR_REJECTED = 2
+SARDABIR_PENDING = 3
 
 
 def show_pending_articles(app):
@@ -231,12 +234,7 @@ def show_pending_articles(app):
 
         def worker():
             try:
-                api_url = (
-                    "{}/get-data/article/{}/sardabir".format(
-                        BASE_URL,
-                        UNIVERSITY_ID,
-                    )
-                )
+                api_url = sardabir_url("article", UNIVERSITY_ID, SARDABIR_PENDING),
 
                 response = app.api_request(
                     "GET",

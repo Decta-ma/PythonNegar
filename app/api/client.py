@@ -21,6 +21,7 @@ def save_document(app, tab, file_path, config, name=None, doc_id=None):
     data = {"config": json.dumps(config)}
     if doc_id is None:
         data["type"] = str(DOCUMENT_TYPE)
+        data["confirmation"] = "3"
         if name:
             data["name"] = name
     else:

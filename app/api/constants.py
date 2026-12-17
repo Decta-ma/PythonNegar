@@ -13,4 +13,13 @@ TABS = {
     "azadnegar": 6,
 }
 
+SARDABIR_APPROVED = 1
+SARDABIR_REJECTED = 2
+SARDABIR_PENDING = 3
+
 PROFILE_URL = f"{BASE_URL}/profile"
+
+def sardabir_url(name, uni_id, status):
+    return "{}/get-data/{}/{}/sardabir/{}".format(
+        BASE_URL, name, uni_id, status
+    )
