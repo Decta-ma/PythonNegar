@@ -26,7 +26,7 @@ class DocumentActions:
     # ------------------------------------------------------------ اکشن‌ها
     def create_doc_action(self):
         from .ui_components.create_doc import show_create_doc_wizard
-
+        
         show_create_doc_wizard(self)
 
     def connect_doc_action(self):

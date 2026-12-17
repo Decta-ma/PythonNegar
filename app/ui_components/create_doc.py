@@ -2,12 +2,23 @@
 
 import customtkinter as ctk
 from .. import theme
-from .form_components import FormSelect
+from .form_components import FormSelect, FormEntry
 
 BISMILLAH_TEMPLATES = [
     "قالب نوع اول",
     "قالب نوع دوم",
     "قالب نوع سوم",
+]
+
+DOCUMENT_TEMPLATES = [
+    "قالب دانشگاهی",
+]
+
+DOCUMENT_TYPES = [
+    "تحقیق درسی، موضوع ویژه و گزارش کارورزی",
+    "پروژه",
+    "پایان نامه",
+    "رساله",
 ]
 
 STEPS = [
@@ -223,6 +234,19 @@ class CreateDocWizard(ctk.CTkToplevel):
         # نگهداری انتخاب کاربر
         self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
 
+        # اطلاعات مرحله مشخصات سند
+        self.document_name = ctk.StringVar()
+
+        self.document_template = ctk.StringVar(value=DOCUMENT_TEMPLATES[0])
+
+        self.document_type = ctk.StringVar(value=DOCUMENT_TYPES[0])
+
+        # تغییر عنوان مرحله بر اساس نوع سند
+        self.document_type.trace_add(
+            "write",
+            self._update_document_step_name,
+        )
+
     # --------------------------------------------------
     # دکمه‌های پایین
     # --------------------------------------------------
@@ -348,7 +372,14 @@ class CreateDocWizard(ctk.CTkToplevel):
         for widget in self.step_content.winfo_children():
             widget.destroy()
 
-            # نمایش محتوای مرحله فعلی
+        # نمایش محتوای مرحله فعلی
+        if self.current_step == 0:
+            self._build_bismillah_step()
+
+        elif self.current_step == 1:
+            self._build_document_info_step()
+
+        # نمایش محتوای مرحله فعلی
         if self.current_step == 0:
             self._build_bismillah_step()
 
@@ -415,6 +446,17 @@ class CreateDocWizard(ctk.CTkToplevel):
     # بستن پنجره
     # --------------------------------------------------
 
+    def _update_document_step_name(self, *args):
+
+        selected_type = self.document_type.get()
+
+        step_name = f"مشخصات {selected_type}"
+
+        for widgets in self.step_widgets:
+            if widgets["step_index"] == 3:
+                widgets["name"].configure(text=step_name)
+                break
+
     def close(self):
 
         try:
@@ -437,6 +479,58 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         self.template_select.grid(
             row=0,
+            column=0,
+            sticky="ew",
+        )
+
+    def _build_document_info_step(self):
+
+        # فیلد نام سند
+        self.document_name_field = FormEntry(
+            self.step_content,
+            label="نام سند (ترجیحاً با حروف انگلیسی)",
+            placeholder_text="نام سند را وارد کنید...",
+            textvariable=self.document_name,
+            width=600,
+            height=42,
+        )
+
+        self.document_name_field.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            pady=(0, 20),
+        )
+
+        # منوی نوع قالب
+        self.document_template_select = FormSelect(
+            self.step_content,
+            label="نوع قالب",
+            values=DOCUMENT_TEMPLATES,
+            variable=self.document_template,
+            width=600,
+            height=42,
+        )
+
+        self.document_template_select.grid(
+            row=1,
+            column=0,
+            sticky="ew",
+            pady=(0, 20),
+        )
+
+        # منوی نوع سند
+        self.document_type_select = FormSelect(
+            self.step_content,
+            label="نوع سند",
+            values=DOCUMENT_TYPES,
+            variable=self.document_type,
+            width=600,
+            height=42,
+        )
+
+        self.document_type_select.grid(
+            row=2,
             column=0,
             sticky="ew",
         )
