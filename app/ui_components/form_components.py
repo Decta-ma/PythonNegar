@@ -5,7 +5,12 @@ from .. import theme
 
 
 class FormEntry(ctk.CTkFrame):
-    """فیلد متنی با Placeholder."""
+    """فیلد متنی با Placeholder.
+
+    CTkEntry هنگام استفاده از textvariable، placeholder_text را نشان نمی‌دهد؛
+    به همین دلیل placeholder همیشه با یک لیبل روی Entry ساخته می‌شود تا در
+    هر دو حالت (با و بدون textvariable) رفتار یکسانی داشته باشد.
+    """
 
     def __init__(
         self,
@@ -15,7 +20,7 @@ class FormEntry(ctk.CTkFrame):
         height=42,
         placeholder_text="",
         textvariable=None,
-        show_label=True,
+        show_label=False,
         **kwargs,
     ):
         super().__init__(
@@ -26,6 +31,9 @@ class FormEntry(ctk.CTkFrame):
         )
 
         self.grid_columnconfigure(0, weight=1)
+
+        self._textvariable = textvariable
+        self._trace_id = None
 
         if not placeholder_text:
             placeholder_text = label
@@ -45,16 +53,15 @@ class FormEntry(ctk.CTkFrame):
                 pady=(0, 8),
             )
 
+        # placeholder_text عمداً به CTkEntry داده نمی‌شود (لیبل دستی جایگزین است)
         self.entry = ctk.CTkEntry(
             self,
             height=height,
-            placeholder_text=placeholder_text,
             textvariable=textvariable,
-            font=(theme.FONT_FAMILY, 10),
+            font=(theme.FONT_FAMILY, 12),
             fg_color=theme.WHITE,
             border_color=theme.BORDER,
             text_color=theme.TEXT_LIGHT,
-            placeholder_text_color=theme.MUTED_LIGHT,
             corner_radius=9,
             justify="right",
         )
@@ -65,14 +72,77 @@ class FormEntry(ctk.CTkFrame):
             sticky="ew",
         )
 
+        # placeholder دستی روی فیلد
+        self._hint = ctk.CTkLabel(
+            self.entry,
+            text=placeholder_text,
+            text_color=theme.MUTED_LIGHT,
+            fg_color="transparent",
+            font=(theme.FONT_FAMILY, 10),
+        )
+
+        # کلیک روی متن placeholder باید فوکوس را به فیلد بدهد
+        self._hint.bind("<Button-1>", lambda event: self.entry.focus_set())
+
+        if textvariable is not None:
+            self._trace_id = textvariable.trace_add("write", self._refresh_hint)
+        else:
+            self.entry.bind("<KeyRelease>", self._refresh_hint, add="+")
+
+        self._refresh_hint()
+
+    # ------------------------------------------------------------------
+
+    def _current_value(self):
+        # با textvariable، مقدار را از خود متغیر می‌خوانیم؛ چون هنگام اجرای trace
+        # متن Entry هنوز به‌روز نشده است.
+        if self._textvariable is not None:
+            return self._textvariable.get()
+
+        return self.entry.get()
+
+    def _refresh_hint(self, *args):
+        """نمایش placeholder فقط وقتی فیلد خالی است."""
+
+        try:
+            if not self.entry.winfo_exists():
+                return
+
+            if self._current_value():
+                self._hint.place_forget()
+            else:
+                self._hint.place(relx=1.0, x=-12, rely=0.5, anchor="e")
+                self._hint.lift()
+
+        except Exception:
+            # ویجت در حال حذف شدن است
+            pass
+
+    def destroy(self):
+        """حذف trace از متغیر، تا بعد از بسته شدن فرم روی ویجت حذف‌شده اجرا نشود."""
+
+        if self._textvariable is not None and self._trace_id is not None:
+            try:
+                self._textvariable.trace_remove("write", self._trace_id)
+            except Exception:
+                pass
+
+            self._trace_id = None
+
+        super().destroy()
+
+    # ------------------------------------------------------------------
+
     def get(self):
         return self.entry.get()
 
     def insert(self, index, value):
         self.entry.insert(index, value)
+        self._refresh_hint()
 
     def delete(self, first, last=None):
         self.entry.delete(first, last)
+        self._refresh_hint()
 
 
 class FormSelect(ctk.CTkFrame):

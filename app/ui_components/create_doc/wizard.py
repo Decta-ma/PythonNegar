@@ -13,7 +13,7 @@ from .steps.step_2_document_info import (
     DOCUMENT_TYPES,
 )
 from .steps.step_3_academic_info import AcademicInfoStep
-
+from .steps.step_4_research_info import ResearchInfoStep
 
 STEPS = [
     "بسم الله",
@@ -36,19 +36,13 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.current_step_frame = None
 
         # متغیرهای نگهداری اطلاعات مراحل
-        self.bismillah_template = ctk.StringVar(
-            value=BISMILLAH_TEMPLATES[0]
-        )
+        self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
 
         self.document_name = ctk.StringVar()
 
-        self.document_template = ctk.StringVar(
-            value=DOCUMENT_TEMPLATES[0]
-        )
+        self.document_template = ctk.StringVar(value=DOCUMENT_TEMPLATES[0])
 
-        self.document_type = ctk.StringVar(
-            value=DOCUMENT_TYPES[0]
-        )
+        self.document_type = ctk.StringVar(value=DOCUMENT_TYPES[0])
 
         self.title("ساخت سند جدید")
         self.geometry("730x500")
@@ -59,18 +53,32 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         self.transient(app)
         self.protocol("WM_DELETE_WINDOW", self.close)
-        
+
         # متغیرهای مشخصات تحصیلی
         self.university = ctk.StringVar(value="")
         self.faculty = ctk.StringVar(value="")
         self.department = ctk.StringVar(value="")
         self.education_level = ctk.StringVar(value="")
-        
+
         self.major = ctk.StringVar(value="")
         self.major_english = ctk.StringVar(value="")
-        
+
         self.specialization = ctk.StringVar(value="")
         self.specialization_english = ctk.StringVar(value="")
+
+        self.course = ctk.StringVar(value="")
+
+        self.title = ctk.StringVar(value="")
+        self.title_english = ctk.StringVar(value="")
+
+        self.author_name = ctk.StringVar(value="")
+        self.author_name_english = ctk.StringVar(value="")
+
+        self.instructor = ctk.StringVar(value="")
+        self.instructor_english = ctk.StringVar(value="")
+
+        self.presentation_date = ctk.StringVar(value="")
+        self.presentation_date_english = ctk.StringVar(value="")
 
         self._build_ui()
         self._center_on_word()
@@ -403,6 +411,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             0: BismillahStep,
             1: DocumentInfoStep,
             2: AcademicInfoStep,
+            3: ResearchInfoStep,
         }
 
         step_class = step_classes.get(self.current_step)
@@ -483,9 +492,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             if not root_hwnd:
                 root_hwnd = word_hwnd
 
-            left, top, right, bottom = win32gui.GetWindowRect(
-                root_hwnd
-            )
+            left, top, right, bottom = win32gui.GetWindowRect(root_hwnd)
 
             word_width = right - left
             word_height = bottom - top
@@ -495,13 +502,9 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         except Exception:
 
-            x = self.app.winfo_rootx() + (
-                self.app.winfo_width() - width
-            ) // 2
+            x = self.app.winfo_rootx() + (self.app.winfo_width() - width) // 2
 
-            y = self.app.winfo_rooty() + (
-                self.app.winfo_height() - height
-            ) // 2
+            y = self.app.winfo_rooty() + (self.app.winfo_height() - height) // 2
 
         self.geometry(f"{width}x{height}+{x}+{y}")
 
