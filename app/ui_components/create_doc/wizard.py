@@ -14,6 +14,7 @@ from .steps.step_2_document_info import (
 )
 from .steps.step_3_academic_info import AcademicInfoStep
 from .steps.step_4_research_info import ResearchInfoStep
+from .steps.step_5_confirmation import ConfirmationStep
 
 STEPS = [
     "بسم الله",
@@ -43,6 +44,8 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.document_template = ctk.StringVar(value=DOCUMENT_TEMPLATES[0])
 
         self.document_type = ctk.StringVar(value=DOCUMENT_TYPES[0])
+
+        self.confirmation_accepted = ctk.BooleanVar(value=False)
 
         self.title("ساخت سند جدید")
         self.geometry("730x500")
@@ -412,6 +415,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             1: DocumentInfoStep,
             2: AcademicInfoStep,
             3: ResearchInfoStep,
+            4: ConfirmationStep,
         }
 
         step_class = step_classes.get(self.current_step)

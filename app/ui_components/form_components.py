@@ -2,6 +2,38 @@
 
 import customtkinter as ctk
 from .. import theme
+import ctypes
+
+
+def switch_keyboard_language(language):
+    """تغییر زبان کیبورد ویندوز."""
+
+    layouts = {
+        "fa": "00000429",
+        "en": "00000409",
+    }
+
+    layout_id = layouts.get(language)
+
+    if not layout_id:
+        return
+
+    try:
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+
+        keyboard_layout = user32.LoadKeyboardLayoutW(
+            layout_id,
+            0x00000001,
+        )
+
+        if keyboard_layout:
+            user32.ActivateKeyboardLayout(
+                keyboard_layout,
+                0,
+            )
+
+    except (AttributeError, OSError):
+        pass
 
 
 class FormEntry(ctk.CTkFrame):
@@ -21,6 +53,7 @@ class FormEntry(ctk.CTkFrame):
         placeholder_text="",
         textvariable=None,
         show_label=False,
+        keyboard_language=None,
         **kwargs,
     ):
         super().__init__(
@@ -71,6 +104,13 @@ class FormEntry(ctk.CTkFrame):
             column=0,
             sticky="ew",
         )
+
+        if keyboard_language:
+            self.entry.bind(
+                "<FocusIn>",
+                lambda event: switch_keyboard_language(keyboard_language),
+                add="+",
+            )
 
         # placeholder دستی روی فیلد
         self._hint = ctk.CTkLabel(

@@ -98,6 +98,7 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.major_english,
+            keyboard_language="en"
         )
         self.major_english_field.grid(
             row=4,
@@ -114,6 +115,7 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.major,
+            keyboard_language="fa"
         )
         self.major_field.grid(
             row=4,
@@ -134,6 +136,7 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.specialization_english,
+            keyboard_language="en"
         )
         self.specialization_english_field.grid(
             row=5,
@@ -149,6 +152,7 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.specialization,
+            keyboard_language="fa"
         )
         self.specialization_field.grid(
             row=5,

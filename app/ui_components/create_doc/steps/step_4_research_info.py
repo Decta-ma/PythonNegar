@@ -16,6 +16,7 @@ class ResearchInfoStep(BaseStep):
             width=600,
             height=42,
             textvariable=self.wizard.course,
+            keyboard_language="fa"
         )
         self.course_field.grid(
             row=0,
@@ -32,6 +33,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.title,
+            keyboard_language="fa"
         )
         self.title_field.grid(
             row=1,
@@ -47,6 +49,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.title_english,
+            keyboard_language="en"
         )
         self.title_english_field.grid(
             row=1,
@@ -63,6 +66,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.author_name,
+            keyboard_language="fa"
         )
         self.author_name_field.grid(
             row=2,
@@ -78,6 +82,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.author_name_english,
+            keyboard_language="en"
         )
         self.author_name_english_field.grid(
             row=2,
@@ -94,6 +99,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.instructor,
+            keyboard_language="fa"
         )
         self.instructor_field.grid(
             row=3,
@@ -109,6 +115,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.instructor_english,
+            keyboard_language="en"
         )
         self.instructor_english_field.grid(
             row=3,
@@ -125,6 +132,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.presentation_date,
+            keyboard_language="fa"
         )
         self.presentation_date_field.grid(
             row=4,
@@ -139,6 +147,7 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.presentation_date_english,
+            keyboard_language="en"
         )
         self.presentation_date_english_field.grid(
             row=4,
