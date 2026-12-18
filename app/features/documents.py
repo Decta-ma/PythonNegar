@@ -5,9 +5,9 @@ from ..registry import card, placeholder
 TAB = "مدیریت سند"
 
 
-placeholder(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
-#def create_doc(app):
-    #app.create_doc_action()
+@card(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
+def create_doc(app):
+    app.create_doc_action()
 
 
 @card(TAB, "اتصال به مقاله باز", "اتصال به مقاله فعال Word", order=20,icon="file-check")

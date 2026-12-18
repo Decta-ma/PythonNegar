@@ -1,0 +1,534 @@
+"""Wizard ساخت سند جدید."""
+
+import customtkinter as ctk
+
+from ... import theme
+from .steps.step_1_bismillah import (
+    BismillahStep,
+    BISMILLAH_TEMPLATES,
+)
+from .steps.step_2_document_info import (
+    DocumentInfoStep,
+    DOCUMENT_TEMPLATES,
+    DOCUMENT_TYPES,
+)
+from .steps.step_3_academic_info import AcademicInfoStep
+from .steps.step_4_research_info import ResearchInfoStep
+from .steps.step_5_confirmation import ConfirmationStep
+
+import win32gui
+
+STEPS = [
+    "بسم الله",
+    "مشخصات سند",
+    "مشخصات تحصیلی",
+    "مشخصات صفحه خالی",
+    "تاییدیه",
+    "ساخت سند",
+]
+
+
+class CreateDocWizard(ctk.CTkToplevel):
+    """پنجره چندمرحله‌ای ساخت سند جدید."""
+
+    def __init__(self, app):
+        super().__init__(app)
+
+        self.app = app
+        self.current_step = 0
+        self.current_step_frame = None
+
+        # متغیرهای نگهداری اطلاعات مراحل
+        self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
+
+        self.document_name = ctk.StringVar()
+
+        self.document_template = ctk.StringVar(value=DOCUMENT_TEMPLATES[0])
+
+        self.document_type = ctk.StringVar(value=DOCUMENT_TYPES[0])
+
+        self.confirmation_accepted = ctk.BooleanVar(value=False)
+
+        self.title("ساخت سند جدید")
+        self.geometry("750x550")
+        self.minsize(650, 400)
+        self.resizable(True, True)
+
+        self.configure(fg_color=theme.WHITE)
+
+        self.transient(app)
+        self.protocol("WM_DELETE_WINDOW", self.close)
+
+        # متغیرهای مشخصات تحصیلی
+        self.university = ctk.StringVar(value="")
+        self.faculty = ctk.StringVar(value="")
+        self.department = ctk.StringVar(value="")
+        self.education_level = ctk.StringVar(value="")
+
+        self.major = ctk.StringVar(value="")
+        self.major_english = ctk.StringVar(value="")
+
+        self.specialization = ctk.StringVar(value="")
+        self.specialization_english = ctk.StringVar(value="")
+
+        self.course = ctk.StringVar(value="")
+
+        self.title = ctk.StringVar(value="")
+        self.title_english = ctk.StringVar(value="")
+
+        self.author_name = ctk.StringVar(value="")
+        self.author_name_english = ctk.StringVar(value="")
+
+        self.instructor = ctk.StringVar(value="")
+        self.instructor_english = ctk.StringVar(value="")
+
+        self.presentation_date = ctk.StringVar(value="")
+        self.presentation_date_english = ctk.StringVar(value="")
+
+        self._build_ui()
+        self._center_on_word()
+
+        self.grab_set()
+        self.focus_force()
+
+    # --------------------------------------------------
+    # رابط اصلی
+    # --------------------------------------------------
+
+    def _build_ui(self):
+
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(1, weight=1)
+
+        # هدر
+        self.header = ctk.CTkFrame(
+            self,
+            fg_color="transparent",
+            height=65,
+        )
+        self.header.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=30,
+            pady=(10, 4),
+        )
+        self.header.grid_columnconfigure(0, weight=1)
+
+        self.title_label = ctk.CTkLabel(
+            self.header,
+            text="ساخت سند جدید",
+            font=(theme.FONT_FAMILY, 21, "bold"),
+            text_color=theme.TEXT_LIGHT,
+        )
+        self.title_label.grid(
+            row=0,
+            column=0,
+            sticky="e",
+        )
+
+        # بخش اصلی
+        self.main_frame = ctk.CTkFrame(
+            self,
+            fg_color="transparent",
+        )
+        self.main_frame.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=20,
+            pady=2,
+        )
+
+        self.main_frame.grid_columnconfigure(0, weight=1)
+        self.main_frame.grid_rowconfigure(1, weight=1)
+
+        self._build_progress()
+        self._build_content()
+
+        # فوتر
+        self._build_footer()
+
+        self._update_step()
+
+    # --------------------------------------------------
+    # نوار مراحل
+    # --------------------------------------------------
+
+    def _build_progress(self):
+
+        self.progress_frame = ctk.CTkFrame(
+            self.main_frame,
+            fg_color="transparent",
+        )
+        self.progress_frame.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            pady=(3, 12),
+        )
+
+        self.progress_frame.grid_columnconfigure(
+            tuple(range(len(STEPS))),
+            weight=1,
+        )
+
+        self.step_widgets = []
+
+        # نمایش مراحل از راست به چپ
+        display_steps = list(reversed(STEPS))
+
+        for index, step_name in enumerate(display_steps):
+
+            step_index = len(STEPS) - 1 - index
+
+            step_frame = ctk.CTkFrame(
+                self.progress_frame,
+                fg_color="transparent",
+            )
+            step_frame.grid(
+                row=0,
+                column=index,
+                sticky="ew",
+                padx=4,
+            )
+
+            circle = ctk.CTkLabel(
+                step_frame,
+                text=str(index + 1),
+                width=30,
+                height=30,
+                corner_radius=17,
+                font=(theme.FONT_FAMILY, 11, "bold"),
+                fg_color=theme.GRAY,
+                text_color=theme.MUTED_LIGHT,
+            )
+            circle.pack(pady=(0, 5))
+
+            name = ctk.CTkLabel(
+                step_frame,
+                text=step_name,
+                font=(theme.FONT_FAMILY, 10, "bold"),
+                text_color=theme.MUTED_LIGHT,
+            )
+            name.pack()
+
+            line = ctk.CTkFrame(
+                step_frame,
+                height=3,
+                corner_radius=2,
+                fg_color=theme.BORDER,
+            )
+            line.pack(fill="x", pady=(8, 0))
+
+            self.step_widgets.append(
+                {
+                    "circle": circle,
+                    "name": name,
+                    "line": line,
+                    "step_index": step_index,
+                }
+            )
+
+    # --------------------------------------------------
+    # محتوای مرحله
+    # --------------------------------------------------
+
+    def _build_content(self):
+
+        self.content_frame = ctk.CTkFrame(
+            self.main_frame,
+            fg_color=theme.GRAY_LIGHT,
+            corner_radius=16,
+            border_width=1,
+            border_color=theme.CARD_BORDER,
+        )
+        self.content_frame.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            pady=(0, 15),
+        )
+
+        self.content_frame.grid_columnconfigure(0, weight=1)
+        self.content_frame.grid_rowconfigure(0, weight=1)
+
+        # محل نمایش محتوای مراحل
+        self.step_content = ctk.CTkFrame(
+            self.content_frame,
+            fg_color="transparent",
+        )
+        self.step_content.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+            padx=25,
+            pady=25,
+        )
+
+        self.step_content.grid_columnconfigure(0, weight=1)
+
+        # تغییر عنوان مرحله چهارم بر اساس نوع سند
+        self.document_type.trace_add(
+            "write",
+            self._update_document_step_name,
+        )
+
+    # --------------------------------------------------
+    # دکمه‌های پایین
+    # --------------------------------------------------
+
+    def _build_footer(self):
+
+        self.footer = ctk.CTkFrame(
+            self,
+            fg_color="transparent",
+            height=65,
+        )
+        self.footer.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=30,
+            pady=(2, 8),
+        )
+
+        self.footer.grid_columnconfigure(0, weight=1)
+
+        self.previous_button = ctk.CTkButton(
+            self.footer,
+            text="مرحله قبل",
+            width=130,
+            height=42,
+            font=(theme.FONT_FAMILY, 13),
+            fg_color=theme.GRAY,
+            hover_color=theme.BORDER,
+            text_color=theme.TEXT_LIGHT,
+            command=self.previous_step,
+        )
+        self.previous_button.grid(
+            row=0,
+            column=1,
+            padx=6,
+        )
+
+        self.next_button = ctk.CTkButton(
+            self.footer,
+            text="مرحله بعد",
+            width=130,
+            height=42,
+            font=(theme.FONT_FAMILY, 13, "bold"),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            command=self.next_step,
+        )
+        self.next_button.grid(
+            row=0,
+            column=2,
+            padx=6,
+        )
+
+    # --------------------------------------------------
+    # بروزرسانی مرحله فعلی
+    # --------------------------------------------------
+
+    def _update_step(self):
+
+        # بروزرسانی نوار مراحل
+        for widgets in self.step_widgets:
+
+            index = widgets["step_index"]
+
+            if index < self.current_step:
+                # مراحل تکمیل‌شده
+                widgets["circle"].configure(
+                    text="✓",
+                    fg_color=theme.SUCCESS,
+                    text_color=theme.WHITE,
+                )
+
+                widgets["name"].configure(
+                    text_color=theme.SUCCESS,
+                )
+
+                widgets["line"].configure(
+                    fg_color=theme.SUCCESS,
+                )
+
+            elif index == self.current_step:
+                # مرحله فعلی
+                widgets["circle"].configure(
+                    text=str(index + 1),
+                    fg_color=theme.PRIMARY,
+                    text_color=theme.WHITE,
+                )
+
+                widgets["name"].configure(
+                    text_color=theme.PRIMARY,
+                )
+
+                widgets["line"].configure(
+                    fg_color=theme.PRIMARY,
+                )
+
+            else:
+                # مراحل باقی‌مانده
+                widgets["circle"].configure(
+                    text=str(index + 1),
+                    fg_color=theme.GRAY,
+                    text_color=theme.MUTED_LIGHT,
+                )
+
+                widgets["name"].configure(
+                    text_color=theme.MUTED_LIGHT,
+                )
+
+                widgets["line"].configure(
+                    fg_color=theme.BORDER,
+                )
+
+        # وضعیت دکمه مرحله قبل
+        self.previous_button.configure(
+            state="normal" if self.current_step > 0 else "disabled"
+        )
+
+        # وضعیت دکمه مرحله بعد
+        if self.current_step == len(STEPS) - 1:
+            self.next_button.configure(
+                text="ساخت سند",
+                state="disabled",
+            )
+        else:
+            self.next_button.configure(
+                text="مرحله بعد",
+                state="normal",
+            )
+
+        # پاک کردن محتوای مرحله قبلی
+        for widget in self.step_content.winfo_children():
+            widget.destroy()
+
+        self.current_step_frame = None
+
+        # انتخاب کلاس مرحله فعلی
+        step_classes = {
+            0: BismillahStep,
+            1: DocumentInfoStep,
+            2: AcademicInfoStep,
+            3: ResearchInfoStep,
+            4: ConfirmationStep,
+        }
+
+        step_class = step_classes.get(self.current_step)
+
+        # ساخت مرحله فعلی
+        if step_class is not None:
+
+            self.current_step_frame = step_class(
+                self.step_content,
+                self,
+            )
+
+            self.current_step_frame.grid(
+                row=0,
+                column=0,
+                sticky="nsew",
+            )
+
+            self.current_step_frame.build()
+
+    # --------------------------------------------------
+    # جابه‌جایی بین مراحل
+    # --------------------------------------------------
+
+    def next_step(self):
+
+        # اعتبارسنجی مرحله فعلی
+        if self.current_step_frame is not None:
+
+            if hasattr(self.current_step_frame, "validate"):
+                if not self.current_step_frame.validate():
+                    return
+
+        # رفتن به مرحله بعد
+        if self.current_step < len(STEPS) - 1:
+            self.current_step += 1
+            self._update_step()
+
+    def previous_step(self):
+
+        if self.current_step > 0:
+            self.current_step -= 1
+            self._update_step()
+
+    # --------------------------------------------------
+    # تغییر عنوان مرحله چهارم
+    # --------------------------------------------------
+
+    def _update_document_step_name(self, *args):
+
+        selected_type = self.document_type.get()
+
+        step_name = f"مشخصات {selected_type}"
+
+        for widgets in self.step_widgets:
+
+            if widgets["step_index"] == 3:
+                widgets["name"].configure(text=step_name)
+                break
+
+    # --------------------------------------------------
+    # موقعیت پنجره
+    # --------------------------------------------------
+
+    def _center_on_word(self):
+        self.update_idletasks()
+
+        width = self.winfo_width()
+        height = self.winfo_height()
+
+        # پنجره هنوز نمایش داده نشده: اندازهٔ ثبت‌شده با geometry() × Scaling
+        if width <= 1 or height <= 1:
+            scale = self._get_window_scaling()
+            width = round(self._current_width * scale)
+            height = round(self._current_height * scale)
+
+        try:
+            word_hwnd = self.app.word_hwnd
+
+            if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+                raise RuntimeError("پنجره Word در دسترس نیست.")
+
+            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+            word_width = right - left
+            word_height = bottom - top
+
+            x = left + (word_width - width) // 2
+            y = top + (word_height - height) // 2
+
+        except Exception:
+            x = self.app.winfo_rootx() + (self.app.winfo_width() - width) // 2
+            y = self.app.winfo_rooty() + (self.app.winfo_height() - height) // 2
+
+        # فقط موقعیت؛ اگر اندازه هم داده شود، CTk دوباره آن را در Scaling ضرب می‌کند
+        self.geometry(f"+{x}+{y}")
+
+    # --------------------------------------------------
+    # بستن پنجره
+    # --------------------------------------------------
+
+    def close(self):
+
+        try:
+            self.grab_release()
+        except Exception:
+            pass
+
+        self.destroy()
+
+
+def show_create_doc_wizard(app):
+    """باز کردن Wizard ساخت سند."""
+    return CreateDocWizard(app)

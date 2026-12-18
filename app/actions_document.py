@@ -1,4 +1,5 @@
 """اکشن‌های مربوط به مدیریت سند (Mixin رابط کاربری)."""
+
 import logging
 import os
 from tkinter import filedialog, messagebox
@@ -6,17 +7,17 @@ from pathlib import Path
 from .document_export import EXPORT_FORMATS, ensure_extension, suggest_export_name
 import customtkinter as ctk
 
-
 log = logging.getLogger(__name__)
 
 
 class DocumentActions:
     """اکشن‌های سند؛ به‌صورت Mixin به‌همراه ctk.CTk استفاده می‌شود."""
+
     def open_saved_files_action(self):
         """باز کردن پوشهٔ فایل‌های ذخیره‌شده در فایل اکسپلورر."""
         base_path = Path.home() / "Documents" / "نگارها"
         try:
-            base_path.mkdir(parents=True, exist_ok=True)   # اگه هست، کاری نمی‌کنه
+            base_path.mkdir(parents=True, exist_ok=True)  # اگه هست، کاری نمی‌کنه
             os.startfile(base_path)
         except OSError as exc:
             log.exception("باز نشدن پوشه %s", base_path)
@@ -24,26 +25,19 @@ class DocumentActions:
 
     # ------------------------------------------------------------ اکشن‌ها
     def create_doc_action(self):
-        try:
-            path = filedialog.asksaveasfilename(
-                parent=self,
-                title="ذخیره سند جدید با امضای نرم‌افزار",
-                defaultextension=".docx",
-                filetypes=[("Word Document", "*.docx")],
-            )
-            if path:
-                doc_name = self.engine.create_new_signed_doc(path)
-                self.update_status("سند ایجاد و متصل شد", is_connected=True, doc_name=doc_name)
-                messagebox.showinfo("موفقیت", f"سند «{doc_name}» با موفقیت ایجاد و امضا شد.")
-        except Exception as e:
-            self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
-            messagebox.showerror("خطا", str(e), parent=self)
+        from .ui_components.create_doc import show_create_doc_wizard
+        
+        show_create_doc_wizard(self)
 
     def connect_doc_action(self):
         try:
             doc_name = self.engine.connect_to_active()
-            self.update_status("اتصال به سند برقرار شد", is_connected=True, doc_name=doc_name)
-            messagebox.showinfo("تأیید امضا", f"امضای سند «{doc_name}» با موفقیت تأیید شد.")
+            self.update_status(
+                "اتصال به سند برقرار شد", is_connected=True, doc_name=doc_name
+            )
+            messagebox.showinfo(
+                "تأیید امضا", f"امضای سند «{doc_name}» با موفقیت تأیید شد."
+            )
         except Exception as e:
             self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
             messagebox.showerror("خطای اتصال و لایسنس", str(e), parent=self)
@@ -62,7 +56,9 @@ class DocumentActions:
 
             if new_name and new_name.strip():
                 updated_name = self.engine.rename_active_document(new_name.strip())
-                self.update_status("نام سند به‌روزرسانی شد", is_connected=True, doc_name=updated_name)
+                self.update_status(
+                    "نام سند به‌روزرسانی شد", is_connected=True, doc_name=updated_name
+                )
                 messagebox.showinfo(
                     "موفقیت",
                     f"نام فایل به «{updated_name}» تغییر کرد و کلید امنیتی با موفقیت به‌روزرسانی شد.",
@@ -104,7 +100,6 @@ class DocumentActions:
             self.update_status("خطا در گرفتن خروجی", is_connected=False)
             messagebox.showerror("خطا در خروجی", str(e), parent=self)
 
-
     def update_doc_action(self):
         """بروزرسانی فیلدها، فهرست‌ها و نمایه‌های سند متصل."""
         try:
@@ -122,7 +117,6 @@ class DocumentActions:
             self.update_status("خطا در بروزرسانی سند", is_connected=False)
             messagebox.showerror("خطا در بروزرسانی", str(e), parent=self)
 
-            
     def fix_spaces_action(self):
         try:
             msg = self.engine.fix_extra_spaces()
