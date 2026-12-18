@@ -1,7 +1,7 @@
 """مرحله چهارم: مشخصات تحقیق درسی."""
 
 from .base_step import BaseStep
-from ...form_components import FormEntry
+from ...form_components import FormEntry, validate_fields
 
 
 class ResearchInfoStep(BaseStep):
@@ -16,7 +16,8 @@ class ResearchInfoStep(BaseStep):
             width=600,
             height=42,
             textvariable=self.wizard.course,
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True,
         )
         self.course_field.grid(
             row=0,
@@ -33,7 +34,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.title,
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True,
         )
         self.title_field.grid(
             row=1,
@@ -49,7 +51,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.title_english,
-            keyboard_language="en"
+            keyboard_language="en",
+            required=True,
         )
         self.title_english_field.grid(
             row=1,
@@ -66,7 +69,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.author_name,
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True,
         )
         self.author_name_field.grid(
             row=2,
@@ -82,7 +86,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.author_name_english,
-            keyboard_language="en"
+            keyboard_language="en",
+            required=True,
         )
         self.author_name_english_field.grid(
             row=2,
@@ -99,7 +104,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.instructor,
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True,
         )
         self.instructor_field.grid(
             row=3,
@@ -115,7 +121,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.instructor_english,
-            keyboard_language="en"
+            keyboard_language="en",
+            required=True,
         )
         self.instructor_english_field.grid(
             row=3,
@@ -132,7 +139,8 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.presentation_date,
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True,
         )
         self.presentation_date_field.grid(
             row=4,
@@ -147,11 +155,27 @@ class ResearchInfoStep(BaseStep):
             width=290,
             height=42,
             textvariable=self.wizard.presentation_date_english,
-            keyboard_language="en"
+            keyboard_language="en",
+            required=True,
         )
         self.presentation_date_english_field.grid(
             row=4,
             column=1,
             sticky="ew",
             padx=(6, 0),
+        )
+
+    def validate(self):
+        return validate_fields(
+            [
+                self.title_field,
+                self.title_english_field,
+                self.course_field,
+                self.author_name_field,
+                self.author_name_english_field,
+                self.instructor_field,
+                self.instructor_english_field,
+                self.presentation_date_field,
+                self.presentation_date_english_field,
+            ]
         )

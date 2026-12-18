@@ -16,6 +16,8 @@ from .steps.step_3_academic_info import AcademicInfoStep
 from .steps.step_4_research_info import ResearchInfoStep
 from .steps.step_5_confirmation import ConfirmationStep
 
+import win32gui
+
 STEPS = [
     "بسم الله",
     "مشخصات سند",
@@ -48,7 +50,7 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.confirmation_accepted = ctk.BooleanVar(value=False)
 
         self.title("ساخت سند جدید")
-        self.geometry("730x500")
+        self.geometry("750x550")
         self.minsize(650, 400)
         self.resizable(True, True)
 
@@ -442,6 +444,14 @@ class CreateDocWizard(ctk.CTkToplevel):
 
     def next_step(self):
 
+        # اعتبارسنجی مرحله فعلی
+        if self.current_step_frame is not None:
+
+            if hasattr(self.current_step_frame, "validate"):
+                if not self.current_step_frame.validate():
+                    return
+
+        # رفتن به مرحله بعد
         if self.current_step < len(STEPS) - 1:
             self.current_step += 1
             self._update_step()
@@ -473,30 +483,24 @@ class CreateDocWizard(ctk.CTkToplevel):
     # --------------------------------------------------
 
     def _center_on_word(self):
-
         self.update_idletasks()
 
         width = self.winfo_width()
         height = self.winfo_height()
 
-        try:
-            import win32gui
+        # پنجره هنوز نمایش داده نشده: اندازهٔ ثبت‌شده با geometry() × Scaling
+        if width <= 1 or height <= 1:
+            scale = self._get_window_scaling()
+            width = round(self._current_width * scale)
+            height = round(self._current_height * scale)
 
+        try:
             word_hwnd = self.app.word_hwnd
 
             if not word_hwnd or not win32gui.IsWindow(word_hwnd):
-                raise RuntimeError("Word window is unavailable")
+                raise RuntimeError("پنجره Word در دسترس نیست.")
 
-            # پیدا کردن پنجره اصلی Word
-            root_hwnd = win32gui.GetAncestor(
-                word_hwnd,
-                2,
-            )
-
-            if not root_hwnd:
-                root_hwnd = word_hwnd
-
-            left, top, right, bottom = win32gui.GetWindowRect(root_hwnd)
+            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
 
             word_width = right - left
             word_height = bottom - top
@@ -505,12 +509,11 @@ class CreateDocWizard(ctk.CTkToplevel):
             y = top + (word_height - height) // 2
 
         except Exception:
-
             x = self.app.winfo_rootx() + (self.app.winfo_width() - width) // 2
-
             y = self.app.winfo_rooty() + (self.app.winfo_height() - height) // 2
 
-        self.geometry(f"{width}x{height}+{x}+{y}")
+        # فقط موقعیت؛ اگر اندازه هم داده شود، CTk دوباره آن را در Scaling ضرب می‌کند
+        self.geometry(f"+{x}+{y}")
 
     # --------------------------------------------------
     # بستن پنجره

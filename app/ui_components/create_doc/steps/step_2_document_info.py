@@ -1,7 +1,8 @@
+
 """مرحله دوم ساخت سند: مشخصات سند."""
 
 from .base_step import BaseStep
-from ...form_components import FormEntry, FormSelect
+from ...form_components import FormEntry, FormSelect, validate_fields
 
 
 DOCUMENT_TEMPLATES = [
@@ -30,7 +31,8 @@ class DocumentInfoStep(BaseStep):
             height=42,
             textvariable=self.wizard.document_name,
             placeholder_text="نام سند را وارد کنید...",
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True,
         )
         self.document_name_field.grid(
             row=0,
@@ -69,3 +71,9 @@ class DocumentInfoStep(BaseStep):
             column=0,
             sticky="ew",
         )
+
+    def validate(self):
+        """اعتبارسنجی اطلاعات مرحله دوم."""
+        return validate_fields([
+            self.document_name_field,
+        ])

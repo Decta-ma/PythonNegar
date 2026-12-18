@@ -1,7 +1,7 @@
 """مرحله سوم ساخت سند: مشخصات تحصیلی."""
 
 from .base_step import BaseStep
-from ...form_components import FormEntry, FormSelect
+from ...form_components import FormEntry, FormSelect,validate_fields
 
 
 class AcademicInfoStep(BaseStep):
@@ -98,7 +98,8 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.major_english,
-            keyboard_language="en"
+            keyboard_language="en",
+            required=True
         )
         self.major_english_field.grid(
             row=4,
@@ -115,7 +116,8 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.major,
-            keyboard_language="fa"
+            keyboard_language="fa",
+            required=True
         )
         self.major_field.grid(
             row=4,
@@ -136,7 +138,7 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.specialization_english,
-            keyboard_language="en"
+            keyboard_language="en",
         )
         self.specialization_english_field.grid(
             row=5,
@@ -152,7 +154,7 @@ class AcademicInfoStep(BaseStep):
             width=340,
             height=42,
             textvariable=self.wizard.specialization,
-            keyboard_language="fa"
+            keyboard_language="fa",
         )
         self.specialization_field.grid(
             row=5,
@@ -160,3 +162,9 @@ class AcademicInfoStep(BaseStep):
             sticky="ew",
             padx=(6, 0),
         )
+    
+    def validate(self):
+      return validate_fields([
+        self.major_field,
+        self.major_english_field,
+    ])
