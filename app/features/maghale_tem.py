@@ -1,10 +1,20 @@
 from ..registry import card, placeholder
 from ..ui_components.journal_selection import show_journal_selection
 from ..current_articles import show_current_articles
-
+from ..ui_components.page_management import show_page_management
 
 TAB = "مقاله‌نگار"
 
+
+@card(
+    TAB,
+    "مدیریت صفحات پایان‌نامه",
+    "افزودن، حذف و مدیریت صفحات و فصل‌های پایان‌نامه",
+    order=11,
+    icon="files",
+)
+def page_management(app):
+    show_page_management(app)
 
 placeholder(
     TAB,

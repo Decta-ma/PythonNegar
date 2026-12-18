@@ -1,0 +1,43 @@
+2026-12-18 17:01:43 | ERROR | خطا هنگام درج صفحه تقدیم
+Traceback (most recent call last):
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 203, in apply_dedication_page
+    return _insert_dedication_page(doc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 146, in _insert_dedication_page
+    content_control.Range.ParagraphFormat.ReadingOrder = 2
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\error\AppData\Local\Programs\Python\Python312\Lib\site-packages\win32com\client\dynamic.py", line 677, in __setattr__
+    self._oleobj_.Invoke(entry.dispid, 0, invoke_type, 0, value)
+pywintypes.com_error: (-2147352567, 'Exception occurred.', (0, 'Microsoft Word', 'Value out of range', 'wdmain11.chm', 37376, -2146823680), None)
+2026-12-18 17:04:43 | ERROR | خطا هنگام درج صفحه تقدیم
+Traceback (most recent call last):
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 200, in apply_dedication_page
+    doc = _validate_active_document(parent)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 45, in _validate_active_document
+    doc = parent.engine.ensure_ready()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mana\C#\PythonNegar\app\word_engine.py", line 172, in ensure_ready
+    raise RuntimeError("ابتدا به سند متصل شوید یا سند جدید بسازید.")
+RuntimeError: ابتدا به سند متصل شوید یا سند جدید بسازید.
+2026-12-18 17:05:04 | ERROR | خطا هنگام درج صفحه تقدیم
+Traceback (most recent call last):
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 203, in apply_dedication_page
+    return _insert_dedication_page(doc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 133, in _insert_dedication_page
+    content_control = doc.ContentControls.Add(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<COMObject <unknown>>", line 2, in Add
+pywintypes.com_error: (-2147352567, 'Exception occurred.', (0, 'Microsoft Word', 'Command failed', 'wdmain11.chm', 36966, -2146824090), None)
+2026-12-18 17:33:18 | ERROR | خطا هنگام درج صفحه تقدیم
+Traceback (most recent call last):
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 196, in apply_dedication_page
+    doc = _validate_active_document(parent)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mana\C#\PythonNegar\app\ui_components\dedication_page.py", line 45, in _validate_active_document
+    doc = parent.engine.ensure_ready()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mana\C#\PythonNegar\app\word_engine.py", line 172, in ensure_ready
+    raise RuntimeError("ابتدا به سند متصل شوید یا سند جدید بسازید.")
+RuntimeError: ابتدا به سند متصل شوید یا سند جدید بسازید.
