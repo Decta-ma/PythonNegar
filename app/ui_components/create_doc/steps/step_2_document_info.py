@@ -1,6 +1,7 @@
 
 """مرحله دوم ساخت سند: مشخصات سند."""
-
+from ....yazd.departments import get_degrees
+from ....yazd.constants import DocumentType
 from .base_step import BaseStep
 from ...form_components import FormEntry, FormSelect, validate_fields
 
@@ -16,6 +17,13 @@ DOCUMENT_TYPES = [
     "رساله",
 ]
 
+
+DOCUMENT_TYPE_MAP = {
+    "تحقیق درسی، موضوع ویژه و گزارش کارورزی": DocumentType.SCHOOL_RESEARCH,
+    "پروژه": DocumentType.PROJECT,
+    "پایان نامه": DocumentType.THESIS,
+    "رساله": DocumentType.DISSERTATION,
+}
 
 class DocumentInfoStep(BaseStep):
     """مرحله دریافت مشخصات اولیه سند."""

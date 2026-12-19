@@ -1,0 +1,199 @@
+from pathlib import Path
+
+import win32com.client
+
+
+class WordDocumentBuilder:
+
+
+    def configure_page(self):
+        """Configure A4 page layout based on Yazd University documents."""
+
+        section = self.document.Sections(1)
+        page = section.PageSetup
+
+        def cm(value):
+            return value * 28.3464567
+
+        # Page size: A4
+        page.PaperSize = 7  # wdPaperA4
+        page.Orientation = 0  # Portrait
+
+        # Page margins
+        page.TopMargin = cm(3)
+        page.RightMargin = cm(4)
+        page.BottomMargin = cm(2.5)
+        page.LeftMargin = cm(2.5)
+
+        # Header and footer distances
+        page.HeaderDistance = cm(1.8)
+        page.FooterDistance = cm(1.8)
+
+        # Default document font
+        normal_style = self.document.Styles("Normal")
+        font = normal_style.Font
+
+        font.NameAscii = "Times New Roman"
+        font.NameBi = "B Nazanin"
+
+        font.Size = 12
+        font.SizeBi = 14
+
+        return section
+
+
+
+    """Create a Word document from scratch using Microsoft Word COM."""
+
+    WD_PAPER_A4 = 7
+    WD_ALIGN_PARAGRAPH_RIGHT = 2
+    WD_ORIENT_PORTRAIT = 0
+    WD_FORMAT_DOCUMENT_DEFAULT = 16
+
+
+    def add_logo(self, image_path=None):
+        """Insert Yazd University logo as an embedded image."""
+
+        if image_path is None:
+            image_path = (
+                Path(__file__).parent
+                / "assets"
+                / "YazdUniversity.png"
+            )
+
+        image_path = Path(image_path)
+
+        if not image_path.is_file():
+            raise FileNotFoundError(
+                f"University logo not found: {image_path}"
+            )
+
+        paragraph = self.document.Content.Paragraphs.Add()
+        paragraph.Alignment = 1
+
+        inline_shape = paragraph.Range.InlineShapes.AddPicture(
+            str(image_path.resolve()),
+            False,
+            True,
+        )
+
+        inline_shape.LockAspectRatio = True
+        inline_shape.Height = 79.37  # 2.8 cm
+
+        return paragraph
+
+
+    def __init__(self):
+        self.word = None
+        self.document = None
+
+    def create(self):
+        """Create a new blank document without using a template."""
+        self.word = win32com.client.DispatchEx("Word.Application")
+        self.word.Visible = True
+
+        self.document = self.word.Documents.Add()
+        self.configure_page()
+        self._configure_page()
+
+        return self
+
+
+    def _configure_page(self):
+        """Apply Yazd University page settings."""
+
+        def cm(value):
+            return value * 28.3464567
+
+        for section in self.document.Sections:
+            page = section.PageSetup
+
+            page.PaperSize = self.WD_PAPER_A4
+            page.Orientation = self.WD_ORIENT_PORTRAIT
+
+            page.TopMargin = cm(3)
+            page.RightMargin = cm(4)
+            page.BottomMargin = cm(2.5)
+            page.LeftMargin = cm(2.5)
+
+            page.HeaderDistance = cm(1.8)
+            page.FooterDistance = cm(1.8)
+    
+    def add_paragraph(
+        self,
+        text="",
+        font_name="B Nazanin",
+        font_size=14,
+        bold=False,
+        alignment=2,
+        rtl=True,
+    ):
+        """Append a formatted paragraph to the document."""
+
+        # Find the end of the document, before its final paragraph mark
+        end_position = self.document.Content.End - 1
+
+        insert_range = self.document.Range(
+            end_position,
+            end_position,
+        )
+
+        # Insert text without replacing existing document content
+        insert_range.InsertAfter(text)
+
+        # Get the newly inserted paragraph
+        paragraph_range = self.document.Range(
+            end_position,
+            end_position + len(text),
+        )
+
+        paragraph = paragraph_range.Paragraphs(1)
+
+        # Paragraph formatting
+        paragraph.Alignment = alignment
+        paragraph.Format.ReadingOrder = 1 if rtl else 0
+
+        # Font formatting
+        font = paragraph.Range.Font
+        font.Name = font_name
+        font.NameAscii = "Times New Roman"
+        font.NameBi = font_name
+        font.Size = font_size
+        font.SizeBi = font_size
+        font.Bold = bold
+
+        # Create a new paragraph after this one
+        paragraph.Range.InsertParagraphAfter()
+
+        return paragraph
+
+    def save(self, output_path):
+        """Save the document as a standard DOCX file."""
+        if self.document is None:
+            raise RuntimeError("Document has not been created.")
+
+        output_path = Path(output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        self.document.SaveAs2(
+            str(output_path.resolve()),
+            FileFormat=self.WD_FORMAT_DOCUMENT_DEFAULT,
+        )
+
+        return output_path
+
+    def close(self):
+        """Close Word and release COM resources."""
+        if self.document is not None:
+            self.document.Close(SaveChanges=False)
+            self.document = None
+
+        if self.word is not None:
+            self.word.Quit()
+            self.word = None
+
+    def __enter__(self):
+        return self.create()
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()

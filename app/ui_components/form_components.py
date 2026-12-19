@@ -429,6 +429,7 @@ class FormSelect(ctk.CTkFrame):
         variable=None,
         placeholder_text="",
         show_label=False,
+        command=None,
         **kwargs,
     ):
         super().__init__(
@@ -471,6 +472,7 @@ class FormSelect(ctk.CTkFrame):
             self,
             values=values,
             variable=self.variable,
+            command=command,
             width=width,
             height=height,
             font=(theme.FONT_FAMILY, 13),

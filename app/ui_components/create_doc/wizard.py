@@ -31,12 +31,63 @@ STEPS = [
 class CreateDocWizard(ctk.CTkToplevel):
     """پنجره چندمرحله‌ای ساخت سند جدید."""
 
+    def collect_document_data(self):
+        """Collect all wizard values into a plain dictionary."""
+
+        fields = [
+            "bismillah_template",
+            "document_name",
+            "document_template",
+            "document_type",
+
+            # اطلاعات دانشگاه و دانشکده
+            "university",
+            "faculty",
+            "faculty_custom",
+            "faculty_custom_english",
+
+            # اطلاعات گروه
+            "department",
+            "department_custom",
+            "department_custom_english",
+
+            # اطلاعات تحصیلی
+            "education_level",
+            "major",
+            "major_english",
+            "specialization",
+            "specialization_english",
+            "course",
+
+            # اطلاعات تحقیق
+            "title",
+            "title_english",
+            "author_name",
+            "author_name_english",
+            "instructor",
+            "instructor_english",
+            "presentation_date",
+            "presentation_date_english",
+        ]
+
+        data = {
+            field: getattr(self, field).get().strip()
+            for field in fields
+        }
+
+        return data
+
     def __init__(self, app):
         super().__init__(app)
 
         self.app = app
         self.current_step = 0
         self.current_step_frame = None
+        self.faculty_custom = ctk.StringVar(value="")
+        self.faculty_custom_english = ctk.StringVar(value="")
+
+        self.department_custom = ctk.StringVar(value="")
+        self.department_custom_english = ctk.StringVar(value="")
 
         # متغیرهای نگهداری اطلاعات مراحل
         self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
@@ -450,7 +501,6 @@ class CreateDocWizard(ctk.CTkToplevel):
             if hasattr(self.current_step_frame, "validate"):
                 if not self.current_step_frame.validate():
                     return
-
         # رفتن به مرحله بعد
         if self.current_step < len(STEPS) - 1:
             self.current_step += 1
