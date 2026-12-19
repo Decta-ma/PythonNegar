@@ -327,7 +327,7 @@ class LuxuryWordAssistant(
     def refresh_editor_tab_visibility(self):
         button = self.tab_buttons.get("سردبیر")
         if button is None:
-            return 
+            return
 
         if self.is_sardabir():
             if not button.winfo_manager():
@@ -375,16 +375,9 @@ class LuxuryWordAssistant(
 
         self.expanded = True
 
-        self.content_frame.pack(
-            side="left",
-            fill="both",
-            expand=True
-        )
+        self.content_frame.pack(side="left", fill="both", expand=True)
 
-        self.toggle_strip.pack(
-            side="right",
-            fill="y"
-        )
+        self.toggle_strip.pack(side="right", fill="y")
 
         word = self.engine.get_word_app(
             start_if_missing=True,
@@ -782,6 +775,7 @@ class LuxuryWordAssistant(
             self.after(300, self.refresh_auth_user)
         else:
             self.after(300, self.open_login)
+
     # --------------------------------------------------
     # ابزارهای ظاهری
     # --------------------------------------------------
@@ -893,7 +887,7 @@ class LuxuryWordAssistant(
     def show_tab(self, tab_name):
         if tab_name == "سردبیر" and not self.is_sardabir():
             return
-        
+
         self.show_page_loader("در حال آماده‌سازی صفحه...")
 
         try:
@@ -975,18 +969,19 @@ class LuxuryWordAssistant(
                     corner_radius=14,
                     border_width=2,
                     border_color=border_color,
-                    height=CARD_HEIGHT,
+                    height=CARD_HEIGHT,  # حداقل ارتفاع اولیه
                 )
 
                 card.grid(
                     row=index,
                     column=0,
                     padx=2,
-                    pady=4,
+                    pady=3,
                     sticky="ew",
                 )
 
-                card.pack_propagate(False)
+                # pack_propagate غیرفعال نمی‌شود؛
+                # ارتفاع کارت می‌تواند با محتوای آن افزایش پیدا کند.
 
                 self.card_widgets[title] = card
 
@@ -997,11 +992,7 @@ class LuxuryWordAssistant(
                 card_icon = ctk.CTkLabel(
                     card,
                     text="",
-                    image=create_card_icon_image(
-                        accent,
-                        item.icon,
-                        38
-                    ),
+                    image=create_card_icon_image(accent, item.icon, 38),
                     width=CARD_ICON_BOX,
                     height=CARD_ICON_BOX,
                     fg_color="transparent",
@@ -1021,15 +1012,12 @@ class LuxuryWordAssistant(
                 text_box = ctk.CTkFrame(
                     card,
                     fg_color="transparent",
-                    height=CARD_HEIGHT - 20,
                 )
-
-                text_box.pack_propagate(False)
 
                 text_box.pack(
                     fill="x",
                     padx=(10, CARD_TEXT_INSET - 10),
-                    pady=(13, 0),
+                    pady=(9, 5),
                 )
 
                 card_title = ctk.CTkLabel(
@@ -1041,6 +1029,8 @@ class LuxuryWordAssistant(
                         weight="bold",
                     ),
                     text_color=title_color,
+                    justify="right",
+                    wraplength=300,
                 )
 
                 card_title.pack(
@@ -1055,7 +1045,7 @@ class LuxuryWordAssistant(
                         size=10,
                     ),
                     text_color=subtitle_color,
-                    wraplength=140,
+                    wraplength=300,
                     justify="right",
                 )
 
@@ -1064,12 +1054,13 @@ class LuxuryWordAssistant(
                     pady=(1, 0),
                 )
 
-                # هماهنگی عرض متن با عرض واقعی کارت
-                card.bind(
+                # هماهنگی عرض متن با عرض واقعی قاب متن
+                text_box.bind(
                     "<Configure>",
-                    lambda event, label=card_description: self._fit_wrap(
-                        label,
-                        event.width,
+                    lambda event, title_label=card_title, desc_label=card_description: self._fit_card_text(
+                        event,
+                        title_label,
+                        desc_label,
                     ),
                     add="+",
                 )
@@ -1252,6 +1243,22 @@ class LuxuryWordAssistant(
         finally:
             # در هر شرایطی لودر مخفی می‌شود.
             self.hide_page_loader()
+
+    def _fit_card_text(self, event, title_label, description_label):
+        """
+        تنظیم خودکار عرض عنوان و توضیحات
+        بر اساس عرض واقعی کارت.
+        """
+
+        available_width = max(100, event.width - 12)
+
+        title_label.configure(
+            wraplength=available_width,
+        )
+
+        description_label.configure(
+            wraplength=available_width,
+        )
 
     # --------------------------------------------------
     # وضعیت اتصال
