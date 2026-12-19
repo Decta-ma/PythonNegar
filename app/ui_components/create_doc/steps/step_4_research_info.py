@@ -1,6 +1,8 @@
-"""مرحله چهارم: مشخصات تحقیق درسی."""
+
+"""مرحله چهارم: مشخصات تحقیق درسی و سند."""
 
 from .base_step import BaseStep
+from .step_2_document_info import DOCUMENT_TYPES
 from ...form_components import FormEntry, validate_fields
 
 
@@ -8,6 +10,35 @@ class ResearchInfoStep(BaseStep):
 
     def build(self):
         self.grid_columnconfigure((0, 1), weight=1)
+
+        # تشخیص نوع سند
+        is_course_document = (
+            self.wizard.document_type.get() == DOCUMENT_TYPES[0]
+        )
+
+        instructor_label = (
+            "استاد درس"
+            if is_course_document
+            else "استاد(ان) راهنما"
+        )
+
+        instructor_english_label = (
+            "استاد درس (انگلیسی)"
+            if is_course_document
+            else "استاد(ان) راهنما (انگلیسی)"
+        )
+
+        date_label = (
+            "تاریخ ارائه (اختیاری)"
+            if is_course_document
+            else "تاریخ دفاع"
+        )
+
+        date_english_label = (
+            "تاریخ ارائه (انگلیسی) (اختیاری)"
+            if is_course_document
+            else "تاریخ دفاع (انگلیسی)"
+        )
 
         # درس
         self.course_field = FormEntry(
@@ -97,10 +128,10 @@ class ResearchInfoStep(BaseStep):
             pady=(0, 16),
         )
 
-        # استاد درس
+        # استاد درس یا استاد(ان) راهنما
         self.instructor_field = FormEntry(
             self,
-            label="استاد درس",
+            label=instructor_label,
             width=290,
             height=42,
             textvariable=self.wizard.instructor,
@@ -117,7 +148,7 @@ class ResearchInfoStep(BaseStep):
 
         self.instructor_english_field = FormEntry(
             self,
-            label="استاد درس (انگلیسی)",
+            label=instructor_english_label,
             width=290,
             height=42,
             textvariable=self.wizard.instructor_english,
@@ -132,10 +163,55 @@ class ResearchInfoStep(BaseStep):
             pady=(0, 16),
         )
 
-        # تاریخ ارائه
+        # استاد(ان) مشاور؛ فقط برای پروژه، پایان‌نامه و رساله
+        self.consultant_fields = []
+
+        if not is_course_document:
+            self.consultant_field = FormEntry(
+                self,
+                label="استاد(ان) مشاور",
+                width=290,
+                height=42,
+                textvariable=self.wizard.consultant,
+                keyboard_language="fa",
+                required=False,
+            )
+            self.consultant_field.grid(
+                row=4,
+                column=0,
+                sticky="ew",
+                padx=(0, 6),
+                pady=(0, 16),
+            )
+
+            self.consultant_english_field = FormEntry(
+                self,
+                label="استاد(ان) مشاور (انگلیسی)",
+                width=290,
+                height=42,
+                textvariable=self.wizard.consultant_english,
+                keyboard_language="en",
+                required=False,
+            )
+            self.consultant_english_field.grid(
+                row=4,
+                column=1,
+                sticky="ew",
+                padx=(6, 0),
+                pady=(0, 16),
+            )
+
+            self.consultant_fields = [
+                self.consultant_field,
+                self.consultant_english_field,
+            ]
+
+        # تاریخ ارائه یا تاریخ دفاع
+        date_row = 4 if is_course_document else 5
+
         self.presentation_date_field = FormEntry(
             self,
-            label="تاریخ ارائه (اختیاری)",
+            label=date_label,
             width=290,
             height=42,
             textvariable=self.wizard.presentation_date,
@@ -143,7 +219,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.presentation_date_field.grid(
-            row=4,
+            row=date_row,
             column=0,
             sticky="ew",
             padx=(0, 6),
@@ -151,7 +227,7 @@ class ResearchInfoStep(BaseStep):
 
         self.presentation_date_english_field = FormEntry(
             self,
-            label="تاریخ ارائه (انگلیسی) (اختیاری)",
+            label=date_english_label,
             width=290,
             height=42,
             textvariable=self.wizard.presentation_date_english,
@@ -159,23 +235,24 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.presentation_date_english_field.grid(
-            row=4,
+            row=date_row,
             column=1,
             sticky="ew",
             padx=(6, 0),
         )
 
     def validate(self):
-        return validate_fields(
-            [
-                self.title_field,
-                self.title_english_field,
-                self.course_field,
-                self.author_name_field,
-                self.author_name_english_field,
-                self.instructor_field,
-                self.instructor_english_field,
-                self.presentation_date_field,
-                self.presentation_date_english_field,
-            ]
-        )
+        fields = [
+            self.title_field,
+            self.title_english_field,
+            self.course_field,
+            self.author_name_field,
+            self.author_name_english_field,
+            self.instructor_field,
+            self.instructor_english_field,
+            *self.consultant_fields,
+            self.presentation_date_field,
+            self.presentation_date_english_field,
+        ]
+
+        return validate_fields(fields)

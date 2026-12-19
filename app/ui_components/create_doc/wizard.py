@@ -62,6 +62,7 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         fields = [
             "bismillah_template",
+            "bismillah_char",
             "document_name",
             "document_template",
             "document_type",
@@ -92,6 +93,8 @@ class CreateDocWizard(ctk.CTkToplevel):
             "author_name_english",
             "instructor",
             "instructor_english",
+            "consultant",
+            "consultant_english",
             "presentation_date",
             "presentation_date_english",
         ]
@@ -117,6 +120,9 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         # متغیرهای نگهداری اطلاعات مراحل
         self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
+
+        self.bismillah_char = ctk.StringVar(value="R")
+
 
         self.document_name = ctk.StringVar()
 
@@ -158,6 +164,9 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         self.instructor = ctk.StringVar(value="")
         self.instructor_english = ctk.StringVar(value="")
+
+        self.consultant = ctk.StringVar(value="")
+        self.consultant_english = ctk.StringVar(value="")
 
         self.presentation_date = ctk.StringVar(value="")
         self.presentation_date_english = ctk.StringVar(value="")

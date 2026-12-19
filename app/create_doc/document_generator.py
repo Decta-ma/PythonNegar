@@ -3,7 +3,6 @@
 
 import re
 from pathlib import Path
-
 from .word_builder import WordDocumentBuilder
 
 
@@ -18,6 +17,14 @@ OUTPUT_DIR = (
 class DocumentGenerator:
     """Coordinate document creation, formatting and saving."""
 
+
+    BISMILLAH_FONTS = {
+        "قالب نوع اول": "Besmellah 1",
+        "قالب نوع دوم": "Besmellah 2",
+        "قالب نوع سوم": "Besmellah 3",
+    }
+
+
     FIELD_LABELS = {
         "university": "دانشگاه",
         "faculty": "دانشکده",
@@ -30,11 +37,8 @@ class DocumentGenerator:
         "course": "درس",
         "author_name": "نگارنده",
         "author_name_english": "Author",
-        "instructor": "استاد",
-        "instructor_english": "Instructor",
-        "presentation_date": "تاریخ ارائه",
-        "presentation_date_english": "Presentation Date",
     }
+
 
     def __init__(self, output_dir=None):
         self.output_dir = Path(output_dir or OUTPUT_DIR)
@@ -104,7 +108,33 @@ class DocumentGenerator:
             )
 
         # Remaining document information
-        for key, label in self.FIELD_LABELS.items():
+        # Remaining document information
+        field_labels = dict(self.FIELD_LABELS)
+
+        is_course_document = (
+            data.get("document_type", "").strip()
+            == "تحقیق درسی، موضوع ویژه و گزارش کارورزی"
+        )
+
+        if is_course_document:
+            field_labels.update({
+                "instructor": "استاد درس",
+                "instructor_english": "Course Instructor",
+                "presentation_date": "تاریخ ارائه",
+                "presentation_date_english": "Presentation Date",
+            })
+
+        else:
+            field_labels.update({
+                "instructor": "استاد(ان) راهنما",
+                "instructor_english": "Supervisor(s)",
+                "consultant": "استاد(ان) مشاور",
+                "consultant_english": "Consultant(s)",
+                "presentation_date": "تاریخ دفاع",
+                "presentation_date_english": "Defense Date",
+            })
+
+        for key, label in field_labels.items():
             value = data.get(key, "").strip()
 
             if value:
@@ -113,6 +143,22 @@ class DocumentGenerator:
                     font_size=14,
                     alignment=2,
                 )
+                # Bismillah - dedicated second page
+        template = data.get("bismillah_template", "")
+        character = data.get("bismillah_char", "")
+
+        font_name = self.BISMILLAH_FONTS.get(template)
+
+        if not font_name:
+            raise ValueError("قالب بسم‌الله معتبر نیست.")
+
+        if not character:
+            raise ValueError("نشان بسم‌الله انتخاب نشده است.")
+
+        builder.add_bismillah(
+                character=character,
+                font_name=font_name,
+            )
 
     def generate(self, data):
         """Create, save and leave the document open in Word."""

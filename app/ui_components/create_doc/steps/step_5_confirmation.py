@@ -1,8 +1,10 @@
+
 """مرحله پنجم ساخت سند: تأیید اطلاعات."""
 
 import customtkinter as ctk
 
 from .base_step import BaseStep
+from .step_2_document_info import DOCUMENT_TYPES
 from .... import theme
 
 
@@ -13,6 +15,34 @@ class ConfirmationStep(BaseStep):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=0)
+
+        is_course_document = (
+            self.wizard.document_type.get() == DOCUMENT_TYPES[0]
+        )
+
+        instructor_label = (
+            "نام استاد درس فارسی"
+            if is_course_document
+            else "نام استاد(ان) راهنما فارسی"
+        )
+
+        instructor_english_label = (
+            "نام استاد درس انگلیسی"
+            if is_course_document
+            else "نام استاد(ان) راهنما انگلیسی"
+        )
+
+        date_label = (
+            "تاریخ ارائه فارسی"
+            if is_course_document
+            else "تاریخ دفاع فارسی"
+        )
+
+        date_english_label = (
+            "تاریخ ارائه انگلیسی"
+            if is_course_document
+            else "تاریخ دفاع انگلیسی"
+        )
 
         # بخش نمایش اطلاعات
         self.scroll_frame = ctk.CTkScrollableFrame(
@@ -31,7 +61,7 @@ class ConfirmationStep(BaseStep):
 
         self.scroll_frame.grid_columnconfigure((0, 1), weight=1)
 
-        # کارت‌های اطلاعات
+        # مشخصات سند
         self._build_section(
             self.scroll_frame,
             "مشخصات سند",
@@ -44,6 +74,7 @@ class ConfirmationStep(BaseStep):
             0,
         )
 
+        # مشخصات تحصیلی
         self._build_section(
             self.scroll_frame,
             "مشخصات تحصیلی",
@@ -60,20 +91,32 @@ class ConfirmationStep(BaseStep):
             1,
         )
 
+        # مشخصات تحقیق
+        research_items = [
+            ("درس", "course"),
+            ("عنوان فارسی", "title"),
+            ("عنوان انگلیسی", "title_english"),
+            ("نام نگارنده فارسی", "author_name"),
+            ("نام نگارنده انگلیسی", "author_name_english"),
+            (instructor_label, "instructor"),
+            (instructor_english_label, "instructor_english"),
+        ]
+
+        if not is_course_document:
+            research_items.extend([
+                ("نام استاد(ان) مشاور فارسی", "consultant"),
+                ("نام استاد(ان) مشاور انگلیسی", "consultant_english"),
+            ])
+
+        research_items.extend([
+            (date_label, "presentation_date"),
+            (date_english_label, "presentation_date_english"),
+        ])
+
         self._build_section(
             self.scroll_frame,
-            "مشخصات تحقیق درسی",
-            [
-                ("درس", "course"),
-                ("عنوان فارسی", "title"),
-                ("عنوان انگلیسی", "title_english"),
-                ("نام نگارنده فارسی", "author_name"),
-                ("نام نگارنده انگلیسی", "author_name_english"),
-                ("نام استاد فارسی", "instructor"),
-                ("نام استاد انگلیسی", "instructor_english"),
-                ("تاریخ ارائه فارسی", "presentation_date"),
-                ("تاریخ ارائه انگلیسی", "presentation_date_english"),
-            ],
+            "مشخصات تحقیق",
+            research_items,
             2,
         )
 
@@ -125,10 +168,6 @@ class ConfirmationStep(BaseStep):
 
         self._update_next_button()
 
-        # --------------------------------------------------
-        # ساخت کارت اطلاعات
-        # --------------------------------------------------
-
     def _build_section(
         self,
         parent,
@@ -157,7 +196,6 @@ class ConfirmationStep(BaseStep):
 
         section.grid_columnconfigure((0, 1), weight=1)
 
-        # عنوان کارت
         heading = ctk.CTkLabel(
             section,
             text=title,
@@ -174,7 +212,6 @@ class ConfirmationStep(BaseStep):
             pady=(13, 10),
         )
 
-        # جداکننده عنوان
         separator = ctk.CTkFrame(
             section,
             height=1,
@@ -189,7 +226,6 @@ class ConfirmationStep(BaseStep):
             pady=(0, 10),
         )
 
-        # نمایش اطلاعات
         for index, (label, variable_name) in enumerate(items):
 
             current_row = 2 + index // 2
@@ -198,7 +234,6 @@ class ConfirmationStep(BaseStep):
             variable = getattr(self.wizard, variable_name)
             value = variable.get().strip()
 
-            # مقادیر خالی
             if not value:
                 value = "—"
 
@@ -251,7 +286,8 @@ class ConfirmationStep(BaseStep):
     # --------------------------------------------------
 
     def _update_next_button(self):
-
         accepted = self.wizard.confirmation_accepted.get()
 
-        self.wizard.next_button.configure(state="normal" if accepted else "disabled")
+        self.wizard.next_button.configure(
+            state="normal" if accepted else "disabled"
+        )

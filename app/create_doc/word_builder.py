@@ -82,7 +82,58 @@ class WordDocumentBuilder:
 
         return paragraph
 
+    
+    def add_bismillah(self, character, font_name, font_size=60):
+        """Insert Bismillah centered on its own page."""
 
+        # Start a new section on the next page
+        end = self.document.Content.End - 1
+        self.document.Range(end, end).InsertBreak(2)
+
+        # Center this section vertically
+        section = self.document.Sections(
+            self.document.Sections.Count
+        )
+        section.PageSetup.VerticalAlignment = 1
+
+        # Insert Bismillah character
+        end = self.document.Content.End - 1
+        insert_range = self.document.Range(end, end)
+        insert_range.InsertAfter(character)
+
+        glyph_range = self.document.Range(
+            end,
+            end + len(character)
+        )
+
+        # Apply selected custom font
+        font = glyph_range.Font
+        font.Name = font_name
+        font.NameAscii = font_name
+        font.NameBi = font_name
+        font.NameOther = font_name
+        font.Size = font_size
+        font.SizeBi = font_size
+
+        # Center paragraph horizontally
+        paragraph = glyph_range.Paragraphs(1)
+        paragraph.Alignment = 1
+        paragraph.Format.ReadingOrder = 0
+
+        paragraph.Range.InsertParagraphAfter()
+
+        # Start another section on the following page
+        end = self.document.Content.End - 1
+        self.document.Range(end, end).InsertBreak(2)
+
+        # Restore normal top alignment for following content
+        next_section = self.document.Sections(
+            self.document.Sections.Count
+        )
+        next_section.PageSetup.VerticalAlignment = 0
+
+        return paragraph
+    
     def __init__(self):
         self.word = None
         self.document = None
