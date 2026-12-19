@@ -94,7 +94,6 @@ class WordDocumentBuilder:
 
         self.document = self.word.Documents.Add()
         self.configure_page()
-        self._configure_page()
 
         return self
 

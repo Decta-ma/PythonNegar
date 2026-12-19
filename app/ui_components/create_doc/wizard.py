@@ -1,5 +1,8 @@
 """Wizard ساخت سند جدید."""
 
+from .steps.step_6_generation import GenerationStep
+from ...create_doc.document_generator import DocumentGenerator
+from tkinter import messagebox
 import customtkinter as ctk
 
 from ... import theme
@@ -30,6 +33,29 @@ STEPS = [
 
 class CreateDocWizard(ctk.CTkToplevel):
     """پنجره چندمرحله‌ای ساخت سند جدید."""
+
+    def generate_document(self):
+        try:
+            data = self.collect_document_data()
+
+            generator = DocumentGenerator()
+            output_path = generator.generate(data)
+
+            messagebox.showinfo(
+                "ساخت سند",
+                "سند با موفقیت ساخته شد:\n\n{}".format(output_path),
+                parent=self,
+            )
+
+            # Word remains open; only the wizard closes.
+            self.close()
+
+        except Exception as error:
+            messagebox.showerror(
+                "خطا در ساخت سند",
+                str(error),
+                parent=self,
+            )
 
     def collect_document_data(self):
         """Collect all wizard values into a plain dictionary."""
@@ -448,7 +474,7 @@ class CreateDocWizard(ctk.CTkToplevel):
         if self.current_step == len(STEPS) - 1:
             self.next_button.configure(
                 text="ساخت سند",
-                state="disabled",
+                state="normal",
             )
         else:
             self.next_button.configure(
@@ -469,6 +495,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             2: AcademicInfoStep,
             3: ResearchInfoStep,
             4: ConfirmationStep,
+            5: GenerationStep,
         }
 
         step_class = step_classes.get(self.current_step)
@@ -492,20 +519,19 @@ class CreateDocWizard(ctk.CTkToplevel):
     # --------------------------------------------------
     # جابه‌جایی بین مراحل
     # --------------------------------------------------
-
     def next_step(self):
+        if self.current_step == len(STEPS) - 1:
+            self.generate_document()
+            return
 
-        # اعتبارسنجی مرحله فعلی
         if self.current_step_frame is not None:
-
             if hasattr(self.current_step_frame, "validate"):
                 if not self.current_step_frame.validate():
                     return
-        # رفتن به مرحله بعد
+
         if self.current_step < len(STEPS) - 1:
             self.current_step += 1
             self._update_step()
-
     def previous_step(self):
 
         if self.current_step > 0:
