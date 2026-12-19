@@ -13,6 +13,7 @@ def show_login_window(parent):
     window.geometry("420x500")
     window.resizable(False, False)
     window.configure(fg_color="#0A1124")
+    window._auth_exempt = True
 
     window.transient(parent)
     window.grab_set()

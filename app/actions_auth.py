@@ -90,12 +90,36 @@ class AuthActions:
     def open_login(self):
         show_login_window(self)
 
+    def _close_protected_windows(self):
+        """بستن پنجره‌های عملیاتی هنگام خروج یا انقضای نشست."""
+
+        def close_children(parent):
+            try:
+                children = parent.winfo_children()
+            except Exception:
+                return
+
+            for child in children:
+                if isinstance(child, __import__("customtkinter").CTkToplevel):
+                    if getattr(child, "_auth_exempt", False):
+                        continue
+                    try:
+                        child.destroy()
+                    except Exception:
+                        pass
+                    continue
+
+                close_children(child)
+
+        close_children(self)
+
     def logout(self):
         self.auth_token = None
         self.auth_user = None
         self._auth_expiry_handled = False
         save_role(False)
         self.refresh_editor_tab_visibility()
+        self._close_protected_windows()
         try:
             keyring.delete_password(SERVICE, TOKEN_KEY)
         except keyring.errors.PasswordDeleteError:
@@ -129,6 +153,7 @@ class AuthActions:
 
         save_role(False)
         self.refresh_editor_tab_visibility()
+        self._close_protected_windows()
 
         try:
             keyring.delete_password(SERVICE, TOKEN_KEY)
