@@ -241,17 +241,6 @@ class ArticlePage(ctk.CTkFrame):
 
         ctk.CTkButton(
             bottom,
-            text="افزودن نویسنده",
-            height=35,
-            font=_font(12, True),
-            fg_color=theme.PRIMARY,
-            hover_color=theme.PRIMARY_HOVER,
-            text_color=theme.WHITE,
-            command=self.add_author,
-        ).pack(fill="x", pady=(0, 8))
-
-        ctk.CTkButton(
-            bottom,
             text="ساخت مقاله",
             height=35,
             font=_font(12, True),
@@ -260,12 +249,24 @@ class ArticlePage(ctk.CTkFrame):
             text_color=theme.WHITE,
             command=self.submit,
         ).pack(fill="x")
+
         # بخش اسکرول اطلاعات نویسنده‌ها
         self.authors_frame = ctk.CTkScrollableFrame(
             self,
             fg_color="transparent",
             height=520,
         )
+
+        ctk.CTkButton(
+            bottom,
+            text="افزودن نویسنده",
+            height=35,
+            font=_font(12, True),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            command=self.add_author,
+        ).pack(fill="x", pady=(8, 0))
 
         self.authors_frame.pack(
             fill="both",
@@ -287,6 +288,15 @@ class ArticlePage(ctk.CTkFrame):
         block = AuthorBlock(self.authors_frame, on_remove=self.remove_author)
         block.pack(fill="x", pady=6, padx=2)
         self.blocks.append(block)
+
+        # با فوکوس هر فیلد (مثلاً با Tab)، ناحیه تا دیده شدن آن اسکرول می‌شود
+        for entry in block.entries.values():
+            entry.bind(
+                "<FocusIn>",
+                lambda event, widget=entry: self._scroll_to_widget(widget),
+                add="+",
+            )
+
         self._renumber()
 
     def remove_author(self, block):
@@ -300,6 +310,43 @@ class ArticlePage(ctk.CTkFrame):
     def _renumber(self):
         for number, block in enumerate(self.blocks, start=1):
             block.set_number(number)
+
+        # ------------------------------------------------------------- اسکرول با Tab
+
+    def _scroll_to_widget(self, widget):
+        """اسکرول ناحیهٔ نویسنده‌ها تا فیلدِ فوکوس‌شده کامل دیده شود."""
+        frame = self.authors_frame
+        canvas = frame._parent_canvas
+
+        try:
+            frame.update_idletasks()
+
+            content_height = frame.winfo_height()
+            view_height = canvas.winfo_height()
+
+            if content_height <= view_height:
+                return  # همه‌چیز در دید است
+
+            scale = frame._get_widget_scaling()
+            margin = round(16 * scale)
+
+            # موقعیت فیلد نسبت به ابتدای محتوا (مستقل از میزان اسکرول فعلی)
+            top = widget.winfo_rooty() - frame.winfo_rooty()
+            bottom = top + widget.winfo_height()
+
+            view_top = canvas.canvasy(0)
+            view_bottom = view_top + view_height
+
+            if top < view_top + margin:
+                target = top - margin
+            elif bottom > view_bottom - margin:
+                target = bottom + margin - view_height
+            else:
+                return  # از قبل دیده می‌شود
+
+            canvas.yview_moveto(max(0.0, min(1.0, target / content_height)))
+        except Exception:
+            pass
 
     # ------------------------------------------------------------- ارسال
     def collect(self):
