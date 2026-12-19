@@ -1,5 +1,5 @@
-
 """اکشن‌های کارت «ویراستاری» (Mixin رابط کاربری)."""
+
 import threading
 from tkinter import messagebox
 
@@ -34,32 +34,41 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.revision_engine import review_rules
 
 
-# ساختار منو: (عنوان, [زیرآیتم‌ها] یا None)
-EDITING_MENU = [
-    (
-        "ویراستاری مقدماتی",
-        [
-            "نیم فاصله گذاری",
-            "نشانه گذاری (سجاوندی)",
-            "غلط املایی",
-            "زبان معیار",
-        ],
-    ),
-    ("تبدیل اعداد", ["به فارسی", "به انگلیسی"]),
-    ("قالب شعر", ["تک ستونه", "دو ستونه"]),
+# ------------------------------------------------------------
+# ساختار منوهای شیشه‌ای ویراستاری
+# ------------------------------------------------------------
+
+PRELIMINARY_EDITING_MENU = [
+    ("نیم فاصله گذاری", None),
+    ("نشانه گذاری (سجاوندی)", None),
+    ("غلط املایی", None),
+    ("زبان معیار", None),
+]
+
+NUMBER_CONVERSION_MENU = [
+    ("به فارسی", None),
+    ("به انگلیسی", None),
+]
+
+POETRY_FORMAT_MENU = [
+    ("تک ستونه", None),
+    ("دو ستونه", None),
 ]
 
 
+# ------------------------------------------------------------
 # نگاشت مسیر آیتم به نام متد اکشن
+# ------------------------------------------------------------
+
 EDITING_HANDLERS = {
-    ("ویراستاری مقدماتی", "نیم فاصله گذاری"): "half_space_action",
-    ("ویراستاری مقدماتی", "نشانه گذاری (سجاوندی)"): "punctuation_action",
-    ("ویراستاری مقدماتی", "غلط املایی"): "spelling_action",
-    ("ویراستاری مقدماتی", "زبان معیار"): "standard_language_action",
-    ("قالب شعر", "تک ستونه"): "poetry_single_column_action",
-    ("قالب شعر", "دو ستونه"): "poetry_two_columns_action",
-    ("تبدیل اعداد", "به فارسی"): "convert_numbers_to_persian_action",
-    ("تبدیل اعداد", "به انگلیسی"): "convert_numbers_to_english_action",
+    ("نیم فاصله گذاری",): "half_space_action",
+    ("نشانه گذاری (سجاوندی)",): "punctuation_action",
+    ("غلط املایی",): "spelling_action",
+    ("زبان معیار",): "standard_language_action",
+    ("تک ستونه",): "poetry_single_column_action",
+    ("دو ستونه",): "poetry_two_columns_action",
+    ("به فارسی",): "convert_numbers_to_persian_action",
+    ("به انگلیسی",): "convert_numbers_to_english_action",
 }
 
 
@@ -86,15 +95,19 @@ def _find_handler(path):
 class EditingActions:
     """اکشن‌های ویراستاری؛ به‌صورت Mixin به‌همراه ctk.CTk استفاده می‌شود."""
 
-    def editing_menu_action(self, card):
-        """باز/بستن منوی شیشه‌ای زیر کارت ویراستاری."""
+    # ------------------------------------------------------------
+    # مدیریت منوهای شیشه‌ای ویراستاری
+    # ------------------------------------------------------------
+
+    def _open_editing_dropdown(self, card, menu):
+        """باز کردن منوی شیشه‌ای برای کارت موردنظر."""
 
         try:
+            # بستن منوی قبلی در صورت باز بودن
             popup = getattr(self, "_editing_popup", None)
 
-            if popup is not None and popup.is_open:
+            if popup is not None and popup._alive:
                 popup.close()
-                return
 
             try:
                 scale = ctk.ScalingTracker.get_window_scaling(self)
@@ -104,18 +117,54 @@ class EditingActions:
             self._editing_popup = GlassDropdown(
                 self,
                 card,
-                EDITING_MENU,
+                menu,
                 on_select=self._on_editing_select,
                 scale=scale,
             )
 
             self._editing_popup.open()
 
-        except Exception as e:
-            messagebox.showerror("خطا", str(e), parent=self)
+        except Exception:
+            import traceback
+
+            error_details = traceback.format_exc()
+
+            print("\n========== EDITING DROPDOWN ERROR ==========")
+            print(error_details)
+            print("============================================\n")
+
+            messagebox.showerror(
+                "خطا",
+                error_details,
+                parent=self,
+            )
+
+    def preliminary_editing_menu_action(self, card):
+        """باز کردن منوی ویراستاری مقدماتی."""
+
+        self._open_editing_dropdown(
+            card,
+            PRELIMINARY_EDITING_MENU,
+        )
+
+    def number_conversion_menu_action(self, card):
+        """باز کردن منوی تبدیل اعداد."""
+
+        self._open_editing_dropdown(
+            card,
+            NUMBER_CONVERSION_MENU,
+        )
+
+    def poetry_format_menu_action(self, card):
+        """باز کردن منوی قالب شعر."""
+
+        self._open_editing_dropdown(
+            card,
+            POETRY_FORMAT_MENU,
+        )
 
     def _on_editing_select(self, path):
-        """اجرای اکشن انتخاب‌شده از منوی ویراستاری."""
+        """اجرای اکشن انتخاب‌شده از منوهای ویراستاری."""
 
         handler_name = _find_handler(path)
 
@@ -125,7 +174,7 @@ class EditingActions:
 
         messagebox.showinfo(
             "ویراستاری",
-            "«" + " ← ".join(path) + "»\nاین قابلیت هنوز پیاده‌سازی نشده است.",
+            "«" + " ← ".join(path) + "»\n" "این قابلیت هنوز پیاده‌سازی نشده است.",
             parent=self,
         )
 
@@ -171,9 +220,7 @@ class EditingActions:
         """اجرای اصلاح نیم‌فاصله روی متن اصلی و بخش‌های انتخاب‌شده."""
 
         include_footnotes = self._is_editing_option_enabled("footnotes")
-        include_headers_footers = self._is_editing_option_enabled(
-            "headers_footers"
-        )
+        include_headers_footers = self._is_editing_option_enabled("headers_footers")
 
         self._run_rule_group(
             "half_space",
@@ -319,9 +366,7 @@ class EditingActions:
                     for index in range(1, doc.Footnotes.Count + 1):
                         footnote = doc.Footnotes(index)
 
-                        extra_ranges.append(
-                            footnote.Range.Duplicate
-                        )
+                        extra_ranges.append(footnote.Range.Duplicate)
 
                 except Exception:
                     pass
@@ -346,9 +391,7 @@ class EditingActions:
                                 header = section.Headers(story_type)
 
                                 if header.Exists:
-                                    extra_ranges.append(
-                                        header.Range.Duplicate
-                                    )
+                                    extra_ranges.append(header.Range.Duplicate)
 
                             except Exception:
                                 pass
@@ -357,9 +400,7 @@ class EditingActions:
                                 footer = section.Footers(story_type)
 
                                 if footer.Exists:
-                                    extra_ranges.append(
-                                        footer.Range.Duplicate
-                                    )
+                                    extra_ranges.append(footer.Range.Duplicate)
 
                             except Exception:
                                 pass
@@ -369,9 +410,7 @@ class EditingActions:
 
             def progress(done, total):
                 if done % 3 == 0 or done == total:
-                    self.update_status(
-                        f"{title}… {done} از {total}"
-                    )
+                    self.update_status(f"{title}… {done} از {total}")
                     self.update_idletasks()
 
             # بررسی فعال بودن نمایش پیشنهادهای ویراستاری

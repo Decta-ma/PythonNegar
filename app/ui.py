@@ -68,8 +68,6 @@ except ImportError:
         _draw_paths,
     )
 
-print("LOADED UI:", __file__)
-
 
 ctk.ThemeManager.theme["CTkFont"]["family"] = theme.FONT_FAMILY
 features.load_all()
