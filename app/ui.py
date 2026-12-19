@@ -167,35 +167,10 @@ def create_rail_button_image(icon_name, state, size=RAIL_BUTTON_SIZE):
 
 
 def build_shadowed_card(parent, radius, fg_color=theme.WHITE):
-    """کارت گرد با سایهٔ ملایم شبیه‌سازی‌شده.
-
-    سایهٔ واقعی روی پنجرهٔ شفاف ممکن نیست؛ به‌جای آن چند حلقهٔ تو در تو
-    (از روشن به تیره) دور کارت ساخته می‌شود. حلقه‌ها در پایین کمی ضخیم‌ترند.
-    """
-
-    host = parent
-    count = len(SHADOW_RINGS)
-
-    for index, color in enumerate(SHADOW_RINGS):
-
-        ring = ctk.CTkFrame(
-            host,
-            fg_color=color,
-            corner_radius=radius + count - index,
-            border_width=0,
-        )
-
-        ring.pack(
-            fill="both",
-            expand=True,
-            padx=1,
-            pady=(1, 2),
-        )
-
-        host = ring
+    """ساخت کارت با گوشه‌های گرد و بدون سایه."""
 
     card = ctk.CTkFrame(
-        host,
+        parent,
         fg_color=fg_color,
         corner_radius=radius,
         border_width=0,
@@ -204,8 +179,6 @@ def build_shadowed_card(parent, radius, fg_color=theme.WHITE):
     card.pack(
         fill="both",
         expand=True,
-        padx=1,
-        pady=(1, 2),
     )
 
     return card
@@ -389,7 +362,12 @@ class LuxuryWordAssistant(
 
         self.expanded = True
 
-        self.content_frame.pack(side="left", fill="both", expand=True)
+        self.content_frame.pack(
+            side="left",
+            fill="both",
+            expand=True,
+            padx=(10, 0),
+        )
 
         self.toggle_strip.pack(side="right", fill="y")
 
@@ -532,6 +510,8 @@ class LuxuryWordAssistant(
             self.content_frame,
             CARD_RADIUS,
         )
+        
+        self.root_frame.pack_configure(padx=(0, 5))
 
         self.root_frame.bind(
             "<Button-1>",
