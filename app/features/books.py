@@ -39,6 +39,7 @@ def insert_quran(app, anchor):
     order=30,
     anchor=True,
     icon="book-open",
+    requires_document=True,
 )
 def insert_nahj(app, anchor):
     show_nahj_dialog(app)
