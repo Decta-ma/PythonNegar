@@ -5,9 +5,9 @@ from ..registry import card, placeholder
 TAB = "مدیریت سند"
 
 
-placeholder(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
-#def create_doc(app):
-    #app.create_doc_action()
+@card(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10, icon="file-plus")
+def create_doc(app):
+    app.create_doc_action()
 
 
 @card(TAB, "اتصال به مقاله باز", "اتصال به مقاله فعال Word", order=20,icon="file-check")
@@ -15,7 +15,7 @@ def connect_doc(app):
     app.connect_doc_action()
 
 
-@card(TAB, "تغییر نام مقاله", "تغییر نام از داخل برنامه", order=30,icon="file-pen-line")
+@card(TAB, "تغییر نام مقاله", "تغییر نام از داخل برنامه", order=30, icon="file-pen-line", requires_document=True)
 def rename_doc(app):
     app.rename_doc_action()
 
@@ -25,7 +25,7 @@ def open_saved_files(app):
     app.open_saved_files_action()
 
 
-@card(TAB, "بروزرسانی مقاله", "فیلدها، فهرست‌ها و شماره‌ها", order=70,icon="refresh-cw")
+@card(TAB, "بروزرسانی مقاله", "فیلدها، فهرست‌ها و شماره‌ها", order=70, icon="refresh-cw", requires_document=True)
 def update_doc(app):
     app.update_doc_action()
 
@@ -33,7 +33,7 @@ def update_doc(app):
 # order=80 برای «همرسانی سند» رزرو شده (مرحلهٔ C)
 
 
-@card(TAB, "خروجی مقاله", "Word یا PDF", order=90, anchor=True,icon="file-output")
+@card(TAB, "خروجی مقاله", "Word یا PDF", order=90, anchor=True, icon="file-output", requires_document=True)
 def export_doc(app, anchor):
     show_export_menu(app, anchor)
 

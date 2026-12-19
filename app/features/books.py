@@ -14,6 +14,7 @@ TAB = "ابزارها و کتاب‌ها"
     order=10,
     anchor=True,
     icon="heart",
+    requires_document=True,
 )
 def insert_dedication(app, anchor):
     show_dedication_dialog(app)
@@ -26,6 +27,7 @@ def insert_dedication(app, anchor):
     order=20,
     anchor=True,
     icon="book-open",
+    requires_document=True,
 )
 def insert_quran(app, anchor):
     show_quran_dialog(app)

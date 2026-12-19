@@ -37,6 +37,7 @@ def disconnect_doc(app):
 
     release_word(engine)  # engine.word و engine.doc را None می‌کند
     app.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+    app.refresh_document_controls()
 
     if name:
         text = f"ارتباط با سند «{name}» قطع شد.\nسند ذخیره شد و Word باز می‌ماند."

@@ -34,6 +34,7 @@ class Card:
     anchor: bool = False
     settings: Optional[Callable] = None
     icon: str = "file"
+    requires_document: bool = False
 
 
 _CARDS: Dict[str, Dict[str, Card]] = {
@@ -62,6 +63,7 @@ def card(
     anchor=False,
     settings=None,
     icon="file",
+    requires_document=False,
 ):
     """دکوراتور: تابع fn(app) را به‌عنوان کارت قابل نمایش ثبت می‌کند."""
 
@@ -76,6 +78,7 @@ def card(
                 anchor=anchor,
                 settings=settings,
                 icon=icon,
+                requires_document=requires_document,
             )
         )
         return fn

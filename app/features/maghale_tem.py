@@ -12,6 +12,7 @@ TAB = "مقاله‌نگار"
     "افزودن، حذف و مدیریت صفحات و فصل‌های پایان‌نامه",
     order=11,
     icon="files",
+    requires_document=True,
 )
 def page_management(app):
     show_page_management(app)

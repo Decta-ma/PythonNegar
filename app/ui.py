@@ -367,6 +367,8 @@ class LuxuryWordAssistant(
 
         self._status_after_id = None
         self._status_connected = False
+        self._document_connected = False
+        self._document_poll_after_id = None
 
         self.current_tab = None
         self.tab_buttons = {}
@@ -392,6 +394,8 @@ class LuxuryWordAssistant(
         )
 
         start_docking(self, word)
+        self.refresh_document_controls(update_view=False)
+        self._schedule_document_connection_check()
 
     def show_page_loader(self, message="لطفاً کمی صبر کنید..."):
         self.page_loader.show(
@@ -950,15 +954,17 @@ class LuxuryWordAssistant(
             self.card_widgets = {}
 
             logged_in = bool(self.auth_token)
+            document_connected = self.engine.is_document_connected()
+            self._document_connected = document_connected
 
             for index, item in enumerate(registry.cards_for(tab_name)):
 
                 title = item.title
                 subtitle = item.subtitle
 
-                active = item.command is not None and (
-                    logged_in or item.title in PUBLIC_CARDS
-                )
+                auth_allowed = logged_in or item.title in PUBLIC_CARDS
+                document_allowed = not item.requires_document or document_connected
+                active = item.command is not None and auth_allowed and document_allowed
 
                 card_bg = theme.WHITE if active else theme.GRAY
                 accent = theme.PRIMARY if active else theme.DISABLED
@@ -1258,6 +1264,27 @@ class LuxuryWordAssistant(
     # وضعیت اتصال
     # --------------------------------------------------
 
+    def refresh_document_controls(self, update_view=True):
+        """همگام‌سازی فعال/غیرفعال بودن ابزارها با اتصال واقعی Word."""
+        connected = self.engine.is_document_connected()
+        changed = connected != self._document_connected
+        self._document_connected = connected
+        if not connected and self._status_connected:
+            self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+        if changed and update_view and self.current_tab:
+            self.show_tab(self.current_tab)
+        return connected
+
+    def _schedule_document_connection_check(self):
+        """پایش بسته‌شدن Word یا سند، حتی بدون تعامل کاربر."""
+        try:
+            if not self.winfo_exists():
+                return
+            self.refresh_document_controls()
+            self._document_poll_after_id = self.after(1500, self._schedule_document_connection_check)
+        except (tk.TclError, RuntimeError):
+            self._document_poll_after_id = None
+
     def update_status(
         self,
         text,
@@ -1331,6 +1358,9 @@ class LuxuryWordAssistant(
     def _run_card(self, item):
 
         if not self.auth_token and item.title not in PUBLIC_CARDS:
+            return
+        if item.requires_document and not self.engine.is_document_connected():
+            self.refresh_document_controls()
             return
 
         self.show_page_loader(f"در حال اجرای «{item.title}»...")

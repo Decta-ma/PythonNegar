@@ -166,6 +166,26 @@ class WordEngine:
                 "ارتباط با Word برقرار نشد؛ از باز بودن Word و سند مطمئن شوید."
             ) from exc
 
+    def is_document_connected(self):
+        """بررسی سبک و بدون اجرای Word برای اعتبار اتصال به سند."""
+        if self.word is None or self.doc is None:
+            return False
+        try:
+            if not _is_alive(self.word) or self.word.Documents.Count == 0:
+                self.word = None
+                self.doc = None
+                return False
+            active_doc = self.word.ActiveDocument
+            if active_doc.FullName != self.doc.FullName:
+                self.doc = None
+                return False
+            _ = self.doc.Name
+            return True
+        except Exception:
+            self.word = None
+            self.doc = None
+            return False
+
     def ensure_ready(self):
         """اطمینان از آماده‌بودن همان سند متصل‌شده و غیرفقط‌خواندنی بودن آن."""
         if not self.doc:

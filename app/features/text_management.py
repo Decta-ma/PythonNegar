@@ -57,7 +57,8 @@ def _open_menu(app, anchor, attr, items, on_choice):
     order=30,
     anchor=True,
     settings=show_text_style_settings,
-    icon="puzzle"
+    icon="puzzle",
+    requires_document=True
 )
 def text_formatting(app, anchor):
     _open_menu(
@@ -66,7 +67,7 @@ def text_formatting(app, anchor):
     )
 
 
-@card(TAB, "عنوان‌بندی", "سطوح عنوان مقاله", order=40, anchor=True,icon="captions")
+@card(TAB, "عنوان‌بندی", "سطوح عنوان مقاله", order=40, anchor=True, icon="captions", requires_document=True)
 def headings(app, anchor):
     _open_menu(
         app, anchor, "_heading_popup", HEADING_MENU,

@@ -4,7 +4,7 @@ from ..ui_components.editor_form import TAB, show_editor_form
 from ..editor_panel.view import show_pending_articles, show_pending_accept, show_pending_reject
 
 
-@card(TAB, "اطلاعات نشریه", "درج دوره، شماره و تاریخ‌ها در مقالهٔ باز", order=10)
+@card(TAB, "اطلاعات نشریه", "درج دوره، شماره و تاریخ‌ها در مقالهٔ باز", order=10, requires_document=True)
 def editor_info(app):
     show_editor_form(app)
 

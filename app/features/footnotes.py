@@ -11,7 +11,8 @@ TAB = "پانویس"
     order=10,
     anchor=True,
     settings=show_footnote_settings_modal,
-    icon="text-pen"
+    icon="text-pen",
+    requires_document=True
 )
 def insert_footnote(app, anchor):
     app.footnote_menu_action(anchor)

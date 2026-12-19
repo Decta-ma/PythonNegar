@@ -34,18 +34,20 @@ class DocumentActions:
             if path:
                 doc_name = self.engine.create_new_signed_doc(path)
                 self.update_status("سند ایجاد و متصل شد", is_connected=True, doc_name=doc_name)
+                self.refresh_document_controls()
                 messagebox.showinfo("موفقیت", f"سند «{doc_name}» با موفقیت ایجاد و امضا شد.")
         except Exception as e:
-            self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+            self.refresh_document_controls()
             messagebox.showerror("خطا", str(e), parent=self)
 
     def connect_doc_action(self):
         try:
             doc_name = self.engine.connect_to_active()
             self.update_status("اتصال به سند برقرار شد", is_connected=True, doc_name=doc_name)
+            self.refresh_document_controls()
             messagebox.showinfo("تأیید امضا", f"امضای سند «{doc_name}» با موفقیت تأیید شد.")
         except Exception as e:
-            self.update_status("وضعیت: سندی متصل نیست", is_connected=False)
+            self.refresh_document_controls()
             messagebox.showerror("خطای اتصال و لایسنس", str(e), parent=self)
 
     def rename_doc_action(self):
