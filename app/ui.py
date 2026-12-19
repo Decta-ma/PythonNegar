@@ -100,6 +100,9 @@ CARD_HEIGHT = 68
 CARD_ICON_BOX = 38
 CARD_TEXT_INSET = CARD_ICON_BOX + 30
 
+# این دو کارت برای برقرار کردن اتصال اولیه به سند، نیازمند ورود یا اتصال قبلی نیستند.
+DOCUMENT_SETUP_CARDS = {"ساخت سند جدید", "اتصال به مقاله باز"}
+
 
 # --------------------------------------------------
 # آیکون‌های Lucide با رسم مستقیم توسط Pillow
@@ -962,7 +965,7 @@ class LuxuryWordAssistant(
                 title = item.title
                 subtitle = item.subtitle
 
-                auth_allowed = logged_in or item.title in PUBLIC_CARDS
+                auth_allowed = logged_in or item.title in PUBLIC_CARDS or item.title in DOCUMENT_SETUP_CARDS
                 document_allowed = not item.requires_document or document_connected
                 active = item.command is not None and auth_allowed and document_allowed
 
@@ -1357,7 +1360,7 @@ class LuxuryWordAssistant(
 
     def _run_card(self, item):
 
-        if not self.auth_token and item.title not in PUBLIC_CARDS:
+        if not self.auth_token and item.title not in PUBLIC_CARDS and item.title not in DOCUMENT_SETUP_CARDS:
             return
         if item.requires_document and not self.engine.is_document_connected():
             self.refresh_document_controls()
