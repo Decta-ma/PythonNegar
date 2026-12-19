@@ -1,6 +1,7 @@
 """صفحهٔ ورود اطلاعات مقاله و نویسنده‌ها (داخل همان پنجرهٔ اصلی، با انیمیشن موج)."""
 
 import math
+import re
 import tkinter as tk
 
 import customtkinter as ctk
@@ -12,23 +13,24 @@ from ..article.validators import validate_authors, validate_required_text
 from ..article.wizard import build_author
 
 # ---------------------------------------------------------------- رنگ‌ها
-# رنگ‌ها از نمونهٔ فرم قبلی (نسخهٔ C#) برداشته شده: صفحهٔ سفید با آبی آسمانی
-ACCENT = "#06AEF4"        # آبی اصلی: نوار بالا، دکمهٔ اصلی
-ACCENT_DARK = "#007AC1"   # آبی تیره: حلقهٔ موج، حاشیه‌ها
-ACCENT_HOVER = "#0597D4"
-ACCENT_SOFT = "#B4E7FC"   # آبی خیلی روشن: خط‌جداکننده و حلقهٔ داخلی موج
-PAGE_BG = "#FFFFFF"
-CARD_BG = "#F2FAFE"
-ENTRY_BG = "#FFFFFF"
-ENTRY_BORDER = "#434343"
-ERROR = "#E53935"
-ERROR_TEXT = "#D32F2F"
-TEXT = "#1F2937"
-MUTED = "#5B6B7A"
-ON_ACCENT = "#FFFFFF"     # رنگ نوشته روی آبی
-RING = ACCENT_DARK
+# تمام رنگ‌های رابط از پالت مرکزی پروژه گرفته می‌شوند.
+ACCENT = theme.PRIMARY
+ACCENT_DARK = theme.PRIMARY_HOVER
+ACCENT_HOVER = theme.PRIMARY_HOVER
+ACCENT_SOFT = theme.PRIMARY_LIGHT
+PAGE_BG = theme.WHITE
+CARD_BG = theme.GRAY_LIGHT
+ENTRY_BG = theme.WHITE
+ENTRY_BORDER = theme.BORDER
+ERROR = theme.ERROR
+ERROR_TEXT = theme.PRIMARY
+TEXT = theme.TEXT_LIGHT
+MUTED = theme.MUTED_LIGHT
+ON_ACCENT = theme.WHITE
+RING = theme.PRIMARY_HOVER
 
-_UNIVERSITY_TYPES = {"آزاد": "azad", "دولتی": "dolati"}
+_UNIVERSITY_TYPES = {"دولتی": "dolati", "آزاد": "azad"}
+
 _AUTHOR_ROWS = [
     ("name", "نام", "Name"),
     ("degree", "مرتبه علمی", "Degree"),
@@ -40,6 +42,7 @@ _AUTHOR_ROWS = [
 
 # (پیشوند کلید فرم، برچسب فارسی، برچسب انگلیسی). کلیدها با build_author و
 # build_affiliation یکی‌اند؛ مثلاً "degree" دو کلید degree_fa و degree_en می‌سازد.
+
 
 def _font(size=13, bold=False):
     return ctk.CTkFont(
@@ -63,13 +66,14 @@ def _make_entry(parent, lang):
     return entry
 
 
-def _field(parent, label, lang):
-    """برچسب بالای ورودی؛ فارسی کاملاً راست، انگلیسی کاملاً چپ. (کادر، ورودی) برمی‌گرداند."""
+def _field(parent, label, lang, required=False):
+    """برچسب بالای ورودی؛ فیلدهای الزامی با ستاره مشخص می‌شوند."""
     box = ctk.CTkFrame(parent, fg_color="transparent")
+    display_label = f"{label} *" if required else label
     ctk.CTkLabel(
         box,
-        text=label,
-        font=_font(12),
+        text=display_label,
+        font=_font(12, required),
         text_color=MUTED,
         anchor="e" if lang == "fa" else "w",
     ).pack(fill="x", pady=(0, 2))
@@ -87,7 +91,7 @@ class AuthorBlock(ctk.CTkFrame):
             fg_color=CARD_BG,
             corner_radius=12,
             border_width=1,
-            border_color=ACCENT_SOFT,
+            border_color=theme.CARD_BORDER,
         )
         self.entries = {}
         self.columnconfigure(0, weight=1, uniform="col")
@@ -96,7 +100,7 @@ class AuthorBlock(ctk.CTkFrame):
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.grid(row=0, column=0, columnspan=2, sticky="ew", padx=12, pady=(10, 4))
         self.title_label = ctk.CTkLabel(
-            header, text="", font=_font(14, True), text_color=TEXT
+            header, text="", font=_font(14, True), text_color=theme.PRIMARY
         )
         self.title_label.pack(side="right")
         ctk.CTkButton(
@@ -105,43 +109,72 @@ class AuthorBlock(ctk.CTkFrame):
             width=60,
             height=28,
             font=_font(12),
-            fg_color=ERROR,
-            hover_color="#C62828",
-            text_color=ON_ACCENT,
+            fg_color="#de0505",
+            hover_color="#cb0303",
+            text_color=theme.WHITE,
             command=lambda: on_remove(self),
         ).pack(side="left")
 
-        for row, (key, label_fa, label_en) in enumerate(_AUTHOR_ROWS, start=1):
-            box_en, entry_en = _field(self, label_en, "en")
-            box_en.grid(row=row, column=0, sticky="ew", padx=(12, 6), pady=4)
-            box_fa, entry_fa = _field(self, label_fa, "fa")
-            box_fa.grid(row=row, column=1, sticky="ew", padx=(6, 12), pady=4)
+        # نوع دانشگاه در ابتدای فرم نویسنده قرار می‌گیرد.
+        self.university_type = ctk.CTkSegmentedButton(
+            self,
+            values=list(_UNIVERSITY_TYPES),
+            font=_font(11, True),
+            height=30,
+            selected_color=theme.PRIMARY_HOVER,
+            selected_hover_color=theme.PRIMARY_HOVER,
+            unselected_color=theme.PRIMARY,
+            unselected_hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            corner_radius=8,
+        )
+        self.university_type.grid(
+            row=1,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            padx=10,
+            pady=(4, 8),
+        )
+
+        for row, (key, label_fa, label_en) in enumerate(_AUTHOR_ROWS, start=2):
+            required = key == "name"
+            box_en, entry_en = _field(self, label_en, "en", required=required)
+            box_en.grid(row=row, column=0, sticky="ew", padx=(8, 4), pady=4)
+            box_fa, entry_fa = _field(self, label_fa, "fa", required=required)
+            box_fa.grid(row=row, column=1, sticky="ew", padx=(4, 8), pady=4)
             self.entries[f"{key}_en"] = entry_en
             self.entries[f"{key}_fa"] = entry_fa
 
         box_email, entry_email = _field(self, "Email", "en")
         box_email.grid(
-            row=len(_AUTHOR_ROWS) + 1, column=0, sticky="ew", padx=(12, 6), pady=4
+            row=len(_AUTHOR_ROWS) + 2, column=0, sticky="ew", padx=(12, 6), pady=4
         )
         self.entries["email"] = entry_email
 
         box_orcid, entry_orcid = _field(self, "ORCID", "en")
         box_orcid.grid(
-            row=len(_AUTHOR_ROWS) + 1, column=1, sticky="ew", padx=(6, 12), pady=4
+            row=len(_AUTHOR_ROWS) + 2, column=1, sticky="ew", padx=(6, 12), pady=4
         )
         self.entries["orcid"] = entry_orcid
 
         options = ctk.CTkFrame(self, fg_color="transparent")
         options.grid(
-            row=len(_AUTHOR_ROWS) + 2, column=0, columnspan=2,
-            sticky="ew", padx=12, pady=(4, 12),
+            row=len(_AUTHOR_ROWS) + 3,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            padx=12,
+            pady=(4, 12),
         )
-        self.university_type = ctk.CTkSegmentedButton(
-            options, values=list(_UNIVERSITY_TYPES), font=_font(12)
-        )
-        self.university_type.pack(side="right")
         self.is_responsible = ctk.CTkCheckBox(
-            options, text="نویسندهٔ مسئول", font=_font(12), text_color=TEXT
+            options,
+            text="نویسندهٔ مسئول",
+            font=_font(12),
+            text_color=TEXT,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            border_color=theme.BORDER,
         )
         self.is_responsible.pack(side="left")
 
@@ -167,63 +200,79 @@ class ArticlePage(ctk.CTkFrame):
         self.tab = tab
         self.blocks = []
 
-        top = ctk.CTkFrame(self, fg_color=ACCENT, corner_radius=0, height=58)
+        top = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0, height=58)
         top.pack(fill="x")
         top.pack_propagate(False)
+
+        # دکمه بازگشت در سمت چپ
+        # ctk.CTkButton(
+        # top,
+        # text="بازگشت",
+        # width=80,
+        # height=30,
+        # font=_font(11),
+        # fg_color="transparent",
+        # border_width=1,
+        # border_color=theme.PRIMARY,
+        # hover_color=theme.PRIMARY_LIGHT,
+        # text_color=theme.PRIMARY,
+        # command=self.go_back,
+        # ).pack(anchor="w", pady=(0, 3))
+
+        # عنوان در سمت راست
         ctk.CTkLabel(
             top,
-            text=f"اطلاعات مقاله | {journal['name']}",
-            font=_font(17, True),
-            text_color=ON_ACCENT,
-        ).pack(side="right", padx=18)
-        ctk.CTkButton(
-            top,
-            text="بازگشت",
-            width=80,
-            height=30,
-            font=_font(12),
-            fg_color="transparent",
-            border_width=1,
-            border_color=ON_ACCENT,
-            hover_color=ACCENT_DARK,
-            text_color=ON_ACCENT,
-            command=self.go_back,
-        ).pack(side="left", padx=18)
+            text=f"اطلاعات مقاله\n{journal['name']}",
+            font=_font(11, True),
+            text_color=theme.PRIMARY,
+            justify="right",
+            anchor="e",
+            wraplength=260,
+        ).pack(anchor="e", pady=0, padx=(0, 10))
 
-        box_fa, self.title_fa = _field(self, "عنوان فارسی مقاله", "fa")
-        box_fa.pack(fill="x", padx=18, pady=(14, 0))
+        box_fa, self.title_fa = _field(self, "عنوان فارسی مقاله", "fa", required=True)
+        box_fa.pack(fill="x", padx=10, pady=(10, 0))
         box_en, self.title_en = _field(self, "Article title (English)", "en")
-        box_en.pack(fill="x", padx=18, pady=(8, 0))
+        box_en.pack(fill="x", padx=10, pady=(8, 0))
 
-        # نوار پایین اول pack می‌شود تا هیچ‌وقت زیر لبهٔ پنجره نرود
+        # نوار پایین اول pack می‌شود تا دکمه‌ها همیشه در دسترس باشند.
         bottom = ctk.CTkFrame(self, fg_color="transparent")
-        bottom.pack(side="bottom", fill="x", padx=18, pady=10)
-        ctk.CTkButton(
-            bottom,
-            text="ساخت مقاله",
-            font=_font(14, True),
-            fg_color=ACCENT,
-            hover_color=ACCENT_HOVER,
-            text_color=ON_ACCENT,
-            command=self.submit,
-        ).pack(side="right")
+        bottom.pack(side="bottom", fill="x", padx=10, pady=10)
+
         ctk.CTkButton(
             bottom,
             text="افزودن نویسنده",
-            font=_font(13),
-            fg_color=ACCENT_SOFT,
-            hover_color="#9ADBF8",
-            text_color=ACCENT_DARK,
+            height=35,
+            font=_font(12, True),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
             command=self.add_author,
-        ).pack(side="left")
-        self.error_label = ctk.CTkLabel(
-            bottom, text="", font=_font(12), text_color=ERROR_TEXT, anchor="e"
-        )
-        self.error_label.pack(side="right", fill="x", expand=True, padx=12)
+        ).pack(fill="x", pady=(0, 8))
 
-        # فهرست نویسنده‌ها هرچه جای باقی‌مانده است را می‌گیرد و خودش اسکرول می‌خورد
-        self.authors_frame = ctk.CTkScrollableFrame(self, fg_color="transparent", height=120)
-        self.authors_frame.pack(fill="both", expand=True, padx=12, pady=(10, 0))
+        ctk.CTkButton(
+            bottom,
+            text="ساخت مقاله",
+            height=35,
+            font=_font(12, True),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            command=self.submit,
+        ).pack(fill="x")
+        # بخش اسکرول اطلاعات نویسنده‌ها
+        self.authors_frame = ctk.CTkScrollableFrame(
+            self,
+            fg_color="transparent",
+            height=520,
+        )
+
+        self.authors_frame.pack(
+            fill="both",
+            expand=True,
+            padx=6,
+            pady=0,
+        )
 
         self.add_author()
 
@@ -236,7 +285,7 @@ class ArticlePage(ctk.CTkFrame):
     # ------------------------------------------------------------- نویسنده‌ها
     def add_author(self):
         block = AuthorBlock(self.authors_frame, on_remove=self.remove_author)
-        block.pack(fill="x", pady=6, padx=4)
+        block.pack(fill="x", pady=6, padx=2)
         self.blocks.append(block)
         self._renumber()
 
@@ -273,7 +322,9 @@ class ArticlePage(ctk.CTkFrame):
             entry.configure(border_color=ENTRY_BORDER)
 
         problems = []
-        if not self.title_fa.get().strip():
+
+        # عنوان فارسی مقاله الزامی است.
+        if validate_required_text(self.title_fa.get()):
             self.title_fa.configure(border_color=ERROR)
             problems.append("عنوان فارسی مقاله را وارد کنید.")
 
@@ -281,23 +332,35 @@ class ArticlePage(ctk.CTkFrame):
             problems.append("حداقل یک نویسنده لازم است.")
 
         authors = []
-        for block in self.blocks:
-            for key in ("name_fa", "name_en"):
+        for number, block in enumerate(self.blocks, start=1):
+            # نام فارسی و انگلیسی نویسنده هر دو الزامی‌اند.
+            for key, label in (
+                ("name_fa", "نام فارسی"),
+                ("name_en", "نام انگلیسی"),
+            ):
                 entry = block.entries[key]
                 if validate_required_text(entry.get()):
                     entry.configure(border_color=ERROR)
+                    problems.append(f"نویسنده {number}: فیلد «{label}» الزامی است.")
+
+            # ایمیل اجباری نیست؛ اما اگر وارد شود باید معتبر باشد.
+            email_entry = block.entries["email"]
+            email = email_entry.get().strip()
+
+            if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]{2,}", email):
+                email_entry.configure(border_color=ERROR)
+                problems.append(f"نویسنده {number}: ایمیل واردشده معتبر نیست.")
+
             authors.append(build_author(block.get()))
 
         for number, author in enumerate(authors, start=1):
             for message in validate_authors(author, others=authors):
                 problems.append(f"نویسنده {number}: {message}")
 
+        # اگر خطایی وجود داشته باشد، از ساخت مقاله جلوگیری می‌شود.
         if problems:
-            extra = f"  (+{len(problems) - 1} مورد دیگر)" if len(problems) > 1 else ""
-            self.error_label.configure(text=problems[0] + extra)
             return
 
-        self.error_label.configure(text="")
         self.on_submit(self.collect())
 
 
