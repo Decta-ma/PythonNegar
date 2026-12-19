@@ -258,8 +258,17 @@ class ToolbarTooltip:
             return
 
         self.window = ctk.CTkToplevel(self.widget)
+        self.window.withdraw()
         self.window.overrideredirect(True)
         self.window.attributes("-topmost", True)
+        self.window.transient(self.widget.winfo_toplevel())
+
+        # جلوگیری از نمایش آیکون در Taskbar ویندوز
+        self.window.attributes("-toolwindow", True)
+
+        transparent_color = "#00FF00"
+        self.window.configure(fg_color=transparent_color)
+        self.window.attributes("-transparentcolor", transparent_color)
 
         label = ctk.CTkLabel(
             self.window,
@@ -268,26 +277,31 @@ class ToolbarTooltip:
                 family="Vazirmatn",
                 size=10,
             ),
-            text_color=theme.WHITE,
-            fg_color=theme.TEXT_LIGHT,
+            text_color=theme.TEXT_LIGHT,
+            fg_color=theme.GRAY,
             corner_radius=7,
             padx=12,
-            pady=7,
+            pady=9,
         )
         label.pack()
 
         self.window.update_idletasks()
 
-        # قرارگیری Tooltip دقیقاً زیر دکمه
+        tooltip_width = self.window.winfo_width()
+
+        x_offset = max(2, int(tooltip_width * 0.03))
+
         x = (
             self.widget.winfo_rootx()
-            + (self.widget.winfo_width() // 2)
-            - (self.window.winfo_width() // 2)
+            + self.widget.winfo_width() // 2
+            - tooltip_width // 2
+            + x_offset
         )
 
-        y = self.widget.winfo_rooty() + self.widget.winfo_height() + 7
+        y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
 
         self.window.geometry(f"+{x}+{y}")
+        self.window.deiconify()
 
     def hide(self, event=None):
         if self.after_id is not None:
