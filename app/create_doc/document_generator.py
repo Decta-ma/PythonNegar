@@ -345,10 +345,437 @@ class DocumentGenerator:
 
         return keywords_paragraph
 
+    def _add_defense_meeting(self, builder, data, resolved_page):
+        """Build the blank University of Yazd defense meeting form."""
+
+        document = builder.document
+
+        def value(key):
+            return str(data.get(key, "") or "").strip()
+
+        def add_text(text, size=12, bold=False, alignment=2,
+                     before=0, after=2):
+            paragraph = builder.add_paragraph(
+                text=text,
+                font_name="B Nazanin",
+                font_size=size,
+                bold=bold,
+                alignment=alignment,
+            )
+            paragraph.Format.SpaceBefore = before
+            paragraph.Format.SpaceAfter = after
+            paragraph.Format.LineSpacing = 12
+
+            return paragraph
+
+        def add_table(rows, columns, contents, widths=None):
+            position = document.Content.End - 1
+            table = document.Tables.Add(
+                document.Range(position, position),
+                rows,
+                columns,
+            )
+
+            # جهت کلی جدول از راست به چپ
+            table.TableDirection = 1
+            table.Borders.Enable = True
+            table.AllowAutoFit = True
+
+            # کاهش فاصله داخلی سلول‌ها
+            table.TopPadding = 0
+            table.BottomPadding = 0
+            table.LeftPadding = 3
+            table.RightPadding = 3
+
+            for row_index, row_data in enumerate(contents, 1):
+                for column_index, text in enumerate(row_data, 1):
+                    cell = table.Cell(row_index, column_index)
+                    cell.Range.Text = str(text or "")
+
+                    cell.VerticalAlignment = 1
+
+                    paragraph_format = cell.Range.ParagraphFormat
+                    paragraph_format.Alignment = 2
+                    paragraph_format.ReadingOrder = 1
+                    paragraph_format.SpaceBefore = 0
+                    paragraph_format.SpaceAfter = 0
+
+                    font = cell.Range.Font
+                    font.Name = "B Nazanin"
+                    font.NameBi = "B Nazanin"
+                    font.Size = 9
+                    font.SizeBi = 9
+
+            if widths:
+                for index, width in enumerate(widths, 1):
+                    table.Columns(index).Width = width
+
+            return table
+
+        # Header
+        header = add_table(
+            1,
+            3,
+            [[
+                "لوگوی دانشگاه",
+                "صورت‌جلسه دفاع",
+                value("university"),
+            ]],
+        )
+
+        for index in range(1, 4):
+            header.Cell(1, index).Range.Font.Bold = True
+            header.Cell(1, index).Range.Font.Size = 13
+
+
+        # Student and document information
+        add_text("مشخصات دانشجو و سند", 14, True, 1, after=8)
+
+        information = [
+            ["نوع سند", value("document_type")],
+            ["مقطع تحصیلی", value("education_level")],
+            ["نام و نام خانوادگی دانشجو", value("author_name")],
+            ["دانشکده", value("faculty")],
+            ["گروه آموزشی", value("department")],
+            ["رشته", value("major")],
+            ["گرایش", value("specialization")],
+            ["عنوان", value("title")],
+            ["تاریخ دفاع", value("presentation_date")],
+            ["شماره دانشجویی", ""],
+        ]
+
+        add_table(
+            len(information),
+            2,
+            information,
+        )
+
+
+        # Defense result - intentionally blank
+        add_text("نتیجه جلسه دفاع", 13, True, 1, after=5)
+
+        add_table(
+            2,
+            2,
+            [
+                ["نتیجه", "□ قبول     □ مردود"],
+                ["درجه", "□ عالی     □ بسیار خوب     □ خوب"],
+            ],
+        )
+
+
+        # Committee members
+        add_text("اعضای جلسه دفاع", 13, True, 1, after=5)
+
+        committee = [
+            ["سمت", "نام و نام خانوادگی", "مرتبه علمی", "امضا"],
+            ["استاد راهنما", value("instructor"), "", ""],
+            ["استاد مشاور", value("consultant"), "", ""],
+            ["استاد داور اول", "", "", ""],
+            ["استاد داور دوم", "", "", ""],
+        ]
+
+        add_table(
+            len(committee),
+            4,
+            committee,
+        )
+
+        # Final approvals - intentionally blank
+        add_text("تأیید نهایی", 13, True, 1, after=5)
+
+        approvals = [
+            ["عنوان", "نام و نام خانوادگی", "امضا", "تاریخ"],
+            ["استاد ناظر", "", "", ""],
+            ["مدیریت تحصیلات تکمیلی", "", "", ""],
+        ]
+
+        add_table(
+            len(approvals),
+            4,
+            approvals,
+        )
+
+    def _add_legal_rights(self, builder, data, resolved_page):
+        """Build the University of Yazd intellectual rights commitment page."""
+
+        def get_value(key):
+            return str(data.get(key, "") or "").strip()
+
+        def add_text(
+            text,
+            size=12,
+            bold=False,
+            alignment=3,
+            before=0,
+            after=3,
+        ):
+            paragraph = builder.add_paragraph(
+                text=text,
+                font_name="B Nazanin",
+                font_size=size,
+                bold=bold,
+                alignment=alignment,
+                rtl=True,
+            )
+
+            paragraph.Format.SpaceBefore = before
+            paragraph.Format.SpaceAfter = after
+            paragraph.Format.LineSpacing = 15
+
+            return paragraph
+
+        # Start this form on a new page.
+        end = builder.document.Content.End - 1
+        builder.document.Range(end, end).InsertBreak(7)
+
+        # University logo
+        logo = builder.add_logo()
+        logo.Alignment = 2
+        logo.Format.SpaceAfter = 2
+
+        # Page title
+        add_text(
+            "تعهد رعایت حقوق معنوی دانشگاه یزد",
+            size=14,
+            bold=True,
+            alignment=1,
+            after=8,
+        )
+
+        add_text(
+            "تحصیلات تکمیلی",
+            size=11,
+            bold=True,
+            alignment=2,
+            after=5,
+        )
+
+        # Student and document information
+        author = get_value("author_name")
+        education = get_value("education_level")
+        major = get_value("major")
+        specialization = get_value("specialization")
+        defense_date = get_value("presentation_date")
+        document_type = get_value("document_type")
+        title = get_value("title")
+
+        introduction = (
+            "اینجانب {} دانش‌آموخته مقطع {} در رشته {} "
+            "گرایش {} که در تاریخ {} از {} خود تحت عنوان: {} "
+            "با کسب درجه ........................ دفاع نموده‌ام، "
+            "شرعاً و قانوناً متعهد می‌شوم:"
+        ).format(
+            author,
+            education,
+            major,
+            specialization,
+            defense_date,
+            document_type,
+            title,
+        )
+
+        add_text(
+            introduction,
+            size=11,
+            alignment=3,
+            after=7,
+        )
+
+        # Commitment clauses - original template text
+        clauses = [
+            "۱) مطالب مندرج در این {} حاصل تحقیق و پژوهش اینجانب بوده و در مواردی که از دستاوردهای علمی و پژوهشی دیگران اعم از پایان‌نامه، کتاب، مقاله و غیره استفاده نموده‌ام، رعایت کامل امانت را نموده و ضمن رعایت قواعد مرجع‌دهی، اقدام به ذکر آن‌ها در فهرست منابع نموده‌ام.".format(document_type),
+
+            "۲) تمام یا بخشی از این {} قبلاً برای دریافت هیچ مدرک تحصیلی (هم‌سطح، پایین‌تر یا بالاتر) در سایر دانشگاه‌ها و مؤسسات آموزش عالی ارائه نشده است.".format(document_type),
+
+            "۳) مقالات مستخرج از این {} کاملاً حاصل کار اینجانب بوده و از هرگونه جعل داده و یا تغییر اطلاعات پرهیز نموده‌ام. همچنین با آگاهی کامل از مفاد اصول اخلاق علمی، خود را ملزم به رعایت آن و عدم انجام سرقت و جعل علمی می‌دانم.".format(document_type),
+
+            "۴) از ارسال همزمان و یا تکراری مقالات مستخرج از این {} به نشریات و یا کنگره‌های گوناگون خودداری نموده و می‌نمایم.".format(document_type),
+
+            "۵) کلیه حقوق مادی و معنوی حاصل از این {} متعلق به دانشگاه یزد بوده و متعهد می‌شوم هرگونه بهره‌مندی و یا نشر دستاوردهای حاصل از این تحقیق اعم از چاپ کتاب، مقاله، ثبت اختراع و غیره (در زمان دانشجویی و یا بعد از فراغت از تحصیل) با کسب اجازه از استاد/استادان راهنما، مشاور و ذکر نام دانشگاه یزد باشد.".format(document_type),
+
+            "۶) در صورت اثبات تخلف (در هر زمان) مسئولیت حقوقی آن بطور کامل برعهده اینجانب بوده و می‌پذیرم مدرک تحصیلی صادر شده توسط دانشگاه یزد از درجه اعتبار ساقط گردد و اینجانب هیچگونه ادعایی نخواهم داشت.",
+
+            "۷) برای انجام مراحل قبل و بعد از دفاع آیین‌نامه‌ها و شیوه‌نامه‌های مربوط در وب‌سایت تحصیلات تکمیلی دانشگاه را بطور دقیق مطالعه کرده‌ام و به مفاد آنها پایبند هستم.",
+        ]
+
+        for clause in clauses:
+            add_text(
+                clause,
+                size=11,
+                alignment=3,
+                after=3,
+            )
+
+        # Student signature area - intentionally blank
+        add_text(
+            "نام و نام خانوادگی دانشجو: .................................",
+            size=12,
+            bold=True,
+            alignment=1,
+            before=7,
+            after=3,
+        )
+
+        add_text(
+            "امضا و تاریخ: .................................",
+            size=12,
+            bold=True,
+            alignment=1,
+            after=0,
+        )
+
+
+
+
+    def _add_research_ethics(self, builder, data, resolved_page):
+        """Build the research ethics charter based on the original template."""
+
+        document = builder.document
+
+        # Start on a new page.
+        end = document.Content.End - 1
+        document.Range(end, end).InsertBreak(7)
+
+        paragraphs = [
+            ("وزارت علوم، تحقیقات و فناوری", 12, True, 1),
+            ("معاونت پژوهش و فناوری", 12, True, 1),
+            ("", 10, False, 1),
+            ("به نام خدا", 13, True, 1),
+            ("", 8, False, 1),
+            ("منشور اخلاق پژوهش", 15, True, 1),
+            ("", 8, False, 1),
+            (
+                "با استعانت از خدای سبحان و با اعتقاد راسخ به اینکه عالم "
+                "محضر خداست و او همواره ناظر بر اعمال ماست و به منظور "
+                "انجام شایسته پژوهش‌های اصیل، تولید دانش جدید و بهسازی "
+                "زندگانی بشر، ما دانشجویان و اعضای هیئت علمی دانشگاه‌ها "
+                "و پژوهشگاه‌های کشور:",
+                11, False, 3
+            ),
+            (
+                "• تمام تلاش خود را برای کشف حقیقت و فقط حقیقت به کار "
+                "خواهیم بست و از هر گونه جعل و تحریف در فعالیت‌های علمی "
+                "پرهیز می‌کنیم.",
+                10, False, 3
+            ),
+            (
+                "• حقوق پژوهشگران، پژوهیدگان (انسان، حیوان، گیاه و اشیاء)، "
+                "سازمان‌ها و سایر صاحبان حقوق را به رسمیت می‌شناسیم و "
+                "در حفظ آن می‌کوشیم.",
+                10, False, 3
+            ),
+            (
+                "• به مالکیت مادی و معنوی آثار پژوهشی ارج می‌نهیم، برای "
+                "انجام پژوهشی اصیل اهتمام ورزیده و از سرقت علمی و ارجاع "
+                "نامناسب اجتناب می‌کنیم.",
+                10, False, 3
+            ),
+            (
+                "• ضمن پایبندی به انصاف و اجتناب از هر گونه تبعیض و تعصب، "
+                "در کلیه فعالیت‌های پژوهشی رهیافتی نقادانه اتخاذ می‌کنیم.",
+                10, False, 3
+            ),
+            (
+                "• ضمن امانت‌داری، از منابع و امکانات اقتصادی، انسانی و "
+                "فنی موجود استفاده بهره‌ورانه می‌کنیم.",
+                10, False, 3
+            ),
+            (
+                "• از انتشار غیراخلاقی نتایج پژوهش نظیر انتشار موازی، "
+                "همپوشان و چندگانه (تکه‌ای) پرهیز می‌کنیم.",
+                10, False, 3
+            ),
+            (
+                "• اصل محرمانه بودن و رازداری را محور تمام فعالیت‌های "
+                "پژوهشی خود قرار می‌دهیم.",
+                10, False, 3
+            ),
+            (
+                "• در همه فعالیت‌های پژوهشی به منافع ملی توجه کرده و "
+                "برای تحقق آن می‌کوشیم.",
+                10, False, 3
+            ),
+            (
+                "• خویش را ملزم به رعایت کلیه هنجارهای علمی رشته خود، "
+                "قوانین و مقررات، سیاست‌های حرفه‌ای، سازمانی، دولتی و "
+                "راهبردهای ملی در همه مراحل پژوهش می‌دانیم.",
+                10, False, 3
+            ),
+            (
+                "• رعایت اصول اخلاق در پژوهش را اقدامی فرهنگی می‌دانیم "
+                "و به منظور بالندگی این فرهنگ، به ترویج و اشاعه آن در "
+                "جامعه اهتمام می‌ورزیم.",
+                10, False, 3
+            ),
+            ("", 7, False, 1),
+            (
+                "نام و امضاء دانشجو:                                      "
+                "نام و امضاء استاد راهنما:",
+                11, True, 1
+            ),
+        ]
+
+        # One-cell frame, matching the original document structure.
+        position = document.Content.End - 1
+        table = document.Tables.Add(
+            document.Range(position, position),
+            1,
+            1,
+        )
+
+        table.TableDirection = 1
+        table.Borders.Enable = True
+        table.AllowAutoFit = True
+
+        cell = table.Cell(1, 1)
+        cell.VerticalAlignment = 1
+        cell.TopPadding = 8
+        cell.BottomPadding = 8
+        cell.LeftPadding = 10
+        cell.RightPadding = 10
+
+        cell.Range.Text = "\r".join(item[0] for item in paragraphs)
+
+        for index, item in enumerate(paragraphs, 1):
+            text, size, bold, alignment = item
+
+            paragraph = cell.Range.Paragraphs(index)
+            paragraph.Alignment = alignment
+            paragraph.Format.ReadingOrder = 1
+            paragraph.Format.SpaceBefore = 0
+            paragraph.Format.SpaceAfter = 3 if text else 0
+            paragraph.Format.LineSpacing = 13
+
+            font = paragraph.Range.Font
+            font.Name = "B Nazanin"
+            font.NameBi = "B Nazanin"
+            font.NameAscii = "Times New Roman"
+            font.Size = size
+            font.SizeBi = size
+            font.Bold = bold
+
+
     def _create_page_dispatcher(self):
         """Register implemented page builders."""
 
         dispatcher = PageDispatcher(self.builder)
+
+
+        dispatcher.register(
+            "ResearchEthics",
+            self._add_research_ethics,
+        )
+
+        dispatcher.register(
+            "LegalRights",
+            self._add_legal_rights,
+        )
+
+        dispatcher.register(
+            "DefenseMeeting",
+            self._add_defense_meeting,
+        )
 
         
         dispatcher.register(
@@ -392,7 +819,7 @@ class DocumentGenerator:
             dispatcher = self._create_page_dispatcher()
 
             # Only the two currently implemented page builders.
-            implemented_pages = self.page_plan["initial_pages"][:3]
+            implemented_pages = self.page_plan["initial_pages"][:5]
 
             dispatcher.dispatch_all(
                 implemented_pages,

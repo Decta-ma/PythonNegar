@@ -4,7 +4,7 @@ from .steps.step_6_generation import GenerationStep
 from ...create_doc.document_generator import DocumentGenerator
 from tkinter import messagebox
 import customtkinter as ctk
-
+import tkinter as tk
 from ... import theme
 from .steps.step_1_bismillah import (
     BismillahStep,
@@ -41,21 +41,29 @@ class CreateDocWizard(ctk.CTkToplevel):
             generator = DocumentGenerator()
             output_path = generator.generate(data)
 
+        except Exception as error:
+            try:
+                if self.winfo_exists():
+                    messagebox.showerror(
+                        "خطا در ساخت سند",
+                        str(error),
+                        parent=self,
+                    )
+            except tk.TclError:
+                pass
+
+            return
+
+        try:
             messagebox.showinfo(
                 "ساخت سند",
                 "سند با موفقیت ساخته شد:\n\n{}".format(output_path),
                 parent=self,
             )
+        except tk.TclError:
+            pass
 
-            # Word remains open; only the wizard closes.
-            self.close()
-
-        except Exception as error:
-            messagebox.showerror(
-                "خطا در ساخت سند",
-                str(error),
-                parent=self,
-            )
+        self.close()
 
     def collect_document_data(self):
         """Collect all wizard values into a plain dictionary."""
@@ -605,13 +613,15 @@ class CreateDocWizard(ctk.CTkToplevel):
     # --------------------------------------------------
 
     def close(self):
+        """Close the wizard safely."""
 
         try:
-            self.grab_release()
-        except Exception:
-            pass
+            if self.winfo_exists():
+                self.grab_release()
+                self.destroy()
 
-        self.destroy()
+        except tk.TclError:
+            pass
 
 
 def show_create_doc_wizard(app):
