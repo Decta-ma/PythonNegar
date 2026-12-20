@@ -2,12 +2,20 @@ from app.ui_components.export_menu import show_export_menu
 
 from ..registry import card, placeholder
 
+from app.edit_doc_actions import edit_document_info_action
+
 TAB = "مدیریت سند"
 
 
 placeholder(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
+
 #def create_doc(app):
     #app.create_doc_action()
+    
+
+@card(TAB, "ویرایش اطلاعات", "ویرایش اطلاعات مقاله", order=15, icon="file-check")
+def edit_document_info(app):
+    edit_document_info_action(app)
 
 
 @card(TAB, "اتصال به مقاله باز", "اتصال به مقاله فعال Word", order=20,icon="file-check")
