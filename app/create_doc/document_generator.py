@@ -6,6 +6,8 @@ from pathlib import Path
 from .word_builder import WordDocumentBuilder
 from .page_resolver import resolve_document_pages
 from ..yazd.constants import DOCUMENT_TYPE_MENU_FA, DocumentType
+from .page_dispatcher import PageDispatcher
+
 
 OUTPUT_DIR = (
     Path.home()
@@ -85,8 +87,7 @@ class DocumentGenerator:
 
         return path
 
-    def _add_document_content(self, data):
-        builder = self.builder
+    def _add_persian_identity(self, builder, data, resolved_page):
 
         def get_value(key):
             return str(data.get(key, "") or "").strip()
@@ -274,8 +275,11 @@ class DocumentGenerator:
         # -----------------------------------------
         # 8. Bismillah - dedicated second page
         # -----------------------------------------
-        template = get_value("bismillah_template")
-        character = get_value("bismillah_char")
+    def _add_bismillah(self, builder, data, resolved_page):
+        """Build the dedicated Bismillah page."""
+
+        template = str(data.get("bismillah_template", "") or "").strip()
+        character = str(data.get("bismillah_char", "") or "").strip()
 
         font_name = self.BISMILLAH_FONTS.get(template)
 
@@ -285,10 +289,27 @@ class DocumentGenerator:
         if not character:
             raise ValueError("نشان بسم‌الله انتخاب نشده است.")
 
-        builder.add_bismillah(
+        return builder.add_bismillah(
             character=character,
             font_name=font_name,
         )
+
+    def _create_page_dispatcher(self):
+        """Register implemented page builders."""
+
+        dispatcher = PageDispatcher(self.builder)
+
+        dispatcher.register(
+            "PersianIdentity",
+            self._add_persian_identity,
+        )
+
+        dispatcher.register(
+            "InTheNameOfAllah",
+            self._add_bismillah,
+        )
+
+        return dispatcher
 
     def generate(self, data):
         """Create, save and leave the document open in Word."""
@@ -311,7 +332,15 @@ class DocumentGenerator:
 
         try:
             self.builder.create()
-            self._add_document_content(data)
+            dispatcher = self._create_page_dispatcher()
+
+            # Only the two currently implemented page builders.
+            implemented_pages = self.page_plan["initial_pages"][:2]
+
+            dispatcher.dispatch_all(
+                implemented_pages,
+                data,
+            )
             self.builder.save(output_path)
 
         except Exception:
