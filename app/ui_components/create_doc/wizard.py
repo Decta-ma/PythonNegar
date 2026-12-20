@@ -114,11 +114,17 @@ class CreateDocWizard(ctk.CTkToplevel):
             for field in fields
         }
 
+        data["include_preface"] = self.include_preface.get()
+        data["include_dedication"] = self.include_dedication.get()
+        data["include_acknowledgment"] = self.include_acknowledgment.get()
+
         return data
 
     def __init__(self, app):
         super().__init__(app)
 
+        self.include_preface = ctk.BooleanVar(value=False)
+        self.include_dedication = ctk.BooleanVar(value=False)
         self.app = app
         self.current_step = 0
         self.current_step_frame = None
@@ -141,6 +147,8 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.document_type = ctk.StringVar(value=DOCUMENT_TYPES[0])
 
         self.confirmation_accepted = ctk.BooleanVar(value=False)
+
+        self.include_acknowledgment = ctk.BooleanVar(value=False)
 
         self.title("ساخت سند جدید")
         self.geometry("750x550")

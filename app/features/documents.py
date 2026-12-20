@@ -1,7 +1,7 @@
 from app.ui_components.export_menu import show_export_menu
 
 from ..registry import card, placeholder
-
+from app.ui_components.dedication_dialog import show_dedication_dialog
 from app.edit_doc_actions import edit_document_info_action
 
 TAB = "مدیریت سند"
@@ -49,6 +49,15 @@ placeholder(
 def edit_document_info(app):
     edit_document_info_action(app)
 
+@card(
+    TAB,
+    "درج متن تقدیم",
+    "انتخاب متن تقدیم‌نامه از فهرست دسته‌بندی‌شده",
+    order=16,
+    icon="heart",
+)
+def insert_dedication(app):
+    show_dedication_dialog(app)
 
 @card(TAB, "اتصال به مقاله باز", "اتصال به مقاله فعال Word", order=20,icon="file-check")
 def connect_doc(app):

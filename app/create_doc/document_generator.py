@@ -760,11 +760,151 @@ class DocumentGenerator:
             font.Bold = bold
 
 
+
+    def _add_preface(self, builder, data, resolved_page):
+        """Build the preface page."""
+
+        document = builder.document
+
+        # Start on a new page.
+        end = document.Content.End - 1
+        document.Range(end, end).InsertBreak(7)
+
+        # Original page heading.
+        builder.add_paragraph(
+            text="پیشگفتار",
+            font_name="B Nazanin",
+            font_size=16,
+            bold=True,
+            alignment=1,
+        )
+
+        # Original editable instruction.
+        builder.add_paragraph(
+            text=(
+                "متن پیشگفتار را از این سطر به بعد تایپ کنید "
+                "(محتوای این سطر را پاک کنید)."
+            ),
+            font_name="B Nazanin",
+            font_size=14,
+            alignment=2,
+        )
+    def _add_acknowledgment(self, builder, data, resolved_page):
+        """Build the acknowledgment page."""
+
+        document = builder.document
+
+        # Start on a new page.
+        end = document.Content.End - 1
+        document.Range(end, end).InsertBreak(7)
+
+        # Original page heading.
+        heading = builder.add_paragraph(
+            text="سپاس و قدردانی:",
+            font_name="B Nazanin",
+            font_size=16,
+            bold=True,
+            alignment=2,
+        )
+        heading.Format.LeftIndent = 198.35
+
+        # Editable placeholder.
+        placeholder_text = (
+            "متن سپاس و قدردانی خود را اینجا وارد کنید."
+        )
+
+        paragraph = builder.add_paragraph(
+            text=placeholder_text,
+            font_name="B Nazanin",
+            font_size=14,
+            alignment=2,
+        )
+        paragraph.Format.LeftIndent = 198.35
+
+        # Create the target Content Control.
+        start = paragraph.Range.Start
+        target_range = document.Range(
+            start,
+            start + len(placeholder_text),
+        )
+
+        content_control = document.ContentControls.Add(
+            0,
+            target_range,
+        )
+
+        content_control.Tag = "_field_Acknowledgment_Fa"
+        content_control.Title = "متن سپاس و قدردانی"
+
+        return paragraph
+
+
+
+    def _add_dedication(self, builder, data, resolved_page):
+        """Build the optional University of Yazd dedication page."""
+
+        document = builder.document
+
+        # Start on a new page.
+        end = document.Content.End - 1
+        document.Range(end, end).InsertBreak(7)
+
+        # Page heading.
+        heading = builder.add_paragraph(
+            text="تقدیم به:",
+            font_name="B Nazanin",
+            font_size=16,
+            bold=True,
+            alignment=1,
+        )
+        heading.Format.SpaceAfter = 24
+
+        # Editable dedication placeholder.
+        placeholder_text = "متن تقدیم خود را اینجا وارد کنید"
+
+        placeholder = builder.add_paragraph(
+            text=placeholder_text,
+            font_name="B Nazanin",
+            font_size=14,
+            alignment=2,
+        )
+
+        # Mark the placeholder so the dedication dialog can find it.
+        start = placeholder.Range.Start
+        target_range = document.Range(
+            start,
+            start + len(placeholder_text),
+        )
+
+        content_control = document.ContentControls.Add(
+            0,
+            target_range,
+        )
+
+        content_control.Tag = "_field_Dedication_Fa"
+        content_control.Title = "متن تقدیم"
+
+
     def _create_page_dispatcher(self):
         """Register implemented page builders."""
 
         dispatcher = PageDispatcher(self.builder)
 
+        dispatcher.register(
+            "Preface",
+            self._add_preface,
+        )
+
+        dispatcher.register(
+            "Acknowledgment",
+            self._add_acknowledgment,
+        )
+
+
+        dispatcher.register(
+            "Dedication",
+            self._add_dedication,
+        )
 
         dispatcher.register(
             "ResearchEthics",
@@ -824,8 +964,62 @@ class DocumentGenerator:
             self.builder.create()
             dispatcher = self._create_page_dispatcher()
 
-            # Only the two currently implemented page builders.
-            implemented_pages = self.page_plan["initial_pages"][:5]
+            pages_to_generate = list(
+                self.page_plan["initial_pages"]
+            )
+
+            # Optional Dedication page
+            if data.get("include_dedication", False):
+                dedication_page = next(
+                    (
+                        page
+                        for page in self.page_plan["optional_pages"]
+                        if page.page_id == "Dedication"
+                    ),
+                    None,
+                )
+
+                if dedication_page is not None:
+                    pages_to_generate.append(dedication_page)
+
+            # Optional Acknowledgment page
+            if data.get("include_acknowledgment", False):
+                acknowledgment_page = next(
+                    (
+                        page
+                        for page in self.page_plan["optional_pages"]
+                        if page.page_id == "Acknowledgment"
+                    ),
+                    None,
+                )
+
+                if acknowledgment_page is not None:
+                    pages_to_generate.append(acknowledgment_page)
+
+            # Optional Preface page
+            if data.get("include_preface", False):
+                preface_page = next(
+                    (
+                        page
+                        for page in self.page_plan["optional_pages"]
+                        if page.page_id == "Preface"
+                    ),
+                    None,
+                )
+
+                if preface_page is not None:
+                    pages_to_generate.append(preface_page)
+
+            # Preserve the original page order
+            pages_to_generate.sort(
+                key=lambda page: page.order
+            )
+
+            implemented_pages = [
+                page
+                for page in pages_to_generate
+                if dispatcher.supports(page.page_id)
+            ]
 
             dispatcher.dispatch_all(
                 implemented_pages,

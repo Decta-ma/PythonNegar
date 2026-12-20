@@ -13,10 +13,25 @@ from ..dedication_service import (
 
 def show_dedication_dialog(parent):
     # بررسی اتصال به Word و ذخیره محل نشانگر
+        # بررسی اتصال به Word و یافتن محل تقدیم‌نامه
     try:
         doc = parent.engine.ensure_ready()
-        saved_range = parent.engine.word.Selection.Range.Duplicate
         document_path = doc.FullName
+
+        content_controls = doc.SelectContentControlsByTag(
+            "_field_Dedication_Fa"
+        )
+
+        content_control = (
+            content_controls.Item(1)
+            if content_controls.Count > 0
+            else None
+        )
+
+        if content_control is not None:
+            saved_range = content_control.Range.Duplicate
+        else:
+            saved_range = parent.engine.word.Selection.Range.Duplicate
 
     except Exception as error:
         messagebox.showerror(
@@ -363,14 +378,26 @@ def show_dedication_dialog(parent):
                     "پنجره را ببندید و دوباره باز کنید."
                 )
 
-            # درج در محدوده ذخیره‌شده قبل از باز شدن پنجره
-            saved_range.Text = text
+            if content_control is not None:
+                # جایگزینی متن داخل Content Control
+                was_locked = content_control.LockContents
 
-            saved_range.ParagraphFormat.Alignment = 2
+                try:
+                    content_control.LockContents = False
+                    content_control.Range.Text = text
+                finally:
+                    content_control.LockContents = was_locked
 
-            # انتقال نشانگر به انتهای متن درج‌شده
-            saved_range.Collapse(0)
-            saved_range.Select()
+                target_range = content_control.Range.Duplicate
+
+            else:
+                # درج در محل نشانگر ذخیره‌شده
+                saved_range.Text = text
+                target_range = saved_range
+
+            target_range.ParagraphFormat.Alignment = 2
+            target_range.Collapse(0)
+            target_range.Select()
 
         except Exception as error:
             messagebox.showerror(

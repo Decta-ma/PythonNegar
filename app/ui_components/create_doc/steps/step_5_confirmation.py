@@ -166,6 +166,54 @@ class ConfirmationStep(BaseStep):
             pady=(0, 2),
         )
 
+        self.dedication_checkbox = ctk.CTkCheckBox(
+            self.bottom_frame,
+            text="افزودن صفحه تقدیم‌نامه",
+            variable=self.wizard.include_dedication,
+            font=(theme.FONT_FAMILY, 12),
+            text_color=theme.TEXT_LIGHT,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+        )
+        self.dedication_checkbox.grid(
+            row=2,
+            column=0,
+            sticky="e",
+            pady=(8, 3),
+        )
+
+        self.acknowledgment_checkbox = ctk.CTkCheckBox(
+            self.bottom_frame,
+            text="افزودن صفحه سپاس و قدردانی",
+            variable=self.wizard.include_acknowledgment,
+            font=(theme.FONT_FAMILY, 12),
+            text_color=theme.TEXT_LIGHT,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+        )
+        self.acknowledgment_checkbox.grid(
+            row=3,
+            column=0,
+            sticky="e",
+            pady=(3, 3),
+        )
+
+        self.preface_checkbox = ctk.CTkCheckBox(
+            self.bottom_frame,
+            text="افزودن صفحه پیشگفتار",
+            variable=self.wizard.include_preface,
+            font=(theme.FONT_FAMILY, 12),
+            text_color=theme.TEXT_LIGHT,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+        )
+        self.preface_checkbox.grid(
+            row=4,
+            column=0,
+            sticky="e",
+            pady=(3, 3),
+        )
+
         self._update_next_button()
 
     def _build_section(
