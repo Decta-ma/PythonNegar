@@ -7,13 +7,13 @@ from app.edit_doc_actions import edit_document_info_action
 TAB = "مدیریت سند"
 
 
-placeholder(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
+#placeholder(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
 
 #def create_doc(app):
     #app.create_doc_action()
     
 
-@card(TAB, "ویرایش اطلاعات", "ویرایش اطلاعات مقاله", order=15, icon="file-check")
+@card(TAB, "ویرایش اطلاعات", "ویرایش اطلاعات مقاله", order=15, icon="square-pen")
 def edit_document_info(app):
     edit_document_info_action(app)
 
