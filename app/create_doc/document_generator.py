@@ -4,7 +4,8 @@
 import re
 from pathlib import Path
 from .word_builder import WordDocumentBuilder
-
+from .page_resolver import resolve_document_pages
+from ..yazd.constants import DOCUMENT_TYPE_MENU_FA, DocumentType
 
 OUTPUT_DIR = (
     Path.home()
@@ -40,9 +41,22 @@ class DocumentGenerator:
     }
 
 
+    @staticmethod
+    def _resolve_document_type(value):
+        """Convert the Wizard document type label to DocumentType."""
+
+        for document_type, label in DOCUMENT_TYPE_MENU_FA.items():
+            if value == label:
+                return document_type
+
+        raise ValueError(
+            "نوع سند پشتیبانی نمی‌شود: {}".format(value)
+        )
+
     def __init__(self, output_dir=None):
         self.output_dir = Path(output_dir or OUTPUT_DIR)
         self.builder = None
+        self.page_plan = None
 
     @staticmethod
     def _safe_filename(name):
@@ -74,78 +88,194 @@ class DocumentGenerator:
     def _add_document_content(self, data):
         builder = self.builder
 
-        # University logo
-        builder.add_logo()
+        def get_value(key):
+            return str(data.get(key, "") or "").strip()
 
-        # University information
-        for key in ("university", "faculty", "department"):
-            value = data.get(key, "").strip()
-            if value:
-                builder.add_paragraph(
-                    value,
-                    font_size=14,
-                    alignment=1,
-                )
+        def add_line(
+            text,
+            font_size=14,
+            bold=False,
+            space_before=0,
+            space_after=0,
+            font_name="B Nazanin",
+        ):
+            paragraph = builder.add_paragraph(
+                text=text,
+                font_name=font_name,
+                font_size=font_size,
+                bold=bold,
+                alignment=1,
+            )
 
-        # Document title
-        title = data.get("title", "").strip()
-        if title:
-            builder.add_paragraph(
-                title,
-                font_size=18,
+            paragraph.Format.SpaceBefore = space_before
+            paragraph.Format.SpaceAfter = space_after
+
+            return paragraph
+
+        # -----------------------------------------
+        # 1. University logo
+        # -----------------------------------------
+        logo_paragraph = builder.add_logo()
+        logo_paragraph.Format.SpaceAfter = 4
+
+        # -----------------------------------------
+        # 2. University information
+        # -----------------------------------------
+        university = get_value("university")
+        faculty = get_value("faculty")
+        department = get_value("department")
+
+        if university:
+            add_line(
+                university,
+                font_size=16,
                 bold=True,
-                alignment=1,
+                space_after=2,
             )
 
-        title_english = data.get("title_english", "").strip()
-        if title_english:
-            builder.add_paragraph(
-                title_english,
-                font_name="Times New Roman",
+        if faculty:
+            add_line(
+                faculty,
                 font_size=14,
-                alignment=1,
-                rtl=False,
+                bold=True,
+                space_after=2,
             )
 
-        # Remaining document information
-        # Remaining document information
-        field_labels = dict(self.FIELD_LABELS)
+        if department:
+            add_line(
+                department,
+                font_size=14,
+                bold=True,
+                space_after=20,
+            )
 
+        # -----------------------------------------
+        # 3. Document type and academic information
+        # -----------------------------------------
+        document_type = get_value("document_type")
+        education_level = get_value("education_level")
+
+        if document_type in ("پایان نامه", "رساله"):
+            heading = document_type
+
+            if education_level:
+                heading += " برای دریافت درجه " + education_level
+
+        else:
+            heading = document_type
+
+        if heading:
+            add_line(
+                heading,
+                font_size=16,
+                bold=True,
+                space_after=10,
+            )
+
+        major = get_value("major")
+        specialization = get_value("specialization")
+
+        academic_info = []
+
+        if major:
+            academic_info.append(major)
+
+        if specialization:
+            academic_info.append(specialization)
+
+        if academic_info:
+            add_line(
+                "در رشته/گرایش " + " / ".join(academic_info),
+                font_size=15,
+                bold=True,
+                space_after=24,
+            )
+
+        # -----------------------------------------
+        # 4. Main document title
+        # -----------------------------------------
+        title = get_value("title")
+
+        if title:
+            add_line(
+                title,
+                font_size=20,
+                bold=True,
+                space_after=24,
+            )
+
+        # -----------------------------------------
+        # 5. Supervisor / course instructor
+        # -----------------------------------------
         is_course_document = (
-            data.get("document_type", "").strip()
+            document_type
             == "تحقیق درسی، موضوع ویژه و گزارش کارورزی"
         )
 
         if is_course_document:
-            field_labels.update({
-                "instructor": "استاد درس",
-                "instructor_english": "Course Instructor",
-                "presentation_date": "تاریخ ارائه",
-                "presentation_date_english": "Presentation Date",
-            })
-
+            instructor_label = "استاد درس:"
         else:
-            field_labels.update({
-                "instructor": "استاد(ان) راهنما",
-                "instructor_english": "Supervisor(s)",
-                "consultant": "استاد(ان) مشاور",
-                "consultant_english": "Consultant(s)",
-                "presentation_date": "تاریخ دفاع",
-                "presentation_date_english": "Defense Date",
-            })
+            instructor_label = "استاد(ان) راهنما:"
 
-        for key, label in field_labels.items():
-            value = data.get(key, "").strip()
+        instructor = get_value("instructor")
 
-            if value:
-                builder.add_paragraph(
-                    "{}: {}".format(label, value),
-                    font_size=14,
-                    alignment=2,
+        if instructor:
+            add_line(
+                instructor_label,
+                font_size=16,
+                bold=True,
+                space_after=2,
+            )
+
+            add_line(
+                instructor,
+                font_size=14,
+                space_after=16,
+            )
+
+        # -----------------------------------------
+        # 6. Consultant (non-course documents)
+        # -----------------------------------------
+        if not is_course_document:
+            consultant = get_value("consultant")
+
+            if consultant:
+                add_line(
+                    "استاد(ان) مشاور:",
+                    font_size=16,
+                    bold=True,
+                    space_after=2,
                 )
-                # Bismillah - dedicated second page
-        template = data.get("bismillah_template", "")
-        character = data.get("bismillah_char", "")
+
+                add_line(
+                    consultant,
+                    font_size=14,
+                    space_after=16,
+                )
+
+        # -----------------------------------------
+        # 7. Author
+        # -----------------------------------------
+        author_name = get_value("author_name")
+
+        if author_name:
+            add_line(
+                "نگارش:",
+                font_size=16,
+                bold=True,
+                space_after=2,
+            )
+
+            add_line(
+                author_name,
+                font_size=14,
+            )
+
+        # -----------------------------------------
+        # 8. Bismillah - dedicated second page
+        # -----------------------------------------
+        template = get_value("bismillah_template")
+        character = get_value("bismillah_char")
 
         font_name = self.BISMILLAH_FONTS.get(template)
 
@@ -156,9 +286,9 @@ class DocumentGenerator:
             raise ValueError("نشان بسم‌الله انتخاب نشده است.")
 
         builder.add_bismillah(
-                character=character,
-                font_name=font_name,
-            )
+            character=character,
+            font_name=font_name,
+        )
 
     def generate(self, data):
         """Create, save and leave the document open in Word."""
@@ -166,6 +296,14 @@ class DocumentGenerator:
         document_name = data.get("document_name", "").strip()
         if not document_name:
             raise ValueError("نام سند وارد نشده است.")
+
+        # Resolve document type
+        document_type = self._resolve_document_type(
+            data.get("document_type", "").strip()
+        )
+
+        # Resolve document pages
+        self.page_plan = resolve_document_pages(document_type)
 
         output_path = self._get_output_path(document_name)
 

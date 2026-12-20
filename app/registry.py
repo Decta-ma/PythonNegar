@@ -34,7 +34,7 @@ class Card:
     anchor: bool = False
     settings: Optional[Callable] = None
     icon: str = "file"
-
+    visible: bool = False
 
 _CARDS: Dict[str, Dict[str, Card]] = {
     name: {} for name in TAB_NAMES
@@ -82,9 +82,16 @@ def card(
 
     return decorator
 
-
-def placeholder(tab, title, subtitle="", *, order=100):
-    """ثبت جایگاه مخفی برای قابلیتی که هنوز پیاده‌سازی نشده است."""
+def placeholder(
+    tab,
+    title,
+    subtitle="",
+    *,
+    order=100,
+    visible=False,
+    icon="file",
+):
+    """ثبت جایگاه برای قابلیتی که هنوز پیاده‌سازی نشده است."""
 
     _add(
         Card(
@@ -93,18 +100,19 @@ def placeholder(tab, title, subtitle="", *, order=100):
             subtitle=subtitle,
             command=None,
             order=order,
+            visible=visible,
+            icon=icon,
         )
     )
 
-
 def cards_for(tab: str) -> List[Card]:
-    """برگرداندن کارت‌های واقعی و قابل نمایش یک تب."""
+    """برگرداندن کارت‌های قابل نمایش یک تب."""
 
     return sorted(
         (
             item
             for item in _CARDS[tab].values()
-            if item.command is not None
+            if item.command is not None or item.visible
         ),
         key=lambda item: (item.order, item.title),
     )

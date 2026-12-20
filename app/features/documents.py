@@ -5,9 +5,37 @@ from ..registry import card, placeholder
 TAB = "مدیریت سند"
 
 
-@card(TAB, "ساخت سند جدید", "ایجاد سند دانشگاهی", order=10)
-def create_doc(app):
+# --------------------------------------------------
+# موتورهای ساخت سند
+# --------------------------------------------------
+
+placeholder(
+    TAB,
+    "شیوانگار",
+    "سامانه جامع ساخت اسناد دانشگاهی",
+    order=10,
+    visible=True,
+    icon="layers",
+)
+
+@card(
+    TAB,
+    "یزدنگار",
+    "ساخت اسناد تخصصی دانشگاه یزد",
+    order=11,
+    icon="landmark",
+)
+def create_yazd_doc(app):
     app.create_doc_action()
+
+placeholder(
+    TAB,
+    "آزادنگار",
+    "ساخت اسناد دانشگاه آزاد اسلامی",
+    order=12,
+    visible=True,
+    icon="graduation-cap",
+)
 
 
 @card(TAB, "اتصال به مقاله باز", "اتصال به مقاله فعال Word", order=20,icon="file-check")
