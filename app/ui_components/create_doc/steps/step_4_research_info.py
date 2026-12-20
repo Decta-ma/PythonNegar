@@ -40,23 +40,29 @@ class ResearchInfoStep(BaseStep):
             else "تاریخ دفاع (انگلیسی)"
         )
 
-        # درس
-        self.course_field = FormEntry(
-            self,
-            label="درس",
-            width=600,
-            height=42,
-            textvariable=self.wizard.course,
-            keyboard_language="fa",
-            required=True,
-        )
-        self.course_field.grid(
-            row=0,
-            column=0,
-            columnspan=2,
-            sticky="ew",
-            pady=(0, 16),
-        )
+        # درس؛ فقط برای تحقیق درسی
+        self.course_field = None
+
+        if is_course_document:
+            self.course_field = FormEntry(
+                self,
+                label="درس",
+                width=600,
+                height=42,
+                textvariable=self.wizard.course,
+                keyboard_language="fa",
+                required=True,
+            )
+            self.course_field.grid(
+                row=0,
+                column=0,
+                columnspan=2,
+                sticky="ew",
+                pady=(0, 16),
+            )
+
+        # شماره ردیف اطلاعات بعدی
+        start_row = 1 if is_course_document else 0
 
         # عنوان
         self.title_field = FormEntry(
@@ -69,7 +75,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.title_field.grid(
-            row=1,
+            row=start_row,
             column=0,
             sticky="ew",
             padx=(0, 6),
@@ -86,7 +92,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.title_english_field.grid(
-            row=1,
+            row=start_row,
             column=1,
             sticky="ew",
             padx=(6, 0),
@@ -104,7 +110,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.author_name_field.grid(
-            row=2,
+            row=start_row + 1,
             column=0,
             sticky="ew",
             padx=(0, 6),
@@ -121,7 +127,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.author_name_english_field.grid(
-            row=2,
+            row=start_row + 1,
             column=1,
             sticky="ew",
             padx=(6, 0),
@@ -139,7 +145,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.instructor_field.grid(
-            row=3,
+            row=start_row + 2,
             column=0,
             sticky="ew",
             padx=(0, 6),
@@ -156,7 +162,7 @@ class ResearchInfoStep(BaseStep):
             required=True,
         )
         self.instructor_english_field.grid(
-            row=3,
+            row=start_row + 2,
             column=1,
             sticky="ew",
             padx=(6, 0),
@@ -177,7 +183,7 @@ class ResearchInfoStep(BaseStep):
                 required=False,
             )
             self.consultant_field.grid(
-                row=4,
+                row=start_row + 3,
                 column=0,
                 sticky="ew",
                 padx=(0, 6),
@@ -194,7 +200,7 @@ class ResearchInfoStep(BaseStep):
                 required=False,
             )
             self.consultant_english_field.grid(
-                row=4,
+                row=start_row + 3,
                 column=1,
                 sticky="ew",
                 padx=(6, 0),
@@ -207,7 +213,7 @@ class ResearchInfoStep(BaseStep):
             ]
 
         # تاریخ ارائه یا تاریخ دفاع
-        date_row = 4 if is_course_document else 5
+        date_row = 4
 
         self.presentation_date_field = FormEntry(
             self,
@@ -245,7 +251,6 @@ class ResearchInfoStep(BaseStep):
         fields = [
             self.title_field,
             self.title_english_field,
-            self.course_field,
             self.author_name_field,
             self.author_name_english_field,
             self.instructor_field,
@@ -254,5 +259,8 @@ class ResearchInfoStep(BaseStep):
             self.presentation_date_field,
             self.presentation_date_english_field,
         ]
+
+        if self.course_field is not None:
+            fields.append(self.course_field)
 
         return validate_fields(fields)

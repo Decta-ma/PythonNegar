@@ -294,10 +294,67 @@ class DocumentGenerator:
             font_name=font_name,
         )
 
+    def _add_persian_abstract(self, builder, data, resolved_page):
+        """Build the Persian abstract page."""
+
+        # Future connection to the document content editor
+        abstract_text = str(
+            data.get("abstract_text", "") or ""
+        ).strip()
+
+        keywords_text = str(
+            data.get("keywords_text", "") or ""
+        ).strip()
+
+        # -----------------------------------------
+        # 1. Abstract heading
+        # -----------------------------------------
+        heading = builder.add_paragraph(
+            text="چکیده",
+            font_name="B Nazanin",
+            font_size=16,
+            bold=True,
+            alignment=1,
+        )
+
+        heading.Format.SpaceAfter = 18
+
+        # -----------------------------------------
+        # 2. Abstract content
+        # -----------------------------------------
+        abstract_paragraph = builder.add_paragraph(
+            text=abstract_text,
+            font_name="B Nazanin",
+            font_size=14,
+            alignment=3,
+        )
+
+        abstract_paragraph.Format.SpaceAfter = 18
+
+        # -----------------------------------------
+        # 3. Keywords
+        # -----------------------------------------
+        keywords_paragraph = builder.add_paragraph(
+            text="کلیدواژه‌ها: " + keywords_text,
+            font_name="B Nazanin",
+            font_size=14,
+            alignment=2,
+        )
+
+        keywords_paragraph.Format.SpaceBefore = 12
+
+        return keywords_paragraph
+
     def _create_page_dispatcher(self):
         """Register implemented page builders."""
 
         dispatcher = PageDispatcher(self.builder)
+
+        
+        dispatcher.register(
+            "PersianAbstract",
+            self._add_persian_abstract,
+        )
 
         dispatcher.register(
             "PersianIdentity",
@@ -335,7 +392,7 @@ class DocumentGenerator:
             dispatcher = self._create_page_dispatcher()
 
             # Only the two currently implemented page builders.
-            implemented_pages = self.page_plan["initial_pages"][:2]
+            implemented_pages = self.page_plan["initial_pages"][:3]
 
             dispatcher.dispatch_all(
                 implemented_pages,
