@@ -8,6 +8,16 @@ from ..yazd.constants import DOCUMENT_TYPE_MENU_FA, DOCUMENT_TYPE_EN
 from ..yazd.departments import department_names, get_degrees, group_names
 
 
+class WdStyle:
+    """شناسه‌های ثابت استایل‌های داخلی Word (مستقل از زبان نرم‌افزار)."""
+    NORMAL = -1
+    TITLE = -63
+    BODY_TEXT = -67
+
+    @staticmethod
+    def heading(level):
+        return -1 - level
+
 class RemainingPageBuilders:
     """Create the 20 pages not yet implemented by DocumentGenerator."""
 
@@ -54,13 +64,9 @@ class RemainingPageBuilders:
         return handlers
 
     @staticmethod
-    def _apply_style(paragraph, builder, style_name):
-        """Apply a built-in Word style when that style is available."""
-        try:
-            paragraph.Style = builder.document.Styles(style_name)
-        except Exception:
-            # Keep explicit formatting if Word exposes a localized style name.
-            pass
+    def _apply_style(paragraph, builder, style_id):
+        """اعمال استایل داخلی Word با شناسهٔ عددی. خطا را بالا می‌دهیم."""
+        paragraph.Style = builder.document.Styles(style_id)
 
     def _add_page_heading(
         self,
@@ -69,7 +75,7 @@ class RemainingPageBuilders:
         font_name="B Nazanin",
         font_size=16,
         alignment=1,
-        style_name="Heading 1",
+        style_name=WdStyle.heading(1),
     ):
         """Insert a page heading and start it on a fresh page."""
         paragraph = builder.add_paragraph(
@@ -103,11 +109,8 @@ class RemainingPageBuilders:
             bold=True,
             alignment=2,
         )
-        self._apply_style(
-            paragraph,
-            builder,
-            "Heading {}".format(level),
-        )
+        self._apply_style(paragraph, builder, WdStyle.heading(level))
+
         paragraph.Alignment = 2
         paragraph.Format.ReadingOrder = 1
         paragraph.Range.Font.Name = "B Nazanin"
@@ -196,7 +199,7 @@ class RemainingPageBuilders:
         self._add_page_heading(
             builder,
             "فهرست مطالب",
-            style_name="Normal",
+            style_name=WdStyle.NORMAL
         )
         return self._add_word_field(
             builder,
@@ -207,7 +210,7 @@ class RemainingPageBuilders:
         self._add_page_heading(
             builder,
             "فهرست شکل‌ها/نمودارها",
-            style_name="Normal",
+            style_name=WdStyle.NORMAL
         )
         return self._add_word_field(
             builder,
@@ -218,7 +221,7 @@ class RemainingPageBuilders:
         self._add_page_heading(
             builder,
             "فهرست جدول‌ها",
-            style_name="Normal",
+            style_name=WdStyle.NORMAL
         )
         return self._add_word_field(
             builder,
@@ -229,7 +232,7 @@ class RemainingPageBuilders:
         self._add_page_heading(
             builder,
             "فهرست نمادهای اختصاری و اختصارات",
-            style_name="Normal",
+            style_name=WdStyle.NORMAL
         )
         return self._add_controlled_paragraph(
             builder,
@@ -243,7 +246,7 @@ class RemainingPageBuilders:
         self._add_page_heading(
             builder,
             "واژه‌نامه",
-            style_name="Normal",
+            style_name=WdStyle.NORMAL
         )
         document = builder.document
         position = document.Content.End - 1
@@ -472,7 +475,7 @@ class RemainingPageBuilders:
             title,
             font_size=17,
             alignment=1,
-            style_name="Title",
+            style_name=WdStyle.TITLE
         )
         self._add_content_control(
             builder,
@@ -488,7 +491,8 @@ class RemainingPageBuilders:
             bold=True,
             alignment=1,
         )
-        self._apply_style(hidden_title, builder, "Heading 1")
+        self._apply_style(hidden_title, builder, WdStyle.heading(1))
+
         hidden_title.Alignment = 1
         hidden_title.Format.ReadingOrder = 1
         hidden_title.Range.Font.Name = "B Nazanin"
@@ -523,7 +527,7 @@ class RemainingPageBuilders:
                 font_size=13,
                 alignment=3,
             )
-            self._apply_style(paragraph, builder, "Body Text")
+            self._apply_style(paragraph, builder, WdStyle.BODY_TEXT)
             paragraph.Alignment = 3
             paragraph.Format.ReadingOrder = 1
             paragraph.Range.Font.Name = "B Nazanin"
@@ -598,7 +602,7 @@ class RemainingPageBuilders:
             font_name="Times New Roman",
             font_size=16,
             alignment=1,
-            style_name="Normal",
+            style_name=WdStyle.NORMAL
         )
 
         abstract_placeholder = (

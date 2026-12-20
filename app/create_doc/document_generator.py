@@ -1005,6 +1005,12 @@ class DocumentGenerator:
             except Exception:
                 pass
 
+                        # --- debug: کنترل‌های خالی را چاپ کن ---
+            for cc in self.builder.document.ContentControls:
+                if cc.ShowingPlaceholderText:
+                    print(cc.Tag, cc.Title, repr(cc.Range.Text))
+            # --- پایان debug ---
+
             self.builder.save(output_path)
 
         except Exception:

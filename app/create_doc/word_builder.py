@@ -3,6 +3,12 @@ from pathlib import Path
 
 class WordDocumentBuilder:
 
+    def debug_placeholders(self):
+        """Print every content control that still shows placeholder text."""
+        for cc in self.document.ContentControls:
+            if cc.ShowingPlaceholderText:
+                print(cc.Tag, cc.Title, repr(cc.Range.Text))
+
 
     def configure_page(self):
         """Configure A4 page layout based on Yazd University documents."""
@@ -28,7 +34,7 @@ class WordDocumentBuilder:
         page.FooterDistance = cm(1.8)
 
         # Default document font
-        normal_style = self.document.Styles("Normal")
+        normal_style = self.document.Styles(-1)
         font = normal_style.Font
 
         font.NameAscii = "Times New Roman"
@@ -47,6 +53,16 @@ class WordDocumentBuilder:
     WD_ALIGN_PARAGRAPH_RIGHT = 2
     WD_ORIENT_PORTRAIT = 0
     WD_FORMAT_DOCUMENT_DEFAULT = 16
+
+    PLACEHOLDER_TEXT = "Click or tap here to enter text."
+
+    def remove_placeholder_text(self):
+        rng = self.document.Content
+        rng.Find.ClearFormatting()
+        while rng.Find.Execute(self.PLACEHOLDER_TEXT):
+            rng.Delete()
+            rng = self.document.Range(rng.Start, self.document.Content.End)
+            rng.Find.ClearFormatting()
 
 
     def add_logo(self, image_path=None):
@@ -195,7 +211,11 @@ class WordDocumentBuilder:
             end_position,
             end_position,
         )
-
+        end_position = self.document.Content.End - 1
+        # پاراگراف جدید را به Normal برگردان تا استایل قبلی به ارث نرسد
+        self.document.Range(end_position, end_position).Paragraphs(1).Style = (
+            self.document.Styles(-1)
+        )
         # Insert text without replacing existing document content
         insert_range.InsertAfter(text)
 
@@ -237,6 +257,13 @@ class WordDocumentBuilder:
             self.document,
             output_path.name,
         )
+
+        self.remove_placeholder_text()
+
+        for toc in self.document.TablesOfContents:
+            toc.Update()
+
+        self.remove_placeholder_text()
         
         self.document.SaveAs2(
             str(output_path.resolve()),
