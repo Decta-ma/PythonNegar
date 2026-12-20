@@ -1,7 +1,5 @@
 from pathlib import Path
 
-import win32com.client
-
 
 class WordDocumentBuilder:
 
@@ -133,21 +131,31 @@ class WordDocumentBuilder:
         next_section.PageSetup.VerticalAlignment = 0
 
         return paragraph
-    
-    def __init__(self):
+
+    def __init__(self, engine):
+        self.engine = engine
         self.word = None
         self.document = None
 
     def create(self):
-        """Create a new blank document without using a template."""
-        self.word = win32com.client.DispatchEx("Word.Application")
-        self.word.Visible = True
+        """Create a document in the application's existing Word instance."""
+
+        self.word = self.engine.get_word_app(start_if_missing=True)
+
+        # Save and close the previous document, but keep Word running.
+        previous_doc = self.engine.doc
+
+        if previous_doc is not None:
+            previous_doc.Save()
+            previous_doc.Close(SaveChanges=0)
+            self.engine.doc = None
 
         self.document = self.word.Documents.Add()
+        self.engine.doc = self.document
+
         self.configure_page()
 
         return self
-
 
     def _configure_page(self):
         """Apply Yazd University page settings."""
@@ -225,22 +233,27 @@ class WordDocumentBuilder:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
+        self.engine.set_doc_signature(
+            self.document,
+            output_path.name,
+        )
+        
         self.document.SaveAs2(
             str(output_path.resolve()),
             FileFormat=self.WD_FORMAT_DOCUMENT_DEFAULT,
         )
-
+        
+        self.engine.doc = self.document
         return output_path
 
     def close(self):
         """Close Word and release COM resources."""
         if self.document is not None:
-            self.document.Close(SaveChanges=False)
-            self.document = None
-
-        if self.word is not None:
-            self.word.Quit()
-            self.word = None
+            try:
+                self.document.Close(SaveChanges=0)
+            finally:
+                self.document = None
+                self.engine.doc = None
 
     def __enter__(self):
         return self.create()

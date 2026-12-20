@@ -38,7 +38,9 @@ class CreateDocWizard(ctk.CTkToplevel):
         try:
             data = self.collect_document_data()
 
-            generator = DocumentGenerator()
+            generator = DocumentGenerator(
+                engine=self.app.engine,
+            )
             output_path = generator.generate(data)
 
         except Exception as error:

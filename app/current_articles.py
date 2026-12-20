@@ -10,7 +10,6 @@ from tkinter import messagebox
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-
 APP_CONFIGS = {
     "shivanegar": {
         "university_id": 3,
@@ -44,11 +43,7 @@ ARCHIVE_API = "https://shivanegar.ir/api/archive-document"
 FILES_URL = "https://shivanegar.ir/"
 
 
-SAVE_DIR = (
-    Path(os.getenv("LOCALAPPDATA", str(Path.home())))
-    / "PyNegar"
-    / "Articles"
-)
+SAVE_DIR = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "PyNegar" / "Articles"
 
 
 # ==================================================
@@ -70,6 +65,7 @@ LINE = theme.BORDER
 # ==================================================
 # توابع کمکی
 # ==================================================
+
 
 def parse_config(config):
     if isinstance(config, dict):
@@ -129,14 +125,13 @@ def normalize_article(article):
         "id": article.get("id"),
         "title": article.get("name") or "بدون عنوان",
         "journal": article.get("type", "نامشخص"),
-        "date": format_date(
-            article.get("updated_at") or article.get("created_at")
-        ),
+        "date": format_date(article.get("updated_at") or article.get("created_at")),
         "authors": get_authors(article.get("config")),
         "code": str(article.get("id", "-")),
         "archived": is_archived(article.get("archive", 0)),
         "original": article,
     }
+
 
 def version_path(path):
     return path.with_name(path.name + ".ver")
@@ -165,9 +160,11 @@ def write_version(path, version):
     except OSError:
         pass  # دفعهٔ بعد دوباره پرسیده می‌شود
 
+
 # ==================================================
 # پنجره مدیریت مقاله‌ها
 # ==================================================
+
 
 def show_current_articles(parent, app_name):
 
@@ -184,10 +181,7 @@ def show_current_articles(parent, app_name):
 
     university_id = app_config["university_id"]
 
-    api_url = (
-        "https://shivanegar.ir/api/get-data/article/"
-        f"{university_id}"
-    )
+    api_url = "https://shivanegar.ir/api/get-data/article/" f"{university_id}"
 
     articles_name = app_config["articles_name"]
 
@@ -197,10 +191,42 @@ def show_current_articles(parent, app_name):
 
     window = ctk.CTkToplevel(parent)
     window.title(app_config["title"])
-    window.geometry("850x690")
-    window.minsize(720, 580)
-    window.configure(fg_color=BG)
+    window.geometry("600x400")
+    window.minsize(520, 350)
+
+    # وابسته کردن مودال به پنجره اصلی
     window.transient(parent)
+
+    # وسط‌چین کردن نسبت به پنجره Word
+    window.update_idletasks()
+
+    width = window.winfo_width()
+    height = window.winfo_height()
+
+    try:
+        word_hwnd = parent.word_hwnd
+
+        if word_hwnd and win32gui.IsWindow(word_hwnd):
+            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+            word_width = right - left
+            word_height = bottom - top
+
+            x = left + (word_width - width) // 2
+            y = top + (word_height - height) // 2
+        else:
+            raise Exception("Word window not available")
+
+    except Exception:
+        # در صورت در دسترس نبودن Word، وسط‌چین نسبت به پنجره اصلی
+        x = parent.winfo_rootx() + (parent.winfo_width() - width) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - height) // 2
+
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+    # جلوگیری از تعامل با سایر بخش‌های برنامه
+    window.grab_set()
+    window.focus_force()
 
     articles = []
     current_tab = {"value": "جاری"}
@@ -386,30 +412,18 @@ def show_current_articles(parent, app_name):
     # ==================================================
 
     def get_current_articles():
-        return [
-            article for article in articles
-            if not article["archived"]
-        ]
+        return [article for article in articles if not article["archived"]]
 
     def get_archived_articles():
-        return [
-            article for article in articles
-            if article["archived"]
-        ]
+        return [article for article in articles if article["archived"]]
 
     def update_summary():
 
-        summary_boxes[0].configure(
-            text=str(len(get_current_articles()))
-        )
+        summary_boxes[0].configure(text=str(len(get_current_articles())))
 
-        summary_boxes[1].configure(
-            text=str(len(get_archived_articles()))
-        )
+        summary_boxes[1].configure(text=str(len(get_archived_articles())))
 
-        summary_boxes[2].configure(
-            text=str(len(articles))
-        )
+        summary_boxes[2].configure(text=str(len(articles)))
 
         current_button.configure(
             text=f"{current_label} ({len(get_current_articles())})"
@@ -421,15 +435,13 @@ def show_current_articles(parent, app_name):
 
     def get_local_path(file_name, document_id):
 
-        safe_name = os.path.basename(
-            unquote(str(file_name))
-        )
+        safe_name = os.path.basename(unquote(str(file_name)))
 
         if not safe_name or safe_name in (".", ".."):
             raise ValueError("نام فایل دریافتی معتبر نیست.")
 
         return SAVE_DIR / str(int(document_id)) / safe_name
-    
+
     def show_error(message):
 
         def display():
@@ -459,9 +471,7 @@ def show_current_articles(parent, app_name):
             os.startfile(str(path))
 
         except Exception as error:
-            show_error(
-                f"امکان باز کردن فایل وجود ندارد:\n{error}"
-            )
+            show_error(f"امکان باز کردن فایل وجود ندارد:\n{error}")
 
     # ==================================================
     # Download File
@@ -479,10 +489,7 @@ def show_current_articles(parent, app_name):
                 exist_ok=True,
             )
 
-            file_url = (
-                f"{FILES_URL}"
-                f"{quote(str(file_name).lstrip('/'), safe='/')}"
-            )
+            file_url = f"{FILES_URL}" f"{quote(str(file_name).lstrip('/'), safe='/')}"
 
             response = requests.get(
                 file_url,
@@ -497,29 +504,17 @@ def show_current_articles(parent, app_name):
                 "",
             ).lower()
 
-            if (
-                "text/html" in content_type
-                or "application/json" in content_type
-            ):
-                raise ValueError(
-                    "سرور به‌جای فایل، پاسخ دیگری برگرداند."
-                )
+            if "text/html" in content_type or "application/json" in content_type:
+                raise ValueError("سرور به‌جای فایل، پاسخ دیگری برگرداند.")
 
-            temp_path = local_path.with_name(
-                local_path.name + ".part"
-            )
+            temp_path = local_path.with_name(local_path.name + ".part")
 
             with open(temp_path, "wb") as file:
-                for chunk in response.iter_content(
-                    chunk_size=1024 * 64
-                ):
+                for chunk in response.iter_content(chunk_size=1024 * 64):
                     if chunk:
                         file.write(chunk)
 
-            if (
-                not temp_path.exists()
-                or temp_path.stat().st_size == 0
-            ):
+            if not temp_path.exists() or temp_path.stat().st_size == 0:
                 raise ValueError("فایل دانلودشده خالی است.")
 
             if local_path.is_file():  # ویرایش‌های محلی از بین نرود
@@ -530,15 +525,11 @@ def show_current_articles(parent, app_name):
 
             window.after(
                 0,
-                lambda: open_local_file(local_path)
-                if window.winfo_exists()
-                else None,
+                lambda: open_local_file(local_path) if window.winfo_exists() else None,
             )
 
         except Exception as error:
-            show_error(
-                f"دانلود فایل ناموفق بود:\n{error}"
-            )
+            show_error(f"دانلود فایل ناموفق بود:\n{error}")
 
         finally:
 
@@ -597,14 +588,10 @@ def show_current_articles(parent, app_name):
                 file_name = document.get("file")
 
                 if not file_name:
-                    raise ValueError(
-                        "فیلد file در اطلاعات مقاله وجود ندارد."
-                    )
+                    raise ValueError("فیلد file در اطلاعات مقاله وجود ندارد.")
 
                 local_path = get_local_path(file_name, document_id)
-                version = str(
-                    document.get("updated_at") or article.get("date") or ""
-                )
+                version = str(document.get("updated_at") or article.get("date") or "")
 
                 def continue_open():
 
@@ -646,13 +633,12 @@ def show_current_articles(parent, app_name):
                     if exists and answer is False:
                         open_local_file(local_path)
                     state["busy"] = False
+
                 window.after(0, continue_open)
 
             except Exception as error:
 
-                show_error(
-                    f"دریافت اطلاعات مقاله ناموفق بود:\n{error}"
-                )
+                show_error(f"دریافت اطلاعات مقاله ناموفق بود:\n{error}")
 
                 state["busy"] = False
 
@@ -675,11 +661,7 @@ def show_current_articles(parent, app_name):
 
         old_status = article["archived"]
 
-        action = (
-            "از بایگانی خارج شود"
-            if old_status
-            else "بایگانی شود"
-        )
+        action = "از بایگانی خارج شود" if old_status else "بایگانی شود"
 
         answer = messagebox.askyesno(
             "تغییر وضعیت مقاله",
@@ -707,10 +689,14 @@ def show_current_articles(parent, app_name):
                 if response.status_code == 401:
                     window.after(
                         0,
-                        lambda: button.configure(
-                            state="normal",
-                            text="خروج از بایگانی" if old_status else "بایگانی",
-                        ) if button.winfo_exists() else None,
+                        lambda: (
+                            button.configure(
+                                state="normal",
+                                text="خروج از بایگانی" if old_status else "بایگانی",
+                            )
+                            if button.winfo_exists()
+                            else None
+                        ),
                     )
                     return
 
@@ -726,9 +712,7 @@ def show_current_articles(parent, app_name):
                         )
                     )
 
-                new_status = is_archived(
-                    result.get("archive")
-                )
+                new_status = is_archived(result.get("archive"))
 
                 def update_ui():
 
@@ -753,21 +737,19 @@ def show_current_articles(parent, app_name):
 
             except Exception as error:
 
-                show_error(
-                    f"تغییر وضعیت مقاله ناموفق بود:\n{error}"
-                )
+                show_error(f"تغییر وضعیت مقاله ناموفق بود:\n{error}")
 
                 try:
                     window.after(
                         0,
-                        lambda: button.configure(
-                            state="normal",
-                            text=(
-                                "خروج از بایگانی"
-                                if old_status
-                                else "بایگانی"
-                            ),
-                        ) if button.winfo_exists() else None,
+                        lambda: (
+                            button.configure(
+                                state="normal",
+                                text=("خروج از بایگانی" if old_status else "بایگانی"),
+                            )
+                            if button.winfo_exists()
+                            else None
+                        ),
                     )
                 except Exception:
                     pass
@@ -798,14 +780,13 @@ def show_current_articles(parent, app_name):
         keyword = keyword.strip().lower()
 
         filtered = [
-            article for article in source
+            article
+            for article in source
             if keyword in article["title"].lower()
             or keyword in article["authors"].lower()
         ]
 
-        result_label.configure(
-            text=f"{len(filtered)} مقاله"
-        )
+        result_label.configure(text=f"{len(filtered)} مقاله")
 
         if not filtered:
 
@@ -909,25 +890,13 @@ def show_current_articles(parent, app_name):
             # دکمه بایگانی
             action_button = ctk.CTkButton(
                 actions_frame,
-                text=(
-                    "خروج از بایگانی"
-                    if article["archived"]
-                    else "بایگانی"
-                ),
+                text=("خروج از بایگانی" if article["archived"] else "بایگانی"),
                 width=120 if article["archived"] else 85,
                 height=32,
                 corner_radius=8,
                 font=("Vazirmatn", 10, "bold"),
-                fg_color=(
-                    "#166534"
-                    if article["archived"]
-                    else "#7C2D3A"
-                ),
-                hover_color=(
-                    "#15803D"
-                    if article["archived"]
-                    else "#9F3547"
-                ),
+                fg_color=("#166534" if article["archived"] else "#7C2D3A"),
+                hover_color=("#15803D" if article["archived"] else "#9F3547"),
                 text_color="#FFFFFF",
                 command=lambda a=article, b=None: None,
             )
@@ -1116,8 +1085,7 @@ def show_current_articles(parent, app_name):
                     unique_documents[str(document_id)] = document
 
             loaded_articles = [
-                normalize_article(document)
-                for document in unique_documents.values()
+                normalize_article(document) for document in unique_documents.values()
             ]
 
             loaded_articles.sort(
@@ -1142,9 +1110,7 @@ def show_current_articles(parent, app_name):
 
             window.after(
                 0,
-                lambda: show_error_page(
-                    "زمان دریافت اطلاعات از سرور به پایان رسید."
-                ),
+                lambda: show_error_page("زمان دریافت اطلاعات از سرور به پایان رسید."),
             )
 
         except requests.exceptions.RequestException as error:
@@ -1176,3 +1142,13 @@ def show_current_articles(parent, app_name):
         target=load_articles,
         daemon=True,
     ).start()
+
+    def close_window():
+        try:
+            window.grab_release()
+        except Exception:
+            pass
+
+        window.destroy()
+
+    window.protocol("WM_DELETE_WINDOW", close_window)

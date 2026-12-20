@@ -83,7 +83,7 @@ def show_journal_selection(app, tab):
             text=journal_name,
             font=ctk.CTkFont(
                 family=theme.FONT_FAMILY,
-                size=12,
+                size=10,
                 weight="bold",
             ),
             text_color=theme.TEXT_LIGHT,
@@ -110,7 +110,7 @@ def show_journal_selection(app, tab):
             text="نوشتن مقاله با این نشریه",
             font=ctk.CTkFont(
                 family=theme.FONT_FAMILY,
-                size=12,
+                size=11,
             ),
             fg_color=theme.PRIMARY,
             hover_color=theme.PRIMARY_HOVER,

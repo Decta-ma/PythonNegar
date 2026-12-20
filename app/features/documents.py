@@ -2,6 +2,8 @@ from app.ui_components.export_menu import show_export_menu
 
 from ..registry import card, placeholder
 
+from app.edit_doc_actions import edit_document_info_action
+
 TAB = "مدیریت سند"
 
 
@@ -36,6 +38,16 @@ placeholder(
     visible=True,
     icon="graduation-cap",
 )
+
+@card(
+    TAB,
+    "ویرایش اطلاعات",
+    "ویرایش اطلاعات مقاله",
+    order=15,
+    icon="square-pen",
+)
+def edit_document_info(app):
+    edit_document_info_action(app)
 
 
 @card(TAB, "اتصال به مقاله باز", "اتصال به مقاله فعال Word", order=20,icon="file-check")

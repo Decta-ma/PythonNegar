@@ -55,8 +55,9 @@ class DocumentGenerator:
             "نوع سند پشتیبانی نمی‌شود: {}".format(value)
         )
 
-    def __init__(self, output_dir=None):
+    def __init__(self, output_dir=None, engine=None):
         self.output_dir = Path(output_dir or OUTPUT_DIR)
+        self.engine = engine
         self.builder = None
         self.page_plan = None
 
@@ -275,6 +276,9 @@ class DocumentGenerator:
         # -----------------------------------------
         # 8. Bismillah - dedicated second page
         # -----------------------------------------
+    
+    
+    
     def _add_bismillah(self, builder, data, resolved_page):
         """Build the dedicated Bismillah page."""
 
@@ -812,8 +816,10 @@ class DocumentGenerator:
 
         output_path = self._get_output_path(document_name)
 
-        self.builder = WordDocumentBuilder()
+        if self.engine is None:
+            raise RuntimeError("موتور اصلی Word به سازنده سند متصل نشده است.")
 
+        self.builder = WordDocumentBuilder(self.engine)
         try:
             self.builder.create()
             dispatcher = self._create_page_dispatcher()

@@ -34,8 +34,7 @@ def article_template(app):
 )
 def current_articles(app):
     show_current_articles(app, "maghalenegar")
-
-
+    
 placeholder(
     TAB,
     "قالب گزارش",

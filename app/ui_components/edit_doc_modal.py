@@ -1,0 +1,931 @@
+"""مودال مستقل ویرایش اطلاعات سند."""
+
+import tkinter as tk
+
+import customtkinter as ctk
+import win32gui
+
+try:
+    from .. import theme
+    from .form_components import FormEntry, FormSelect
+except ImportError:
+    from app import theme
+    from app.ui_components.form_components import FormEntry, FormSelect
+
+
+class EditDocModal(ctk.CTkToplevel):
+
+    WIDTH = 750
+    HEIGHT = 550
+    MIN_WIDTH = 650
+    MIN_HEIGHT = 400
+
+    TABS = [
+        "بسم‌الله",
+        "مشخصات سند",
+        "مشخصات تحصیلی",
+        "مشخصات تحقیق",
+    ]
+
+    # فیلدهای هر تب
+    TAB_FIELDS = {
+        "بسم‌الله": [
+            ("bismillah_template", "متن بسم‌الله"),
+        ],
+        "اطلاعات دانشگاهی": [
+            ("university", "نام دانشگاه"),
+            ("faculty", "نام دانشکده"),
+            ("department", "نام گروه آموزشی"),
+            ("education_level", "مقطع تحصیلی"),
+            ("major", "رشته تحصیلی"),
+            ("major_english", "رشته تحصیلی به انگلیسی"),
+            ("specialization", "گرایش"),
+            ("specialization_english", "گرایش به انگلیسی"),
+            ("course", "نام درس"),
+        ],
+        "اطلاعات سند": [
+            ("document_name", "نام سند"),
+            ("document_template", "قالب سند"),
+            ("document_type", "نوع سند"),
+        ],
+        "اطلاعات پژوهش": [
+            ("title", "عنوان پژوهش"),
+            ("title_english", "عنوان پژوهش به انگلیسی"),
+            ("author_name", "نام نویسنده"),
+            ("author_name_english", "نام نویسنده به انگلیسی"),
+            ("instructor", "نام استاد راهنما"),
+            ("instructor_english", "نام استاد راهنما به انگلیسی"),
+            ("presentation_date", "تاریخ ارائه"),
+            ("presentation_date_english", "تاریخ ارائه به انگلیسی"),
+        ],
+    }
+
+    def __init__(self, app):
+        super().__init__(app)
+
+        self.app = app
+        self.current_tab = None
+        self.tab_buttons = {}
+        self.fields = {}
+
+        # متغیرهای نگهداری اطلاعات فرم‌ها
+
+        # تب بسم‌الله
+        self.bismillah_template = ctk.StringVar(
+            master=self,
+            value="قالب نوع اول",
+        )
+
+        # تب مشخصات سند
+        self.document_name = ctk.StringVar(master=self)
+
+        self.document_template = ctk.StringVar(
+            master=self,
+            value="قالب دانشگاهی",
+        )
+
+        self.document_type = ctk.StringVar(
+            master=self,
+            value="تحقیق درسی، موضوع ویژه و گزارش کارورزی",
+        )
+
+        # تب مشخصات تحصیلی
+        self.university = ctk.StringVar(master=self)
+        self.faculty = ctk.StringVar(master=self)
+        self.department = ctk.StringVar(master=self)
+        self.education_level = ctk.StringVar(master=self)
+
+        self.major = ctk.StringVar(master=self)
+        self.major_english = ctk.StringVar(master=self)
+
+        self.specialization = ctk.StringVar(master=self)
+        self.specialization_english = ctk.StringVar(master=self)
+
+        # تب مشخصات تحقیق
+        self.course = ctk.StringVar(master=self)
+
+        self.document_title = ctk.StringVar(master=self)
+        self.title_english = ctk.StringVar(master=self)
+
+        self.author_name = ctk.StringVar(master=self)
+        self.author_name_english = ctk.StringVar(master=self)
+
+        self.instructor = ctk.StringVar(master=self)
+        self.instructor_english = ctk.StringVar(master=self)
+
+        self.presentation_date = ctk.StringVar(master=self)
+        self.presentation_date_english = ctk.StringVar(master=self)
+
+        self.title("ویرایش اطلاعات سند")
+        self.geometry(f"{self.WIDTH}x{self.HEIGHT}")
+        self.minsize(self.MIN_WIDTH, self.MIN_HEIGHT)
+        self.resizable(True, True)
+
+        self.configure(fg_color=theme.WHITE)
+
+        self.transient(app)
+        self.protocol("WM_DELETE_WINDOW", self.close)
+
+        self._build_ui()
+        self._center_on_word()
+
+        self.grab_set()
+        self.focus_force()
+
+    # --------------------------------------------------
+    # ساخت رابط کاربری
+    # --------------------------------------------------
+
+    def _build_ui(self):
+
+        # عنوان
+        header = ctk.CTkFrame(
+            self,
+            fg_color="transparent",
+            height=55,
+        )
+
+        header.pack(
+            fill="x",
+            padx=25,
+            pady=(18, 8),
+        )
+
+        header.pack_propagate(False)
+
+        ctk.CTkLabel(
+            header,
+            text="ویرایش اطلاعات سند",
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=18,
+                weight="bold",
+            ),
+            text_color=theme.TEXT_LIGHT,
+        ).pack(
+            side="right",
+            anchor="center",
+        )
+
+        # جداکننده زیر عنوان
+        ctk.CTkFrame(
+            self,
+            height=1,
+            fg_color=theme.BORDER,
+        ).pack(
+            fill="x",
+            padx=25,
+        )
+
+        # تب‌ها
+        self.tabs_frame = ctk.CTkFrame(
+            self,
+            fg_color="transparent",
+        )
+
+        self.tabs_frame.pack(
+            fill="x",
+            padx=25,
+            pady=(18, 12),
+        )
+
+        for index, tab_name in enumerate(self.TABS):
+
+            self.tabs_frame.grid_columnconfigure(
+                index,
+                weight=1,
+                uniform="tabs",
+            )
+
+            button = ctk.CTkButton(
+                self.tabs_frame,
+                text=tab_name,
+                height=38,
+                corner_radius=9,
+                border_width=1,
+                border_color=theme.BORDER,
+                font=ctk.CTkFont(
+                    family=theme.FONT_FAMILY,
+                    size=12,
+                ),
+                fg_color=theme.WHITE,
+                hover_color=theme.PRIMARY_LIGHT,
+                text_color=theme.TEXT_LIGHT,
+                command=lambda name=tab_name: self.show_tab(name),
+            )
+
+            button.grid(
+                row=0,
+                column=len(self.TABS) - 1 - index,
+                padx=5,
+                sticky="ew",
+            )
+
+            self.tab_buttons[tab_name] = button
+
+        # محتوای تب‌ها
+        self.tab_content = ctk.CTkFrame(
+            self,
+            fg_color=theme.WHITE,
+            corner_radius=0,
+        )
+
+        self.tab_content.pack(
+            fill="both",
+            expand=True,
+            padx=25,
+            pady=(5, 12),
+        )
+
+        self.tab_content.grid_rowconfigure(0, weight=1)
+        self.tab_content.grid_columnconfigure(0, weight=1)
+
+        # فریم‌های مستقل هر تب
+        self.tab_frames = {}
+
+        for tab_name in self.TABS:
+
+            frame = ctk.CTkFrame(
+                self.tab_content,
+                fg_color="transparent",
+            )
+
+            frame.grid(
+                row=0,
+                column=0,
+                sticky="nsew",
+            )
+
+            frame.grid_columnconfigure(0, weight=1)
+
+            self.tab_frames[tab_name] = frame
+
+        # ساخت محتوای تب‌ها
+        self._build_bismillah_tab()
+        self._build_document_info_tab()
+        self._build_academic_info_tab()
+        self._build_research_info_tab()
+
+        # فوتر
+        ctk.CTkFrame(
+            self,
+            height=1,
+            fg_color=theme.BORDER,
+        ).pack(
+            fill="x",
+            padx=25,
+        )
+
+        footer = ctk.CTkFrame(
+            self,
+            fg_color="transparent",
+            height=65,
+        )
+
+        footer.pack(
+            fill="x",
+            padx=25,
+            pady=(8, 12),
+        )
+
+        footer.pack_propagate(False)
+
+        # دکمه تمام‌عرض
+        self.apply_button = ctk.CTkButton(
+            footer,
+            text="اعمال تغییرات",
+            height=20,
+            corner_radius=9,
+            font=ctk.CTkFont(
+                family=theme.FONT_FAMILY,
+                size=15,
+                weight="bold",
+            ),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            state="normal",
+            command=self._apply_changes,
+        )
+
+        self.apply_button.pack(
+            fill="both",
+            expand=True,
+        )
+
+        self.show_tab(self.TABS[0])
+
+    def _build_bismillah_tab(self):
+
+        frame = self.tab_frames["بسم‌الله"]
+
+        frame.grid_columnconfigure(0, weight=1)
+        frame.grid_rowconfigure(0, weight=1)
+
+        # ناحیه اسکرول‌پذیر
+        scroll_frame = ctk.CTkScrollableFrame(
+            frame,
+            fg_color="transparent",
+            scrollbar_fg_color=theme.GRAY_LIGHT,
+            scrollbar_button_color="#C7C7D4",
+            scrollbar_button_hover_color=theme.PRIMARY,
+            corner_radius=0,
+        )
+
+        scroll_frame.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+
+        scroll_frame.grid_columnconfigure(0, weight=1)
+
+        # انتخاب قالب بسم‌الله
+        self.bismillah_template_select = FormSelect(
+            scroll_frame,
+            label="نوع قالب",
+            values=[
+                "قالب نوع اول",
+                "قالب نوع دوم",
+                "قالب نوع سوم",
+            ],
+            variable=self.bismillah_template,
+            width=600,
+            height=42,
+        )
+
+        self.bismillah_template_select.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+        )
+
+    def _build_document_info_tab(self):
+
+        frame = self.tab_frames["مشخصات سند"]
+
+        frame.grid_columnconfigure(0, weight=1)
+
+        # ناحیه اسکرول‌پذیر
+        scroll_frame = ctk.CTkScrollableFrame(
+            frame,
+            fg_color="transparent",
+            scrollbar_fg_color=theme.GRAY_LIGHT,
+            scrollbar_button_color="#C7C7D4",
+            scrollbar_button_hover_color=theme.PRIMARY,
+            corner_radius=0,
+        )
+
+        scroll_frame.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+
+        scroll_frame.grid_columnconfigure(0, weight=1)
+
+        # نام سند
+        self.document_name_field = FormEntry(
+            scroll_frame,
+            label="نام سند (ترجیحاً با حروف انگلیسی)",
+            width=600,
+            height=42,
+            placeholder_text="نام سند را وارد کنید...",
+            textvariable=self.document_name,
+            keyboard_language="en",
+            required=True,
+        )
+
+        self.document_name_field.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            pady=(0, 20),
+        )
+
+        # نوع قالب
+        self.document_template_select = FormSelect(
+            scroll_frame,
+            label="نوع قالب",
+            values=["قالب دانشگاهی"],
+            variable=self.document_template,
+            width=600,
+            height=42,
+        )
+
+        self.document_template_select.grid(
+            row=1,
+            column=0,
+            sticky="ew",
+            pady=(0, 20),
+        )
+
+        # نوع سند
+        self.document_type_select = FormSelect(
+            scroll_frame,
+            label="نوع سند",
+            values=[
+                "تحقیق درسی، موضوع ویژه و گزارش کارورزی",
+                "پروژه",
+                "پایان نامه",
+                "رساله",
+            ],
+            variable=self.document_type,
+            width=600,
+            height=42,
+        )
+
+        self.document_type_select.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+        )
+
+    def _build_academic_info_tab(self):
+
+        frame = self.tab_frames["مشخصات تحصیلی"]
+
+        frame.grid_columnconfigure(0, weight=1)
+        frame.grid_rowconfigure(0, weight=1)
+
+        # ناحیه اسکرول‌پذیر
+        scroll_frame = ctk.CTkScrollableFrame(
+            frame,
+            fg_color="transparent",
+            scrollbar_fg_color=theme.GRAY_LIGHT,
+            scrollbar_button_color="#C7C7D4",
+            scrollbar_button_hover_color=theme.PRIMARY,
+            corner_radius=0,
+        )
+
+        scroll_frame.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+
+        scroll_frame.grid_columnconfigure((0, 1), weight=1)
+
+        # دانشگاه
+        self.university_select = FormSelect(
+            scroll_frame,
+            label="",
+            values=[],
+            variable=self.university,
+            width=700,
+            height=42,
+            show_label=False,
+            placeholder_text="دانشگاه",
+        )
+
+        self.university_select.grid(
+            row=0,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            pady=(0, 10),
+        )
+
+        # دانشکده / واحد
+        self.faculty_select = FormSelect(
+            scroll_frame,
+            label="",
+            values=[],
+            variable=self.faculty,
+            width=700,
+            height=42,
+            show_label=False,
+            placeholder_text="دانشکده / واحد",
+        )
+
+        self.faculty_select.grid(
+            row=1,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            pady=(0, 10),
+        )
+
+        # گروه / بخش / مرکز آموزشی
+        self.department_select = FormSelect(
+            scroll_frame,
+            label="",
+            values=[],
+            variable=self.department,
+            width=700,
+            height=42,
+            show_label=False,
+            placeholder_text="گروه / بخش / مرکز آموزشی",
+        )
+
+        self.department_select.grid(
+            row=2,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            pady=(0, 10),
+        )
+
+        # مقطع تحصیلی
+        self.education_level_select = FormSelect(
+            scroll_frame,
+            label="",
+            values=[],
+            variable=self.education_level,
+            width=700,
+            height=42,
+            show_label=False,
+            placeholder_text="مقطع تحصیلی",
+        )
+
+        self.education_level_select.grid(
+            row=3,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            pady=(0, 10),
+        )
+
+        # رشته تحصیلی
+        self.major_english_field = FormEntry(
+            scroll_frame,
+            label="رشته تحصیلی (انگلیسی)",
+            width=340,
+            height=42,
+            textvariable=self.major_english,
+            keyboard_language="en",
+            required=True,
+        )
+
+        self.major_english_field.grid(
+            row=4,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+            pady=(0, 10),
+        )
+
+        self.major_field = FormEntry(
+            scroll_frame,
+            label="رشته تحصیلی",
+            width=340,
+            height=42,
+            textvariable=self.major,
+            keyboard_language="fa",
+            required=True,
+        )
+
+        self.major_field.grid(
+            row=4,
+            column=1,
+            sticky="ew",
+            padx=(6, 0),
+            pady=(0, 10),
+        )
+
+        # گرایش تحصیلی
+        self.specialization_english_field = FormEntry(
+            scroll_frame,
+            label="گرایش (انگلیسی - اختیاری)",
+            width=340,
+            height=42,
+            textvariable=self.specialization_english,
+            keyboard_language="en",
+            required=False,
+        )
+
+        self.specialization_english_field.grid(
+            row=5,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+        )
+
+        self.specialization_field = FormEntry(
+            scroll_frame,
+            label="گرایش (اختیاری)",
+            width=340,
+            height=42,
+            textvariable=self.specialization,
+            keyboard_language="fa",
+            required=False,
+        )
+
+        self.specialization_field.grid(
+            row=5,
+            column=1,
+            sticky="ew",
+            padx=(6, 0),
+        )
+
+    def _build_research_info_tab(self):
+
+        frame = self.tab_frames["مشخصات تحقیق"]
+
+        frame.grid_columnconfigure(0, weight=1)
+        frame.grid_rowconfigure(0, weight=1)
+
+        # ناحیه اسکرول‌پذیر
+        scroll_frame = ctk.CTkScrollableFrame(
+            frame,
+            fg_color="transparent",
+            scrollbar_fg_color=theme.GRAY_LIGHT,
+            scrollbar_button_color="#C7C7D4",
+            scrollbar_button_hover_color=theme.PRIMARY,
+            corner_radius=0,
+        )
+
+        scroll_frame.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+
+        scroll_frame.grid_columnconfigure((0, 1), weight=1)
+
+        # نام درس
+        self.course_field = FormEntry(
+            scroll_frame,
+            label="نام درس",
+            width=600,
+            height=42,
+            textvariable=self.course,
+            keyboard_language="fa",
+            required=True,
+        )
+
+        self.course_field.grid(
+            row=0,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            pady=(0, 16),
+        )
+
+        # عنوان فارسی
+        self.research_title_field = FormEntry(
+            scroll_frame,
+            label="عنوان تحقیق",
+            width=290,
+            height=42,
+            textvariable=self.document_title,
+            keyboard_language="fa",
+            required=True,
+        )
+
+        self.research_title_field.grid(
+            row=1,
+            column=1,
+            sticky="ew",
+            padx=(6, 0),
+            pady=(0, 16),
+        )
+
+        # عنوان انگلیسی
+        self.research_title_english_field = FormEntry(
+            scroll_frame,
+            label="عنوان تحقیق (انگلیسی)",
+            width=290,
+            height=42,
+            textvariable=self.title_english,
+            keyboard_language="en",
+            required=True,
+        )
+
+        self.research_title_english_field.grid(
+            row=1,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+            pady=(0, 16),
+        )
+
+        # نام نگارنده فارسی
+        self.author_name_field = FormEntry(
+            scroll_frame,
+            label="نام نگارنده",
+            width=290,
+            height=42,
+            textvariable=self.author_name,
+            keyboard_language="fa",
+            required=True,
+        )
+
+        self.author_name_field.grid(
+            row=2,
+            column=1,
+            sticky="ew",
+            padx=(6, 0),
+            pady=(0, 16),
+        )
+
+        # نام نگارنده انگلیسی
+        self.author_name_english_field = FormEntry(
+            scroll_frame,
+            label="نام نگارنده (انگلیسی)",
+            width=290,
+            height=42,
+            textvariable=self.author_name_english,
+            keyboard_language="en",
+            required=True,
+        )
+
+        self.author_name_english_field.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+            pady=(0, 16),
+        )
+
+        # استاد درس فارسی
+        self.instructor_field = FormEntry(
+            scroll_frame,
+            label="نام استاد درس",
+            width=290,
+            height=42,
+            textvariable=self.instructor,
+            keyboard_language="fa",
+            required=True,
+        )
+
+        self.instructor_field.grid(
+            row=3,
+            column=1,
+            sticky="ew",
+            padx=(6, 0),
+            pady=(0, 16),
+        )
+
+        # استاد درس انگلیسی
+        self.instructor_english_field = FormEntry(
+            scroll_frame,
+            label="نام استاد درس (انگلیسی)",
+            width=290,
+            height=42,
+            textvariable=self.instructor_english,
+            keyboard_language="en",
+            required=True,
+        )
+
+        self.instructor_english_field.grid(
+            row=3,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+            pady=(0, 16),
+        )
+
+        # تاریخ ارائه فارسی
+        self.presentation_date_field = FormEntry(
+            scroll_frame,
+            label="تاریخ ارائه(اختیاری)",
+            width=290,
+            height=42,
+            textvariable=self.presentation_date,
+            keyboard_language="fa",
+            required=False,
+        )
+
+        self.presentation_date_field.grid(
+            row=4,
+            column=1,
+            sticky="ew",
+            padx=(6, 0),
+        )
+
+        # تاریخ ارائه انگلیسی
+        self.presentation_date_english_field = FormEntry(
+            scroll_frame,
+            label="تاریخ ارائه (انگلیسی-اختیاری)",
+            width=290,
+            height=42,
+            textvariable=self.presentation_date_english,
+            keyboard_language="en",
+            required=False,
+        )
+
+        self.presentation_date_english_field.grid(
+            row=4,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+        )
+
+    def _validate_all_fields(self):
+
+        fields = [
+            # مشخصات سند
+            self.document_name_field,
+            # مشخصات تحصیلی
+            self.major_field,
+            self.major_english_field,
+            # مشخصات تحقیق
+            self.course_field,
+            self.research_title_field,
+            self.research_title_english_field,
+            self.author_name_field,
+            self.author_name_english_field,
+            self.instructor_field,
+            self.instructor_english_field,
+            self.presentation_date_field,
+            self.presentation_date_english_field,
+        ]
+
+        is_valid = True
+
+        for field in fields:
+            if not field.validate():
+                is_valid = False
+
+        return is_valid
+
+    def _apply_changes(self):
+
+        if not self._validate_all_fields():
+            return
+
+        # در مرحله بعد، ذخیره اطلاعات سند را اینجا پیاده‌سازی می‌کنیم.
+        return
+
+    # --------------------------------------------------
+    # مدیریت تب‌ها
+    # --------------------------------------------------
+
+    def show_tab(self, tab_name):
+
+        self.current_tab = tab_name
+
+        # تغییر ظاهر دکمه‌های تب
+        for name, button in self.tab_buttons.items():
+
+            if name == tab_name:
+                button.configure(
+                    fg_color=theme.PRIMARY,
+                    hover_color=theme.PRIMARY_HOVER,
+                    text_color=theme.WHITE,
+                    border_color=theme.PRIMARY,
+                )
+
+            else:
+                button.configure(
+                    fg_color=theme.WHITE,
+                    hover_color=theme.PRIMARY_LIGHT,
+                    text_color=theme.TEXT_LIGHT,
+                    border_color=theme.BORDER,
+                )
+
+        # مخفی کردن تمام تب‌ها
+        for frame in self.tab_frames.values():
+            frame.grid_remove()
+
+        # نمایش تب انتخاب‌شده
+        selected_frame = self.tab_frames[tab_name]
+        selected_frame.grid()
+        selected_frame.tkraise()
+
+    # --------------------------------------------------
+    # وسط‌چین کردن نسبت به Word
+    # --------------------------------------------------
+
+    def _center_on_word(self):
+
+        self.update_idletasks()
+
+        width = self.winfo_width()
+        height = self.winfo_height()
+
+        try:
+            word_hwnd = self.app.word_hwnd
+
+            if not word_hwnd or not win32gui.IsWindow(word_hwnd):
+                raise RuntimeError("پنجره Word در دسترس نیست.")
+
+            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
+
+            word_width = right - left
+            word_height = bottom - top
+
+            x = left + (word_width - width) // 2
+            y = top + (word_height - height) // 2
+
+        except Exception:
+
+            x = self.app.winfo_rootx() + (self.app.winfo_width() - width) // 2
+
+            y = self.app.winfo_rooty() + (self.app.winfo_height() - height) // 2
+
+        self.geometry(f"+{x}+{y}")
+
+    # --------------------------------------------------
+    # بستن مودال
+    # --------------------------------------------------
+
+    def close(self):
+
+        try:
+            self.grab_release()
+        except tk.TclError:
+            pass
+
+        self.destroy()
