@@ -54,16 +54,6 @@ class WordDocumentBuilder:
     WD_ORIENT_PORTRAIT = 0
     WD_FORMAT_DOCUMENT_DEFAULT = 16
 
-    PLACEHOLDER_TEXT = "Click or tap here to enter text."
-
-    def remove_placeholder_text(self):
-        rng = self.document.Content
-        rng.Find.ClearFormatting()
-        while rng.Find.Execute(self.PLACEHOLDER_TEXT):
-            rng.Delete()
-            rng = self.document.Range(rng.Start, self.document.Content.End)
-            rng.Find.ClearFormatting()
-
 
     def add_logo(self, image_path=None):
         """Insert Yazd University logo as an embedded image."""
@@ -192,7 +182,6 @@ class WordDocumentBuilder:
 
             page.HeaderDistance = cm(1.8)
             page.FooterDistance = cm(1.8)
-    
     def add_paragraph(
         self,
         text="",
@@ -207,24 +196,22 @@ class WordDocumentBuilder:
         # Find the end of the document, before its final paragraph mark
         end_position = self.document.Content.End - 1
 
-        insert_range = self.document.Range(
-            end_position,
-            end_position,
-        )
-        end_position = self.document.Content.End - 1
         # پاراگراف جدید را به Normal برگردان تا استایل قبلی به ارث نرسد
         self.document.Range(end_position, end_position).Paragraphs(1).Style = (
             self.document.Styles(-1)
         )
-        # Insert text without replacing existing document content
+
+        insert_range = self.document.Range(end_position, end_position)
         insert_range.InsertAfter(text)
+
+        # بازهٔ دقیق متن را ذخیره کن (بدون علامت پایان پاراگراف)
+        self.last_text_range = (end_position, end_position + len(text))
 
         # Get the newly inserted paragraph
         paragraph_range = self.document.Range(
             end_position,
             end_position + len(text),
         )
-
         paragraph = paragraph_range.Paragraphs(1)
 
         # Paragraph formatting
@@ -244,7 +231,6 @@ class WordDocumentBuilder:
         paragraph.Range.InsertParagraphAfter()
 
         return paragraph
-
     def save(self, output_path):
         """Save the document as a standard DOCX file."""
         if self.document is None:
@@ -258,21 +244,18 @@ class WordDocumentBuilder:
             output_path.name,
         )
 
-        self.remove_placeholder_text()
-
         for toc in self.document.TablesOfContents:
             toc.Update()
+        for tof in self.document.TablesOfFigures:
+            tof.Update()
 
-        self.remove_placeholder_text()
-        
         self.document.SaveAs2(
             str(output_path.resolve()),
             FileFormat=self.WD_FORMAT_DOCUMENT_DEFAULT,
         )
-        
+
         self.engine.doc = self.document
         return output_path
-
     def close(self):
         """Close Word and release COM resources."""
         if self.document is not None:

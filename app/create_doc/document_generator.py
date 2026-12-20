@@ -1010,7 +1010,15 @@ class DocumentGenerator:
                 if cc.ShowingPlaceholderText:
                     print(cc.Tag, cc.Title, repr(cc.Range.Text))
             # --- پایان debug ---
-
+            
+            doc = self.builder.document
+            count = doc.Paragraphs.Count
+            for i in range(1, count + 1):
+                p = doc.Paragraphs(i)
+                text = p.Range.Text
+                if text.startswith("فصل") or text.startswith("هدف از فصل"):
+                    print(repr(text[:30]), p.Style.NameLocal, p.OutlineLevel)
+            
             self.builder.save(output_path)
 
         except Exception:

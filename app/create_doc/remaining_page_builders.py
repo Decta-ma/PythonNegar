@@ -65,8 +65,9 @@ class RemainingPageBuilders:
 
     @staticmethod
     def _apply_style(paragraph, builder, style_id):
-        """اعمال استایل داخلی Word با شناسهٔ عددی. خطا را بالا می‌دهیم."""
-        paragraph.Style = builder.document.Styles(style_id)
+        """Apply a built-in Word style by its numeric ID. Errors are raised."""
+        style = builder.document.Styles(style_id)
+        paragraph.Range.Style = style
 
     def _add_page_heading(
         self,
@@ -131,11 +132,8 @@ class RemainingPageBuilders:
         title,
         control_type=0,
     ):
-        """Wrap an existing paragraph or inline picture in a content control."""
+        """Wrap the text of the last added paragraph in a content control."""
 
-        target_range = paragraph.Range.Duplicate
-
-        # Picture controls must contain only one inline image.
         if control_type == 2:  # wdContentControlPicture
             inline_shapes = paragraph.Range.InlineShapes
 
@@ -145,6 +143,11 @@ class RemainingPageBuilders:
                 )
 
             target_range = inline_shapes(1).Range.Duplicate
+        else:
+            start, end = builder.last_text_range
+            if end <= start:
+                raise RuntimeError("Empty paragraph for: {}".format(tag))
+            target_range = builder.document.Range(start, end)
 
         control = builder.document.ContentControls.Add(
             control_type,
@@ -155,6 +158,7 @@ class RemainingPageBuilders:
         control.Title = title
 
         return control
+    
     def _add_controlled_paragraph(
         self,
         builder,
@@ -177,7 +181,7 @@ class RemainingPageBuilders:
         )
         self._add_content_control(builder, paragraph, tag, title)
         return paragraph
-
+    
     @staticmethod
     def _add_word_field(builder, instruction):
         """Insert a native Word field at the end of the document."""
