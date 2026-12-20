@@ -4,9 +4,9 @@
 import customtkinter as ctk
 
 from .base_step import BaseStep
-from .step_2_document_info import DOCUMENT_TYPES
+from .step_2_document_info import DOCUMENT_TYPES, DOCUMENT_TYPE_MAP
 from .... import theme
-
+from ....create_doc.page_resolver import PageResolver
 
 class ConfirmationStep(BaseStep):
     """نمایش خلاصه اطلاعات برای تأیید نهایی کاربر."""
@@ -60,8 +60,29 @@ class ConfirmationStep(BaseStep):
         )
 
         self.scroll_frame.grid_columnconfigure((0, 1), weight=1)
+        document_type = DOCUMENT_TYPE_MAP[
+            self.wizard.document_type.get()
+        ]
 
-        # مشخصات سند
+        optional_pages = PageResolver(
+            document_type
+        ).get_optional_pages()
+
+        previous_optional_vars = getattr(
+            self.wizard,
+            "optional_page_vars",
+            {},
+        )
+
+        legacy_optional_vars = {
+            "Dedication": self.wizard.include_dedication,
+            "Acknowledgment": self.wizard.include_acknowledgment,
+            "Preface": self.wizard.include_preface,
+        }
+
+        self.wizard.optional_page_vars = {}
+
+                # مشخصات سند
         self._build_section(
             self.scroll_frame,
             "مشخصات سند",
@@ -166,54 +187,67 @@ class ConfirmationStep(BaseStep):
             pady=(0, 2),
         )
 
-        self.dedication_checkbox = ctk.CTkCheckBox(
+        # Optional pages
+        self.optional_pages_frame = ctk.CTkFrame(
             self.bottom_frame,
-            text="افزودن صفحه تقدیم‌نامه",
-            variable=self.wizard.include_dedication,
-            font=(theme.FONT_FAMILY, 12),
-            text_color=theme.TEXT_LIGHT,
-            fg_color=theme.PRIMARY,
-            hover_color=theme.PRIMARY_HOVER,
+            fg_color="transparent",
         )
-        self.dedication_checkbox.grid(
+
+        self.optional_pages_frame.grid(
             row=2,
             column=0,
-            sticky="e",
+            sticky="ew",
             pady=(8, 3),
         )
 
-        self.acknowledgment_checkbox = ctk.CTkCheckBox(
-            self.bottom_frame,
-            text="افزودن صفحه سپاس و قدردانی",
-            variable=self.wizard.include_acknowledgment,
-            font=(theme.FONT_FAMILY, 12),
-            text_color=theme.TEXT_LIGHT,
-            fg_color=theme.PRIMARY,
-            hover_color=theme.PRIMARY_HOVER,
-        )
-        self.acknowledgment_checkbox.grid(
-            row=3,
-            column=0,
-            sticky="e",
-            pady=(3, 3),
+        self.optional_pages_frame.grid_columnconfigure(0, weight=1)
+
+        optional_title = ctk.CTkLabel(
+            self.optional_pages_frame,
+            text="صفحات اختیاری",
+            font=(theme.FONT_FAMILY, 13, "bold"),
+            text_color=theme.PRIMARY,
+            anchor="e",
         )
 
-        self.preface_checkbox = ctk.CTkCheckBox(
-            self.bottom_frame,
-            text="افزودن صفحه پیشگفتار",
-            variable=self.wizard.include_preface,
-            font=(theme.FONT_FAMILY, 12),
-            text_color=theme.TEXT_LIGHT,
-            fg_color=theme.PRIMARY,
-            hover_color=theme.PRIMARY_HOVER,
-        )
-        self.preface_checkbox.grid(
-            row=4,
+        optional_title.grid(
+            row=0,
             column=0,
-            sticky="e",
-            pady=(3, 3),
+            sticky="ew",
+            pady=(0, 5),
         )
 
+        for index, page in enumerate(optional_pages, start=1):
+
+            variable = legacy_optional_vars.get(page.page_id)
+
+            if variable is None:
+                variable = previous_optional_vars.get(page.page_id)
+
+            if variable is None:
+                variable = ctk.BooleanVar(
+                    master=self.wizard,
+                    value=False,
+                )
+
+            self.wizard.optional_page_vars[page.page_id] = variable
+
+            checkbox = ctk.CTkCheckBox(
+                self.optional_pages_frame,
+                text="افزودن صفحه {}".format(page.title),
+                variable=variable,
+                font=(theme.FONT_FAMILY, 12),
+                text_color=theme.TEXT_LIGHT,
+                fg_color=theme.PRIMARY,
+                hover_color=theme.PRIMARY_HOVER,
+            )
+
+            checkbox.grid(
+                row=index,
+                column=0,
+                sticky="e",
+                pady=3,
+            )
         self._update_next_button()
 
     def _build_section(

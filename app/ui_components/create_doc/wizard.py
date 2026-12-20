@@ -120,11 +120,18 @@ class CreateDocWizard(ctk.CTkToplevel):
         data["include_dedication"] = self.include_dedication.get()
         data["include_acknowledgment"] = self.include_acknowledgment.get()
 
+        data["selected_optional_pages"] = [
+            page_id
+            for page_id, variable in self.optional_page_vars.items()
+            if variable.get()
+        ]
+
         return data
 
     def __init__(self, app):
         super().__init__(app)
 
+        self.optional_page_vars = {}
         self.include_preface = ctk.BooleanVar(value=False)
         self.include_dedication = ctk.BooleanVar(value=False)
         self.app = app

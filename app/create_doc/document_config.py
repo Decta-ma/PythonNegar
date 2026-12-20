@@ -148,7 +148,6 @@ PAGE_CATALOG = (
     ),
     PageDefinition(
         "Glossary", 26, "واژه‌نامه", "17_Glossary.docx",
-        disabled=True,
     ),
     PageDefinition(
         "Sources", 27, "منابع و مآخذ", "18_Sources.docx",

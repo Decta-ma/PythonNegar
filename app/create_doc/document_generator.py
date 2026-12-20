@@ -7,7 +7,7 @@ from .word_builder import WordDocumentBuilder
 from .page_resolver import resolve_document_pages
 from ..yazd.constants import DOCUMENT_TYPE_MENU_FA, DocumentType
 from .page_dispatcher import PageDispatcher
-
+from .remaining_page_builders import RemainingPageBuilders
 
 OUTPUT_DIR = (
     Path.home()
@@ -881,6 +881,11 @@ class DocumentGenerator:
 
         dispatcher = PageDispatcher(self.builder)
 
+        remaining_builders = RemainingPageBuilders()
+
+        for page_id, handler in remaining_builders.handlers().items():
+            dispatcher.register(page_id, handler)
+
         dispatcher.register(
             "Preface",
             self._add_preface,
@@ -959,48 +964,27 @@ class DocumentGenerator:
                 self.page_plan["initial_pages"]
             )
 
-            # Optional Dedication page
-            if data.get("include_dedication", False):
-                dedication_page = next(
-                    (
-                        page
-                        for page in self.page_plan["optional_pages"]
-                        if page.page_id == "Dedication"
-                    ),
-                    None,
-                )
+            selected_optional_ids = set(
+                data.get("selected_optional_pages", []) or []
+            )
 
-                if dedication_page is not None:
-                    pages_to_generate.append(dedication_page)
+            # Backward compatibility with the three existing checkboxes.
+            legacy_optional_flags = {
+                "Dedication": data.get("include_dedication", False),
+                "Acknowledgment": data.get("include_acknowledgment", False),
+                "Preface": data.get("include_preface", False),
+            }
 
-            # Optional Acknowledgment page
-            if data.get("include_acknowledgment", False):
-                acknowledgment_page = next(
-                    (
-                        page
-                        for page in self.page_plan["optional_pages"]
-                        if page.page_id == "Acknowledgment"
-                    ),
-                    None,
-                )
+            for page in self.page_plan["optional_pages"]:
+                if (
+                    page.page_id in selected_optional_ids
+                    or legacy_optional_flags.get(page.page_id, False)
+                ):
+                    pages_to_generate.append(page)
 
-                if acknowledgment_page is not None:
-                    pages_to_generate.append(acknowledgment_page)
-
-            # Optional Preface page
-            if data.get("include_preface", False):
-                preface_page = next(
-                    (
-                        page
-                        for page in self.page_plan["optional_pages"]
-                        if page.page_id == "Preface"
-                    ),
-                    None,
-                )
-
-                if preface_page is not None:
-                    pages_to_generate.append(preface_page)
-
+            pages_to_generate.sort(
+                key=lambda page: page.order
+            )
             # Preserve the original page order
             pages_to_generate.sort(
                 key=lambda page: page.order
@@ -1016,6 +1000,11 @@ class DocumentGenerator:
                 implemented_pages,
                 data,
             )
+            try:
+                self.builder.document.Fields.Update()
+            except Exception:
+                pass
+
             self.builder.save(output_path)
 
         except Exception:
