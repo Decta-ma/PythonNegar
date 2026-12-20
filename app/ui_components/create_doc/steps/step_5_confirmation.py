@@ -122,7 +122,7 @@ class ConfirmationStep(BaseStep):
 
         # بخش پایینی؛ خارج از کارت‌های اطلاعات
         self.bottom_frame = ctk.CTkFrame(
-            self,
+            self.scroll_frame,
             fg_color="transparent",
         )
         self.bottom_frame.grid(

@@ -1,5 +1,6 @@
 """Wizard ساخت سند جدید."""
 
+import traceback
 from .steps.step_6_generation import GenerationStep
 from ...create_doc.document_generator import DocumentGenerator
 from tkinter import messagebox
@@ -44,6 +45,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             output_path = generator.generate(data)
 
         except Exception as error:
+            traceback.print_exc()
             try:
                 if self.winfo_exists():
                     messagebox.showerror(

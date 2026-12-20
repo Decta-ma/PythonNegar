@@ -794,9 +794,6 @@ class DocumentGenerator:
 
         document = builder.document
 
-        # Start on a new page.
-        end = document.Content.End - 1
-        document.Range(end, end).InsertBreak(7)
 
         # Original page heading.
         heading = builder.add_paragraph(
@@ -807,6 +804,7 @@ class DocumentGenerator:
             alignment=2,
         )
         heading.Format.LeftIndent = 198.35
+        heading.Format.PageBreakBefore = True
 
         # Editable placeholder.
         placeholder_text = (
@@ -820,13 +818,9 @@ class DocumentGenerator:
             alignment=2,
         )
         paragraph.Format.LeftIndent = 198.35
+        paragraph.Format.PageBreakBefore = False
 
-        # Create the target Content Control.
-        start = paragraph.Range.Start
-        target_range = document.Range(
-            start,
-            start + len(placeholder_text),
-        )
+        target_range = paragraph.Range.Duplicate
 
         content_control = document.ContentControls.Add(
             0,
@@ -870,11 +864,8 @@ class DocumentGenerator:
         )
 
         # Mark the placeholder so the dedication dialog can find it.
-        start = placeholder.Range.Start
-        target_range = document.Range(
-            start,
-            start + len(placeholder_text),
-        )
+        target_range = placeholder.Range.Duplicate
+        # target_range.End = target_range.End - 1
 
         content_control = document.ContentControls.Add(
             0,
