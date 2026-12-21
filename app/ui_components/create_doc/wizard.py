@@ -545,6 +545,35 @@ class CreateDocWizard(ctk.CTkToplevel):
 
             self.current_step_frame.build()
 
+            if self.current_step in (1, 2, 3):
+                self.after(100, self._focus_first_entry)
+
+    def _focus_first_entry(self):
+        """فوکوس خودکار روی اولین FormEntry مرحله فعلی."""
+
+        def find_first_entry(parent):
+            for widget in parent.winfo_children():
+
+                if hasattr(widget, "entry") and callable(
+                    getattr(widget, "focus", None)
+                ):
+                    return widget
+
+                result = find_first_entry(widget)
+
+                if result is not None:
+                    return result
+
+            return None
+
+        if self.current_step_frame is None:
+            return
+
+        first_entry = find_first_entry(self.current_step_frame)
+
+        if first_entry is not None:
+            first_entry.focus()
+
     # --------------------------------------------------
     # جابه‌جایی بین مراحل
     # --------------------------------------------------
