@@ -1,0 +1,388 @@
+{
+  "page_id": "EnglishIdentity",
+  "order": 28,
+  "source_file": "19_EnglishIdentity.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "image",
+          "file": "image1.png",
+          "exists": true
+        }
+      ],
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Icon_University"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "University",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_University_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_University_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Branch",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Branch_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Branch_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Type",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Type_En"
+        },
+        {
+          "type": "text",
+          "text": " Submitted in Partial Fulfillment of the Requirements for the ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "Degree of ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "Degree",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_AcademicDegree_En"
+        },
+        {
+          "type": "text",
+          "text": " in ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "Field ",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_FieldOfStudy_En"
+        },
+        {
+          "type": "text",
+          "text": "o",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_FieldOfStudy_En"
+        },
+        {
+          "type": "text",
+          "text": "f Study",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_FieldOfStudy_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Type_En",
+        "_field_AcademicDegree_En",
+        "_field_FieldOfStudy_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Title",
+          "size": 15.0,
+          "tag": "_field_Title_Title_En"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "size": 15.0,
+          "tag": "_field_Title_Title_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Title_Title_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Title",
+          "bold": true,
+          "size": 18.0,
+          "tag": "_field_Title_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Title_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Supervisor:",
+          "size": 15.0,
+          "tag": "_field_Supervisor_Title_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Supervisor_Title_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Supervisor",
+          "bold": true,
+          "size": 18.0,
+          "tag": "_field_Supervisor_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Supervisor_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Advisor:",
+          "size": 15.0,
+          "tag": "_field_Advisor_Title_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Advisor_Title_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Advisor",
+          "bold": true,
+          "size": 18.0,
+          "tag": "_field_Advisor_En"
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "bold": true,
+          "size": 18.0,
+          "tag": "_field_Advisor_En"
+        },
+        {
+          "type": "text",
+          "text": "(Optional)",
+          "bold": true,
+          "size": 18.0,
+          "tag": "_field_Advisor_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Advisor_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "By:",
+          "size": 15.0,
+          "tag": "_field_Author_Title_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Author_Title_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Author",
+          "bold": true,
+          "size": 18.0,
+          "tag": "_field_Author_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Author_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Defense Date",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_DefenseDate_En"
+        }
+      ],
+      "align": "center",
+      "rtl": true,
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_DefenseDate_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "rtl": true,
+      "space_before": 5.0,
+      "space_after": 5.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "rtl": true,
+      "space_before": 5.0,
+      "space_after": 5.0
+    }
+  ]
+}

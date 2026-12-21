@@ -1,0 +1,511 @@
+{
+  "page_id": "Chapter5",
+  "order": 19,
+  "source_file": "15_Chapter5.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "پنجم",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "نت",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "جه",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": " گ",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ر",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": " و پ",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "شنهادها",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter5_Title"
+        }
+      ],
+      "style": "Title",
+      "controls": [
+        "_field_Chapter5_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل پنجم: ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "نت",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "جه",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": " گ",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ر",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": " و پ",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        },
+        {
+          "type": "text",
+          "text": "شنهادها",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter5_Title"
+        }
+      ],
+      "style": "Heading1",
+      "controls": [
+        "_field_Hidden_Chapter5_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مقدمه"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "ارائه‌ي خلاصه‌اي از يافته‌هاي تحقيق جاري است. اين فصل مي‌تواند حاوي يک مقدمه شامل مروري اجمالي بر مراحل انجام تحقيق باشد (حدود يک صفحه). مطالب پاراگراف‌بندي شود و هر پاراگراف به يك موضوع مستقل اختصاص يابد. فقط به ارائه‌ي يافته‌ها و دست‌آوردها بسنده شود و از تعميم بي‌مورد نتايج خودداري شود. از ارائه‌ي جداول و نمودارها اجتناب شود. از ارائه‌ي عناوين كلي در حوزه‌ي تحقيق و پيشنهاد تحقيقات آتي خودداري شود و كاملاً در چارچوب و زمينه‌ي مربوط به تحقيق جاري باشد. اين فصل حدود 5 صفحه است."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "بحث و جمع‌بندی"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "خلاصه‌اي از تمام يافته‌ها و دست‌آوردهاي تحقيق جاري است."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "پیشنهاد‌ها"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "هدف بررس"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": " و اشاره به پ"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "شنهادها"
+        },
+        {
+          "type": "text",
+          "text": "یی"
+        },
+        {
+          "type": "text",
+          "text": " است که از انجام ا"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ن"
+        },
+        {
+          "type": "text",
+          "text": " پا"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ان"
+        },
+        {
+          "type": "text",
+          "text": "¬",
+          "font": "Cambria"
+        },
+        {
+          "type": "text",
+          "text": "نامه"
+        },
+        {
+          "type": "text",
+          "text": " و نتا"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ج"
+        },
+        {
+          "type": "text",
+          "text": " به دست آمده در آن، حاصل شده باشد (پ"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "شنهادها"
+        },
+        {
+          "type": "text",
+          "text": "یی"
+        },
+        {
+          "type": "text",
+          "text": " که قبل از انجام ا"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ن"
+        },
+        {
+          "type": "text",
+          "text": " پا"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ان"
+        },
+        {
+          "type": "text",
+          "text": "¬",
+          "font": "Cambria"
+        },
+        {
+          "type": "text",
+          "text": "نامه"
+        },
+        {
+          "type": "text",
+          "text": " هم قابل طرح بوده، "
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ا"
+        },
+        {
+          "type": "text",
+          "text": " پ"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "شنهادها"
+        },
+        {
+          "type": "text",
+          "text": "یی"
+        },
+        {
+          "type": "text",
+          "text": " که به راحت"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": " در ط"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": " هم"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ن"
+        },
+        {
+          "type": "text",
+          "text": " تحق"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ق"
+        },
+        {
+          "type": "text",
+          "text": " قابل چک کردن بوده، پ"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "شنهادها"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": " چندان مناسب"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": " ن"
+        },
+        {
+          "type": "text",
+          "text": "ی"
+        },
+        {
+          "type": "text",
+          "text": "ست)."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "style": "BodyText"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "page_id": "ResearchEthics",
+  "order": 5,
+  "source_file": "5_ResearchEthics.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "image",
+          "file": "image1.png",
+          "exists": true
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Icon_University"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "به نام خدا",
+          "bold": true,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "منشور اخلاق پژوهش",
+          "bold": true,
+          "size": 20.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "با یاری از خداوند سبحان و اعتقاد به این که عالم محضر خداستو همواره ناظر بر اعمال انسان و به منظور پاس داشت مقام دانش و پژوهش و نظر به اهمیت جایگاه دانشگاه در اعتلای",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        },
+        {
+          "type": "text",
+          "text": " فرهنگ و تمدن بشری، ما دانشجویان و اعضا هیأت علمی واحدهای دانشگاه آزاد اسلامی متعهد میگردیم اصول زیر را در انجام فعالیت های پژوهشی مد نظر قرار داده و از آن تخطی نکنیم:",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۱-اصل حقیقت جویی: تلاش در راستای پی جویی حقیقت و وفاداری به آن و دوری از هرگونه پنهان سازی حقیقت.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۲-اصل رعایت حقوق: التزام به رعایت کامل حقوق پژوهشگران و پژوهیدگان (انسان، حیوان و نبات) و سایر صاحبان حق.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۳-اصل مالکیت مادی و معنوی: تعهد به رعایت کامل حقوق مادی و معنوی دانشگاه و کلیه همکاران پژوهش.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۴-اصل منافع مالی: تعهد به رعایت مصالح ملی و در نظر داشتن پیشبرد و توسعه کشور در کلیه مراحل پژوهش.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۵-اصل رعایت انصاف و امانت: تعهد به اجتناب از هرگونه جانب داری غیر علمی و حفاظت از اموال، تجهیزات و منابع در اختیار.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۶-اصل رازداری: تعهد به صیانت از اسرار و اطلاعات محرمانه افراد، سازمان‌ها و کشور و کلیه",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        },
+        {
+          "type": "text",
+          "text": " افراد و نهادهای مرتبط با تحقیق.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۷-اصل احترام: تعهد به رعایت حریم ها و حرمت ها در انجام تحقیقات و رعایت جانب نقد و خودداری از هرگونه حرمت شکنی.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۸-اصل ترویج:تعهد به رواج دانش و اشاعه نتایج تحقیقات و انتقال آن به همکاران علمی و دانشجویان به غیر از مواردی که منع قانونی دارد.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "۹-اصل برائت: التزام به برائت جویی از هرگونه رفتار غیر حرفه ای و اعلام موضع نسبت به کسانی که حوزه علم و پژوهش را به شائبه های غیر علمی می آلایند.",
+          "size": 11.0,
+          "font": "IranNastaliq"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 0.0,
+      "space_after": 0.0
+    }
+  ]
+}

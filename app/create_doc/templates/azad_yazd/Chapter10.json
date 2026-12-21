@@ -1,0 +1,156 @@
+{
+  "page_id": "Chapter10",
+  "order": 24,
+  "source_file": "15_Chapter10.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 5.0,
+      "space_after": 5.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "tag": "_field_Chapter10_Title"
+        },
+        {
+          "type": "text",
+          "text": "دهم",
+          "tag": "_field_Chapter10_Title"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "tag": "_field_Chapter10_Title"
+        },
+        {
+          "type": "text",
+          "text": "عنوان را وارد کنید",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter10_Title"
+        }
+      ],
+      "style": "Title",
+      "controls": [
+        "_field_Chapter10_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter10_Title"
+        },
+        {
+          "type": "text",
+          "text": "دهم",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter10_Title"
+        },
+        {
+          "type": "text",
+          "text": ": ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter10_Title"
+        },
+        {
+          "type": "text",
+          "text": "عنوان را وارد کنید",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter10_Title"
+        }
+      ],
+      "style": "Heading1",
+      "controls": [
+        "_field_Hidden_Chapter10_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مقدمه"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "هدف از فصل مقدمه، بیان "
+        },
+        {
+          "type": "text",
+          "text": "مسئله"
+        },
+        {
+          "type": "text",
+          "text": "، ضرورت انجام "
+        },
+        {
+          "type": "text",
+          "text": "مسئله"
+        },
+        {
+          "type": "text",
+          "text": "، شرح مختصری از موضوع تحقيق و اهميت آن و اشاره به محتوای فصل"
+        },
+        {
+          "type": "text",
+          "text": "‌"
+        },
+        {
+          "type": "text",
+          "text": "های بعدی است."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "style": "BodyText"
+    }
+  ]
+}

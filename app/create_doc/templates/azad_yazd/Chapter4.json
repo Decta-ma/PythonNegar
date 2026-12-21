@@ -1,0 +1,223 @@
+{
+  "page_id": "Chapter4",
+  "order": 18,
+  "source_file": "15_Chapter4.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "چهارم",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "تجز",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ه",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": " و تحل",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ل",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": " و ",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "بیان نتایج حاصل از تحقیق",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter4_Title"
+        }
+      ],
+      "style": "Title",
+      "controls": [
+        "_field_Chapter4_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل چهارم: ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "تجز",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ه",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": " و تحل",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "ل",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": " و ",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        },
+        {
+          "type": "text",
+          "text": "بیان نتایج حاصل از تحقیق",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter4_Title"
+        }
+      ],
+      "style": "Heading1",
+      "controls": [
+        "_field_Hidden_Chapter4_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مقدمه"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "ارائه‌ي داده‌ها، نتايج و تحليل و تفسير آنها در فصل چهارم ارائه مي‌شود. تفاوت، تضاد يا تطابق بين نتايج تحقيق با نتايج ديگر محققان بايد ذكر شود. تفسير و تحليل نتايج نبايد بر اساس حدس و گمان باشد، بلكه بايد برمبناي نتايج عملي استخراج‌شده از تحقيق و يا استناد به تحقيقات ديگران باشد. در ارائه‌ي نتايج با توجه به راهنماي كلي نگارش فصل ها، تا حد امكان تركيبي از نمودار و جدول استفاده شود. با توجه به حجم و ماهيت تحقيق و با صلاحديد استاد راهنما، اين فصل مي‌تواند تحت عنواني ديگر بيايد يا به دو فصل جداگانه با عناوين مناسب، تفكيك شود. در صورتي که حجم داده‌ها زياد باشد، بهتر است به صورت نمودار يا در قالب ضميمه ارائه نشده و فقط نمونه‌ها در متن آورده شود. اين فصل فقط بايد به جمع‌بندي دست‌آوردهاي فصل‌هاي چهارم و پنجم محدود و از ذكر موارد جديد در آن خودداري شود. در عنوان اين فصل، به جاي کلمه‌ي «تفسير» مي‌توان از واژگان «بحث» و «تحليل» هم استفاده کرد. اين فصل حدود 40 صفحه است."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "style": "BodyText"
+    }
+  ]
+}

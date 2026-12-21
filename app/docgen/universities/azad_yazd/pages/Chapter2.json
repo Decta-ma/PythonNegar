@@ -1,0 +1,233 @@
+{
+  "page_id": "Chapter2",
+  "order": 16,
+  "source_file": "15_Chapter2.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "دوم",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "مرور",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": " بر ",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "تحقیقات ",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "انجام شده",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter2_Title"
+        }
+      ],
+      "style": "Title",
+      "controls": [
+        "_field_Chapter2_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل دوم: ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "مرور",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": " بر ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "تحقیقات ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter2_Title"
+        },
+        {
+          "type": "text",
+          "text": "انجام شده",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter2_Title"
+        }
+      ],
+      "style": "Heading1",
+      "controls": [
+        "_field_Hidden_Chapter2_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مقدمه"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "هدف از فصل مقدمه، بیان "
+        },
+        {
+          "type": "text",
+          "text": "مسئله"
+        },
+        {
+          "type": "text",
+          "text": "، ضرورت انجام "
+        },
+        {
+          "type": "text",
+          "text": "مسئله"
+        },
+        {
+          "type": "text",
+          "text": "، شرح مختصری از موضوع تحقيق و اهميت آن و اشاره به محتوای فصل"
+        },
+        {
+          "type": "text",
+          "text": "های بعدی است."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مروری بر ادبیات موضوع"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "ارائه‌ي تمام نتايج به دست آمده توسط ديگر محققان در چند سال اخير در دنيا، همراه با ذكر مراجع است (حدود 20 صفحه)."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "نتیجه‌گیری"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "در نتيجه‌گيري آخر فصل، با توجه به بررسي انجام‌شده بر روي مراجع تحقيق، افق‌هاي تازه‌اي كه پيش‌روست يا خلأهاي تحقيقاتي بيان مي‌شود."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "style": "BodyText"
+    }
+  ]
+}

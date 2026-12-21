@@ -1,0 +1,69 @@
+{
+  "page_id": "Dedication",
+  "order": 8,
+  "source_file": "8_Dedication.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "تقد",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": "م",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": " به:",
+          "size": 16.0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "متن تقد",
+          "tag": "_field_Dedication_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "tag": "_field_Dedication_Fa"
+        },
+        {
+          "type": "text",
+          "text": "م",
+          "tag": "_field_Dedication_Fa"
+        },
+        {
+          "type": "text",
+          "text": " خود را اینجا وارد کنید.",
+          "tag": "_field_Dedication_Fa"
+        }
+      ],
+      "controls": [
+        "_field_Dedication_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "page_id": "Abbreviations",
+  "order": 13,
+  "source_file": "13_Abbreviations.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فهرست نمادهای اختصاري و اختصارات",
+          "bold": true,
+          "size": 13.0
+        }
+      ],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "محل درج لیست نماد های اختصاری"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 0.0,
+      "space_after": 0.0
+    }
+  ]
+}

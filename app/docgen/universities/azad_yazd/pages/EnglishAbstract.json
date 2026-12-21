@@ -1,0 +1,65 @@
+{
+  "page_id": "EnglishAbstract",
+  "order": 27,
+  "source_file": "18_EnglishAbstract.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Abstract"
+        }
+      ],
+      "rtl": true,
+      "style": "Heading1"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "In the text of the abstract, references to sources and references to tables and charts should be avoided. If there is a need to introduce the research area and its theoretical foundations, it should be presented in the first paragraph of the abstract at most. It is enough to present only the research method and the final and central results and avoid the presentation of topics and general results. The words or phrases that are explained in this section must be completely central and related to the topic of the research.",
+          "tag": "_field_Abstract_En"
+        }
+      ],
+      "align": "left",
+      "rtl": true,
+      "controls": [
+        "_field_Abstract_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "Keywords:",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": " "
+        },
+        {
+          "type": "text",
+          "text": "The number of key words or phrases should be at least three words and at most five words or phrases.",
+          "tag": "_field_Keywords_En"
+        }
+      ],
+      "rtl": true,
+      "style": "BodyText",
+      "controls": [
+        "_field_Keywords_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "rtl": true,
+      "style": "BodyText"
+    }
+  ]
+}

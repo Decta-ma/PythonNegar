@@ -1,0 +1,54 @@
+{
+  "page_id": "Acknowledgment",
+  "order": 7,
+  "source_file": "7_Acknowledgment.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "سپاس و قدردان",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "size": 16.0
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "متن ",
+          "tag": "_field_Acknowledgment_Fa"
+        },
+        {
+          "type": "text",
+          "text": "سپاس و قدردانی خود را اینجا وارد کنید.",
+          "tag": "_field_Acknowledgment_Fa"
+        }
+      ],
+      "controls": [
+        "_field_Acknowledgment_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    }
+  ]
+}

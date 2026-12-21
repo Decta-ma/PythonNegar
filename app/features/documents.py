@@ -30,14 +30,16 @@ placeholder(
 def create_yazd_doc(app):
     app.create_doc_action()
 
-placeholder(
+@card(
     TAB,
     "آزادنگار",
     "ساخت اسناد دانشگاه آزاد اسلامی",
     order=12,
-    visible=True,
     icon="graduation-cap",
 )
+def create_azad_doc(app):
+    from app.docgen.azad_action import create_azad_test_document
+    create_azad_test_document(app)
 
 @card(
     TAB,

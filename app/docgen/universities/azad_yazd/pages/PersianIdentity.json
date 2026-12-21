@@ -1,0 +1,400 @@
+{
+  "page_id": "PersianIdentity",
+  "order": 2,
+  "source_file": "2_PersianIdentity.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "image",
+          "file": "image1.png",
+          "exists": true
+        }
+      ],
+      "align": "right",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Icon_University"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "دانشگاه",
+          "bold": true,
+          "size": 20.0,
+          "tag": "_field_University_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_University_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "واحد",
+          "bold": true,
+          "size": 19.0,
+          "tag": "_field_Branch_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Branch_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "نوع سند",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_Type_Fa"
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": "مقطع",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_AcademicDegree_Fa"
+        },
+        {
+          "type": "text",
+          "text": " رشته ",
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": "رشته تحص",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ل",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": " (",
+          "bold": true,
+          "size": 16.0
+        },
+        {
+          "type": "text",
+          "text": "Degree",
+          "bold": true,
+          "size": 16.0,
+          "tag": "_field_AcademicDegree_En"
+        },
+        {
+          "type": "text",
+          "text": ")",
+          "bold": true,
+          "size": 16.0
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Type_Fa",
+        "_field_AcademicDegree_Fa",
+        "_field_FieldOfStudy_Fa",
+        "_field_AcademicDegree_En"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "گرایش:",
+          "size": 16.0,
+          "tag": "_field_AreaOfStudy_Title_Fa"
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "‌",
+          "size": 16.0,
+          "tag": "_field_AreaOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "گرایش",
+          "size": 16.0,
+          "tag": "_field_AreaOfStudy_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_AreaOfStudy_Title_Fa",
+        "_field_AreaOfStudy_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "عنوان:",
+          "size": 14.0,
+          "tag": "_field_Title_Title_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Title_Title_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "عنوان",
+          "bold": true,
+          "size": 15.0,
+          "tag": "_field_Title_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Title_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "استاد راهنما:",
+          "size": 16.0,
+          "tag": "_field_Supervisor_Title_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Supervisor_Title_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "استاد راهنما",
+          "bold": true,
+          "size": 15.0,
+          "tag": "_field_Supervisor_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Supervisor_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "استاد مشاور:",
+          "size": 16.0,
+          "tag": "_field_Advisor_Title_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Advisor_Title_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "استاد مشاور(اختیاری)",
+          "bold": true,
+          "size": 15.0,
+          "tag": "_field_Advisor_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Advisor_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "نگارنده",
+          "size": 16.0,
+          "tag": "_field_Author_Title_Fa"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "size": 16.0,
+          "tag": "_field_Author_Title_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Author_Title_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "نام نگارنده",
+          "size": 15.0,
+          "tag": "_field_Author_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Author_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "سال تحصیلی",
+          "size": 15.0
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "size": 15.0
+        },
+        {
+          "type": "text",
+          "text": "تاریخ دفاع",
+          "size": 15.0,
+          "tag": "_field_DefenseDate_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_DefenseDate_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 0.0,
+      "space_after": 0.0
+    }
+  ]
+}

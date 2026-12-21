@@ -1,0 +1,277 @@
+{
+  "page_id": "Chapter3",
+  "order": 17,
+  "source_file": "15_Chapter3.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "سوم",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "روش",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": " شناسی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": " تحق",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "ق",
+          "bold": true,
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter3_Title"
+        }
+      ],
+      "style": "Title",
+      "controls": [
+        "_field_Chapter3_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل سوم: ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "روش",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": " شناسی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": " تحق",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter3_Title"
+        },
+        {
+          "type": "text",
+          "text": "ق",
+          "size": 14.0,
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter3_Title"
+        }
+      ],
+      "style": "Heading1",
+      "controls": [
+        "_field_Hidden_Chapter3_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مقدمه"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "شرح كامل روش تحقيق است. اين فصل بسته به نوع روش تحقيق و با صلاحديد و نظر استاد راهنما مي‌تواند «مواد و روش‌ها» نام‌گيرد. اين فصل حدود 15 صفحه است."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "تشریح کامل روش تحقیق"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "در زير به تعدادي از روش‌هاي تحقيق اشاره شده است:"
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "روش تحقیق آزمایشگاهی"
+        }
+      ],
+      "style": "Heading3"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "توصيف كامل برنامه‌ي آزمايشگاهي شامل مواد مصرفي و نحوه‌ي ساخت نمونه‌ها، شرح آزمايش‌ها شامل نحوه تنظيم و آماده سازي  آزمايش‌ها و دستگاه‌هاي مورد استفاده و دقت و نحوه‌ي كاليبره كردن، شرح دستگاه ساخته شده (در صورت ساخت) و ارائه‌ي روش اعتبارسنجي."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "روش تحقیق آماری"
+        }
+      ],
+      "style": "Heading3"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "توصيف ابزارهاي گردآوري اطلاعات كمي و كيفي، اندازه‌ي نمونه‌ها، روش نمونه‌برداري، تشريح مباني روش آمار و ارائه‌ي روش اعتبارسنجي."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "روش تحقیق نرم‌افزارنویسی"
+        }
+      ],
+      "style": "Heading3"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "توصيف كامل برنامه‌نويسي، مباني برنامه و ارائه‌ي روش اعتبارسنجي."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "روش تحقیق مطالعه‌ی موردی"
+        }
+      ],
+      "style": "Heading3"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "توصيف كامل محل و موضوع مطالعه، علت انتخاب مورد و پارامترهايي كه تحت ارزيابي قرار داده مي‌شوند، و ارائه‌ي روش اعتبارسنجي."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "style": "BodyText"
+    }
+  ]
+}

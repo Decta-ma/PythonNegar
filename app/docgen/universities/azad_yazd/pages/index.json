@@ -1,0 +1,140 @@
+{
+  "template_folder": "ShivaNegar.Templates.IslamicAzadUniversityYazd.",
+  "pages": [
+    {
+      "page_id": "InTheNameOfAllah",
+      "order": 1,
+      "disabled": false
+    },
+    {
+      "page_id": "PersianIdentity",
+      "order": 2,
+      "disabled": false
+    },
+    {
+      "page_id": "DefenseMeeting",
+      "order": 3,
+      "disabled": false
+    },
+    {
+      "page_id": "OriginalityCommitment",
+      "order": 4,
+      "disabled": false
+    },
+    {
+      "page_id": "ResearchEthics",
+      "order": 5,
+      "disabled": false
+    },
+    {
+      "page_id": "Acknowledgment",
+      "order": 7,
+      "disabled": false
+    },
+    {
+      "page_id": "Dedication",
+      "order": 8,
+      "disabled": false
+    },
+    {
+      "page_id": "TableOfContents",
+      "order": 9,
+      "disabled": false
+    },
+    {
+      "page_id": "TableOfTables",
+      "order": 10,
+      "disabled": false
+    },
+    {
+      "page_id": "TableOfFigures",
+      "order": 11,
+      "disabled": false
+    },
+    {
+      "page_id": "TableOfMaps",
+      "order": 12,
+      "disabled": false
+    },
+    {
+      "page_id": "Abbreviations",
+      "order": 13,
+      "disabled": false
+    },
+    {
+      "page_id": "PersianAbstract",
+      "order": 14,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter1",
+      "order": 15,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter2",
+      "order": 16,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter3",
+      "order": 17,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter4",
+      "order": 18,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter5",
+      "order": 19,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter6",
+      "order": 20,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter7",
+      "order": 21,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter8",
+      "order": 22,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter9",
+      "order": 23,
+      "disabled": false
+    },
+    {
+      "page_id": "Chapter10",
+      "order": 24,
+      "disabled": false
+    },
+    {
+      "page_id": "Sources",
+      "order": 25,
+      "disabled": false
+    },
+    {
+      "page_id": "Appendices",
+      "order": 26,
+      "disabled": false
+    },
+    {
+      "page_id": "EnglishAbstract",
+      "order": 27,
+      "disabled": false
+    },
+    {
+      "page_id": "EnglishIdentity",
+      "order": 28,
+      "disabled": false
+    }
+  ]
+}

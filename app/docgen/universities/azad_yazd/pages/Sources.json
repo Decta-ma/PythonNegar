@@ -1,0 +1,105 @@
+{
+  "page_id": "Sources",
+  "order": 25,
+  "source_file": "16_Sources.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "منابع و مآخذ"
+        }
+      ],
+      "style": "Heading1"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "field",
+          "instr": " "
+        },
+        {
+          "type": "field",
+          "instr": "BIBLIOGRAPHY"
+        },
+        {
+          "type": "field",
+          "instr": " "
+        },
+        {
+          "type": "field",
+          "instr": " \\* MERGEFORMAT"
+        },
+        {
+          "type": "field",
+          "instr": " "
+        },
+        {
+          "type": "field",
+          "instr": " "
+        },
+        {
+          "type": "field",
+          "instr": "BIBLIOGRAPHY"
+        },
+        {
+          "type": "field",
+          "instr": " "
+        },
+        {
+          "type": "field",
+          "instr": " \\* MERGEFORMAT"
+        },
+        {
+          "type": "field",
+          "instr": " "
+        },
+        {
+          "type": "text",
+          "text": "هیچ منبع",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": " در متن ارجاع داده نشده است. تنها منابعی در لیست ذکر می‌شوند که در متن به آنها ارجاع شده باشد",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": ".",
+          "bold": true
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 5.0,
+      "space_after": 5.0
+    }
+  ]
+}

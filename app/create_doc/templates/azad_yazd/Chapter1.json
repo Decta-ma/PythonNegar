@@ -1,0 +1,169 @@
+{
+  "page_id": "Chapter1",
+  "order": 15,
+  "source_file": "15_Chapter1.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل ",
+          "tag": "_field_Chapter1_Title"
+        },
+        {
+          "type": "text",
+          "text": "اوّل",
+          "tag": "_field_Chapter1_Title"
+        },
+        {
+          "type": "text",
+          "text": ":",
+          "tag": "_field_Chapter1_Title"
+        },
+        {
+          "type": "text",
+          "text": "کلیات تحقیق",
+          "size": 14.0,
+          "font": "B Nazanin",
+          "tag": "_field_Chapter1_Title"
+        }
+      ],
+      "style": "Title",
+      "controls": [
+        "_field_Chapter1_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "فصل اول: ",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter1_Title"
+        },
+        {
+          "type": "text",
+          "text": "کلیات تحقیق",
+          "color": "FFFFFF",
+          "tag": "_field_Hidden_Chapter1_Title"
+        }
+      ],
+      "style": "Heading1",
+      "controls": [
+        "_field_Hidden_Chapter1_Title"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "مقدمه"
+        }
+      ],
+      "style": "Heading2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "هدف از فصل مقدمه، بیان "
+        },
+        {
+          "type": "text",
+          "text": "مسئله"
+        },
+        {
+          "type": "text",
+          "text": "، ضرورت انجام "
+        },
+        {
+          "type": "text",
+          "text": "مسئله"
+        },
+        {
+          "type": "text",
+          "text": "، شرح مختصری از موضوع تحقيق و اهميت آن و اشاره به محتوای"
+        },
+        {
+          "type": "text",
+          "text": "س"
+        },
+        {
+          "type": "text",
+          "text": " فصل"
+        },
+        {
+          "type": "text",
+          "text": "‌"
+        },
+        {
+          "type": "text",
+          "text": "های بعدی است."
+        }
+      ],
+      "style": "BodyText"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "(شامل مقدمه، طرح موضوع، بیان مسئله، ضرورت انجام تحقیق، اهداف پژوهش، سوالات و فرضیه ها، تعاریف واژه"
+        },
+        {
+          "type": "text",
+          "text": "‌"
+        },
+        {
+          "type": "text",
+          "text": "ها می"
+        },
+        {
+          "type": "text",
+          "text": "‌"
+        },
+        {
+          "type": "text",
+          "text": "باشد."
+        },
+        {
+          "type": "text",
+          "text": ")"
+        }
+      ],
+      "style": "BodyText"
+    }
+  ]
+}

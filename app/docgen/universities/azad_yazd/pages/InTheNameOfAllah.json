@@ -1,0 +1,62 @@
+{
+  "page_id": "InTheNameOfAllah",
+  "order": 1,
+  "source_file": "1_InTheNameOfAllah.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 5.0,
+      "space_after": 5.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "page_break"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center",
+      "space_before": 5.0,
+      "space_after": 5.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "align": "center"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "S",
+          "size": 250.0,
+          "font": "Besmellah 1",
+          "tag": "_field_InTheNameOfAllah"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_InTheNameOfAllah"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    }
+  ]
+}

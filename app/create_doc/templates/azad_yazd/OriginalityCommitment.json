@@ -1,0 +1,397 @@
+{
+  "page_id": "OriginalityCommitment",
+  "order": 4,
+  "source_file": "4_OriginalityCommitment.docx",
+  "disabled": false,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "image",
+          "file": "image1.png",
+          "exists": true
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Icon_University"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "تعهد نامه اصالت ",
+          "bold": true,
+          "size": 15.0
+        },
+        {
+          "type": "text",
+          "text": "نوع سند",
+          "bold": true,
+          "size": 15.0,
+          "tag": "_field_Type_Fa"
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "bold": true,
+          "size": 15.0
+        },
+        {
+          "type": "text",
+          "text": "مقطع",
+          "bold": true,
+          "size": 15.0,
+          "tag": "_field_AcademicDegree_Fa"
+        }
+      ],
+      "align": "center",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Type_Fa",
+        "_field_AcademicDegree_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": []
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "اینجانب ",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "نام نگارنده",
+          "bold": true,
+          "tag": "_field_Author_Fa"
+        },
+        {
+          "type": "text",
+          "text": " دانش آموخته مقطع",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "bold": true,
+          "size": 15.0
+        },
+        {
+          "type": "text",
+          "text": "مقطع",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_AcademicDegree_Fa"
+        },
+        {
+          "type": "text",
+          "text": " به شماره دانشجویی",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "در رشته ",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "رشته تحص",
+          "bold": true,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ل",
+          "bold": true,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": "ی",
+          "bold": true,
+          "tag": "_field_FieldOfStudy_Fa"
+        },
+        {
+          "type": "text",
+          "text": " مقطع ",
+          "bold": true
+        },
+        {
+          "type": "text",
+          "text": "مقطع",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_AcademicDegree_Fa"
+        },
+        {
+          "type": "text",
+          "text": " که در تاریخ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": " از ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "نوع سند",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Type_Fa"
+        },
+        {
+          "type": "text",
+          "text": " خود تحت عنوان: ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "عنوان",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Title_Fa"
+        }
+      ],
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Author_Fa",
+        "_field_AcademicDegree_Fa",
+        "_field_FieldOfStudy_Fa",
+        "_field_AcademicDegree_Fa",
+        "_field_Type_Fa",
+        "_field_Title_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "با کسب نمره",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "و درجه",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "\t"
+        },
+        {
+          "type": "text",
+          "text": "دفاع نموده ام بدینوسیله متعهد می‌شوم:",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "این ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "نوع سند",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Type_Fa"
+        },
+        {
+          "type": "text",
+          "text": " حاصل تحقیق و پژوهش انجام شده توسط اینجانب بوده و در مواردی که از دستاوردهای علمی و پژوهشی دیگران (اعم از ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "پایان نامه، کتاب، مقاله و...) استفاده نموده‌ام، مطابق ضوابط و رویه های موجود، نام منبع مورد استفاده و سایر مشخصات آن را در فهرست ذکر و درج کرده‌ام.",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "style": "ListParagraph",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Type_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "این ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "نوع سند",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Type_Fa"
+        },
+        {
+          "type": "text",
+          "text": " قبلاً برای دریافت هیچ مدرک تحصیلی (هم سطح، پایین‌تر یا بالاتر) در سایر دانشگاه‌ها و مؤسسات آموزش عالی ارائه نشده است.",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "style": "ListParagraph",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Type_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "چنانچه بعد از فراغت از تحصیل، قصد استفاده و هر گونه بهره‌برداری اعم از چاپ کتاب، ثبت اختراع و.... از این ",
+          "bold": true,
+          "size": 14.0
+        },
+        {
+          "type": "text",
+          "text": "نوع سند",
+          "bold": true,
+          "size": 14.0,
+          "tag": "_field_Type_Fa"
+        },
+        {
+          "type": "text",
+          "text": " داشته باشم، از حوزه معاونت پژوهشی واحد مجوزهای مربوطه را اخذ نمایم.",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "style": "ListParagraph",
+      "space_before": 0.0,
+      "space_after": 0.0,
+      "controls": [
+        "_field_Type_Fa"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "چنانچه در هر مقطع زمانی خلاف موارد فوق ثابت شود، عواقب ناشی از آن را بپذیرم و واحد دانشگاهی مجاز است با اینجانب مطابق ضوابط و مقررات رفتار نموده و در صورت ابطال مدرک تحصیلی‌ام هیچگونه ادعایی نخواهم داشت.",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "style": "ListParagraph",
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "نام و نام خانوادگی:",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "type": "text",
+          "text": "تاریخ و امضاء",
+          "bold": true,
+          "size": 14.0
+        }
+      ],
+      "space_before": 0.0,
+      "space_after": 0.0
+    },
+    {
+      "type": "paragraph",
+      "runs": [],
+      "space_before": 0.0,
+      "space_after": 0.0
+    }
+  ]
+}
