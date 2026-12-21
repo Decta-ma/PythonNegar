@@ -78,18 +78,15 @@ class CreateDocWizard(ctk.CTkToplevel):
             "document_name",
             "document_template",
             "document_type",
-
             # اطلاعات دانشگاه و دانشکده
             "university",
             "faculty",
             "faculty_custom",
             "faculty_custom_english",
-
             # اطلاعات گروه
             "department",
             "department_custom",
             "department_custom_english",
-
             # اطلاعات تحصیلی
             "education_level",
             "major",
@@ -97,7 +94,6 @@ class CreateDocWizard(ctk.CTkToplevel):
             "specialization",
             "specialization_english",
             "course",
-
             # اطلاعات تحقیق
             "title",
             "title_english",
@@ -111,10 +107,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             "presentation_date_english",
         ]
 
-        data = {
-            field: getattr(self, field).get().strip()
-            for field in fields
-        }
+        data = {field: getattr(self, field).get().strip() for field in fields}
 
         data["include_preface"] = self.include_preface.get()
         data["include_dedication"] = self.include_dedication.get()
@@ -147,7 +140,6 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
 
         self.bismillah_char = ctk.StringVar(value="R")
-
 
         self.document_name = ctk.StringVar()
 
@@ -366,10 +358,11 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.content_frame.grid_columnconfigure(0, weight=1)
         self.content_frame.grid_rowconfigure(0, weight=1)
 
-        # محل نمایش محتوای مراحل
-        self.step_content = ctk.CTkFrame(
+        # محل نمایش اسکرول‌پذیر محتوای مراحل
+        self.step_content = ctk.CTkScrollableFrame(
             self.content_frame,
             fg_color="transparent",
+            corner_radius=0,
         )
         self.step_content.grid(
             row=0,
@@ -568,6 +561,7 @@ class CreateDocWizard(ctk.CTkToplevel):
         if self.current_step < len(STEPS) - 1:
             self.current_step += 1
             self._update_step()
+
     def previous_step(self):
 
         if self.current_step > 0:

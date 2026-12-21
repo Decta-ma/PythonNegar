@@ -40,7 +40,7 @@ class BismillahStep(BaseStep):
             variable=self.wizard.bismillah_template,
             width=600,
             height=42,
-            show_label=True,
+            show_label=False,
             command=self._update_preview,
         )
         self.template_select.grid(
@@ -57,7 +57,7 @@ class BismillahStep(BaseStep):
             variable=self.wizard.bismillah_char,
             width=600,
             height=42,
-            show_label=True,
+            show_label=False,
             command=self._update_preview,
         )
         self.character_select.grid(
@@ -72,7 +72,7 @@ class BismillahStep(BaseStep):
             text=self.wizard.bismillah_char.get(),
             font=(
                 BISMILLAH_FONTS[self.wizard.bismillah_template.get()],
-                64,
+                192,
             ),
             text_color=theme.TEXT_LIGHT,
         )
@@ -80,7 +80,7 @@ class BismillahStep(BaseStep):
             row=2,
             column=0,
             sticky="nsew",
-            pady=20,
+            pady=(0,5),
         )
 
         self.hint_label = ctk.CTkLabel(
@@ -100,5 +100,5 @@ class BismillahStep(BaseStep):
 
         self.preview_label.configure(
             text=self.wizard.bismillah_char.get(),
-            font=(font_name, 64),
+            font=(font_name, 192),
         )
