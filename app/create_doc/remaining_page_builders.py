@@ -65,9 +65,10 @@ class RemainingPageBuilders:
 
     @staticmethod
     def _apply_style(paragraph, builder, style_id):
-        """Apply a built-in Word style by its numeric ID. Errors are raised."""
+        """Apply a built-in Word style by its numeric ID and report the result."""
         style = builder.document.Styles(style_id)
         paragraph.Range.Style = style
+
 
     def _add_page_heading(
         self,
@@ -471,7 +472,6 @@ class RemainingPageBuilders:
         return [
             (2, "مقدمه", self.DEFAULT_INTRODUCTION),
         ]
-
     def _add_chapter(self, builder, data, resolved_page, number):
         title = self.CHAPTER_TITLES[number]
         heading = self._add_page_heading(
@@ -506,6 +506,7 @@ class RemainingPageBuilders:
         hidden_title.Range.Font.SizeBi = 14
         hidden_title.Range.Font.Bold = True
         hidden_title.Range.Font.Color = 16777215  # White: included in TOC.
+
         self._add_content_control(
             builder,
             hidden_title,
@@ -542,7 +543,6 @@ class RemainingPageBuilders:
             paragraph.Format.SpaceAfter = 8
 
         return heading
-
     # ------------------------------------------------------------------
     # English title pages
     # ------------------------------------------------------------------

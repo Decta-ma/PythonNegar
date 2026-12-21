@@ -371,7 +371,6 @@ class DocumentGenerator:
             paragraph.Format.LineSpacing = 12
 
             return paragraph
-
         def add_table(rows, columns, contents, widths=None):
             position = document.Content.End - 1
             table = document.Tables.Add(
@@ -380,8 +379,9 @@ class DocumentGenerator:
                 columns,
             )
 
-            # جهت کلی جدول از راست به چپ
-            table.TableDirection = 1
+            # جدول را از نظر Word چپ‌به‌راست نگه می‌داریم؛
+            # ترتیب ستون‌ها را خودمان برعکس می‌چینیم تا راست‌به‌چپ دیده شود.
+            table.TableDirection = 0
             table.Borders.Enable = True
             table.AllowAutoFit = True
 
@@ -392,7 +392,8 @@ class DocumentGenerator:
             table.RightPadding = 3
 
             for row_index, row_data in enumerate(contents, 1):
-                for column_index, text in enumerate(row_data, 1):
+                # ستون اول در کد = راست‌ترین ستون در سند
+                for column_index, text in enumerate(reversed(row_data), 1):
                     cell = table.Cell(row_index, column_index)
                     cell.Range.Text = str(text or "")
 
@@ -411,19 +412,18 @@ class DocumentGenerator:
                     font.SizeBi = 9
 
             if widths:
-                for index, width in enumerate(widths, 1):
+                for index, width in enumerate(reversed(widths), 1):
                     table.Columns(index).Width = width
 
             return table
-
         # Header
         header = add_table(
             1,
             3,
             [[
-                "لوگوی دانشگاه",
-                "صورت‌جلسه دفاع",
                 value("university"),
+                "صورت‌جلسه دفاع",
+                "لوگوی دانشگاه",
             ]],
         )
 
@@ -510,7 +510,7 @@ class DocumentGenerator:
             text,
             size=12,
             bold=False,
-            alignment=3,
+            alignment=2,
             before=0,
             after=3,
         ):
@@ -582,7 +582,7 @@ class DocumentGenerator:
         add_text(
             introduction,
             size=11,
-            alignment=3,
+            alignment=2,
             after=7,
         )
 
@@ -607,7 +607,7 @@ class DocumentGenerator:
             add_text(
                 clause,
                 size=11,
-                alignment=3,
+                alignment=2,
                 after=3,
             )
 
@@ -745,7 +745,8 @@ class DocumentGenerator:
             text, size, bold, alignment = item
 
             paragraph = cell.Range.Paragraphs(index)
-            paragraph.Alignment = alignment
+            # تراز دوطرفه (۳) در متن فارسی باعث کشیدگی خط‌ها می‌شود؛ راست‌چین (۲) می‌کنیم
+            paragraph.Alignment = 2 if alignment == 3 else alignment
             paragraph.Format.ReadingOrder = 1
             paragraph.Format.SpaceBefore = 0
             paragraph.Format.SpaceAfter = 3 if text else 0
@@ -1000,24 +1001,12 @@ class DocumentGenerator:
                 implemented_pages,
                 data,
             )
+           
             try:
                 self.builder.document.Fields.Update()
             except Exception:
-                pass
-
-                        # --- debug: کنترل‌های خالی را چاپ کن ---
-            for cc in self.builder.document.ContentControls:
-                if cc.ShowingPlaceholderText:
-                    print(cc.Tag, cc.Title, repr(cc.Range.Text))
-            # --- پایان debug ---
-            
-            doc = self.builder.document
-            count = doc.Paragraphs.Count
-            for i in range(1, count + 1):
-                p = doc.Paragraphs(i)
-                text = p.Range.Text
-                if text.startswith("فصل") or text.startswith("هدف از فصل"):
-                    print(repr(text[:30]), p.Style.NameLocal, p.OutlineLevel)
+                self.builder.close()
+                raise
             
             self.builder.save(output_path)
 

@@ -3,12 +3,6 @@ from pathlib import Path
 
 class WordDocumentBuilder:
 
-    def debug_placeholders(self):
-        """Print every content control that still shows placeholder text."""
-        for cc in self.document.ContentControls:
-            if cc.ShowingPlaceholderText:
-                print(cc.Tag, cc.Title, repr(cc.Range.Text))
-
 
     def configure_page(self):
         """Configure A4 page layout based on Yazd University documents."""
@@ -182,6 +176,7 @@ class WordDocumentBuilder:
 
             page.HeaderDistance = cm(1.8)
             page.FooterDistance = cm(1.8)
+
     def add_paragraph(
         self,
         text="",
@@ -193,32 +188,30 @@ class WordDocumentBuilder:
     ):
         """Append a formatted paragraph to the document."""
 
-        # Find the end of the document, before its final paragraph mark
-        end_position = self.document.Content.End - 1
+        doc = self.document
 
-        # پاراگراف جدید را به Normal برگردان تا استایل قبلی به ارث نرسد
-        self.document.Range(end_position, end_position).Paragraphs(1).Style = (
-            self.document.Styles(-1)
-        )
+        # اگر آخرین پاراگراف متن دارد، یک پاراگراف خالی تازه بساز
+        if doc.Paragraphs.Last.Range.Text not in ("\r", ""):
+            doc.Content.InsertParagraphAfter()
 
-        insert_range = self.document.Range(end_position, end_position)
-        insert_range.InsertAfter(text)
+        paragraph = doc.Paragraphs.Last
 
-        # بازهٔ دقیق متن را ذخیره کن (بدون علامت پایان پاراگراف)
-        self.last_text_range = (end_position, end_position + len(text))
+        # استایل Normal تا از پاراگراف قبلی ارث نبرد
+        paragraph.Style = doc.Styles(-1)
 
-        # Get the newly inserted paragraph
-        paragraph_range = self.document.Range(
-            end_position,
-            end_position + len(text),
-        )
-        paragraph = paragraph_range.Paragraphs(1)
+        start = paragraph.Range.Start
+        paragraph.Range.InsertBefore(text)
 
-        # Paragraph formatting
+        # بازهٔ متن را برای Content Control ذخیره کن
+        self.last_text_range = (start, start + len(text))
+
+        paragraph = doc.Paragraphs.Last
+
+        # قالب‌بندی پاراگراف
         paragraph.Alignment = alignment
         paragraph.Format.ReadingOrder = 1 if rtl else 0
 
-        # Font formatting
+        # قالب‌بندی فونت
         font = paragraph.Range.Font
         font.Name = font_name
         font.NameAscii = "Times New Roman"
@@ -227,10 +220,23 @@ class WordDocumentBuilder:
         font.SizeBi = font_size
         font.Bold = bold
 
-        # Create a new paragraph after this one
-        paragraph.Range.InsertParagraphAfter()
-
         return paragraph
+
+
+    def _set_toc_styles_rtl(self):
+        """Set TOC1..TOC9 to right-to-left and right-aligned.
+
+        Built-in style IDs: wdStyleTOC1 = -20 ... wdStyleTOC9 = -28.
+        """
+        for style_id in range(-20, -29, -1):
+            try:
+                style = self.document.Styles(style_id)
+                style.ParagraphFormat.ReadingOrder = 1
+                style.ParagraphFormat.Alignment = 2
+            except Exception as exc:
+                print("TOC style", style_id, "failed:", exc)
+
+
     def save(self, output_path):
         """Save the document as a standard DOCX file."""
         if self.document is None:
@@ -243,6 +249,8 @@ class WordDocumentBuilder:
             self.document,
             output_path.name,
         )
+
+        self._set_toc_styles_rtl()
 
         for toc in self.document.TablesOfContents:
             toc.Update()
