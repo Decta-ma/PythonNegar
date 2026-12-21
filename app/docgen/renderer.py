@@ -133,6 +133,22 @@ def plan_page(spec, values, label_tags):
     return ops
 
 
+def _add_logo_paragraph(builder, path):
+    """لوگو را در پاراگراف تازه‌ی خودش می‌گذارد (نه داخل پاراگراف قبلی)."""
+    doc = builder.document
+    if doc.Paragraphs.Last.Range.Text not in ("\r", ""):
+        doc.Content.InsertParagraphAfter()
+    paragraph = doc.Paragraphs.Last
+    paragraph.Style = doc.Styles(-1)
+    paragraph.Alignment = 1
+    shape = doc.InlineShapes.AddPicture(
+        os.path.abspath(path), False, True, paragraph.Range
+    )
+    shape.LockAspectRatio = True
+    shape.Height = 79.37  # 2.8 cm
+    return paragraph
+
+
 def render_page(builder, ops, media_dir, page_id=""):
     """عملیات را روی WordDocumentBuilder اجرا می‌کند و خطاهای کنترل‌ها را برمی‌گرداند.
 
@@ -158,7 +174,12 @@ def render_page(builder, ops, media_dir, page_id=""):
             if pending_break:
                 builder.document.Paragraphs.Last.Format.PageBreakBefore = True
                 pending_break = False
-            end = builder.document.Content.End - 1
+            doc = builder.document
+            # فیلد باید در پاراگراف جدا و خالی بنشیند، نه داخل پاراگراف قبلی
+            if doc.Paragraphs.Last.Range.Text not in ("\r", ""):
+                doc.Content.InsertParagraphAfter()
+            doc.Paragraphs.Last.Style = doc.Styles(-1)
+            end = doc.Content.End - 1
             builder.document.Fields.Add(
                 builder.document.Range(end, end), -1, op["instr"].strip(), False
             )
@@ -167,7 +188,7 @@ def render_page(builder, ops, media_dir, page_id=""):
 
         if op["kind"] == "image":
             path = os.path.join(media_dir, op["file"])
-            logo = builder.add_logo(path)
+            logo = _add_logo_paragraph(builder, path)
             if pending_break:
                 logo.Format.PageBreakBefore = True
                 pending_break = False
@@ -181,16 +202,19 @@ def render_page(builder, ops, media_dir, page_id=""):
             alignment=op["align"],
             rtl=op["rtl"],
         )
-        if op["page_break_before"] or pending_break:
-            paragraph.Format.PageBreakBefore = True
-            pending_break = False
+        # ترتیب مهم است: اول جهت، بعد تراز. وگرنه جهت از پاراگراف قبلی ارث می‌رسد
+        # و Word هنگام تغییر جهت، تراز را برعکس می‌کند.
+        paragraph.Format.ReadingOrder = 1 if op["rtl"] else 0
+        paragraph.Alignment = op["align"]
+        need_break = op["page_break_before"] or pending_break
+        pending_break = False
 
         style_id = STYLE_IDS.get(op.get("style"))
         if style_id is not None:
             paragraph.Range.Style = builder.document.Styles(style_id)
             # اعمال استایل قالب‌بندی مستقیم را پاک می‌کند؛ دوباره می‌گذاریم
-            paragraph.Alignment = op["align"]
             paragraph.Format.ReadingOrder = 1 if op["rtl"] else 0
+            paragraph.Alignment = op["align"]
             font = paragraph.Range.Font
             font.Name = DEFAULT_FONT
             font.NameAscii = "Times New Roman"
@@ -198,6 +222,20 @@ def render_page(builder, ops, media_dir, page_id=""):
             font.Size = op["size"]
             font.SizeBi = op["size"]
             font.Bold = op["bold"]
+
+        # فونت خاص قالب (بسم‌الله): نام فونت باید روی همه نوع حروف، از جمله لاتین، بنشیند
+        # (مثل add_bismillah در کد یزد)
+        special_font = str(op.get("font", ""))
+        if special_font.startswith("Besmellah"):
+            font = paragraph.Range.Font
+            font.Name = special_font
+            font.NameAscii = special_font
+            font.NameBi = special_font
+            font.NameOther = special_font
+
+        # اعمال استایل شکست صفحه را پاک می‌کند؛ پس بعد از استایل می‌گذاریم
+        if need_break:
+            paragraph.Format.PageBreakBefore = True
 
         start, _ = builder.last_text_range
         for tag, s, e in reversed(op["spans"]):

@@ -38,8 +38,8 @@ def create_yazd_doc(app):
     icon="graduation-cap",
 )
 def create_azad_doc(app):
-    from app.docgen.azad_action import create_azad_test_document
-    create_azad_test_document(app)
+    from app.ui_components.create_doc import show_create_doc_wizard
+    show_create_doc_wizard(app, university_key="azad")
 
 @card(
     TAB,

@@ -39,10 +39,18 @@ class CreateDocWizard(ctk.CTkToplevel):
         try:
             data = self.collect_document_data()
 
-            generator = DocumentGenerator(
-                engine=self.app.engine,
-            )
-            output_path = generator.generate(data)
+            if self.university_key == "azad":
+                from ...docgen.azad_action import build_azad_test_document
+
+                output_path, page_errors = build_azad_test_document(
+                    self.app.engine, data
+                )
+            else:
+                page_errors = []
+                generator = DocumentGenerator(
+                    engine=self.app.engine,
+                )
+                output_path = generator.generate(data)
 
         except Exception as error:
             traceback.print_exc()
@@ -59,11 +67,12 @@ class CreateDocWizard(ctk.CTkToplevel):
             return
 
         try:
-            messagebox.showinfo(
-                "ساخت سند",
-                "سند با موفقیت ساخته شد:\n\n{}".format(output_path),
-                parent=self,
-            )
+            message = "سند با موفقیت ساخته شد:\n\n{}".format(output_path)
+            if page_errors:
+                message += "\n\nصفحه‌های با خطا:\n" + "\n".join(
+                    "{}: {}".format(page, text) for page, text in page_errors
+                )
+            messagebox.showinfo("ساخت سند", message, parent=self)
         except tk.TclError:
             pass
 
@@ -116,6 +125,11 @@ class CreateDocWizard(ctk.CTkToplevel):
             for field in fields
         }
 
+        if self.university_key == "azad":
+            # واحد دانشگاه آزاد (قالب فعلی: واحد یزد)
+            data["branch"] = "یزد"
+            data["branch_english"] = "Yazd"
+
         data["include_preface"] = self.include_preface.get()
         data["include_dedication"] = self.include_dedication.get()
         data["include_acknowledgment"] = self.include_acknowledgment.get()
@@ -128,8 +142,11 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         return data
 
-    def __init__(self, app):
+    def __init__(self, app, university_key="yazd"):
         super().__init__(app)
+
+        # "yazd" = یزدنگار (پیش‌فرض قبلی)، "azad" = آزادنگار
+        self.university_key = university_key
 
         self.optional_page_vars = {}
         self.include_preface = ctk.BooleanVar(value=False)
@@ -643,6 +660,6 @@ class CreateDocWizard(ctk.CTkToplevel):
             pass
 
 
-def show_create_doc_wizard(app):
-    """باز کردن Wizard ساخت سند."""
-    return CreateDocWizard(app)
+def show_create_doc_wizard(app, university_key="yazd"):
+    """باز کردن Wizard ساخت سند. university_key: "yazd" یا "azad"."""
+    return CreateDocWizard(app, university_key=university_key)

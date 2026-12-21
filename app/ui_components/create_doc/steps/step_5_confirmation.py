@@ -96,19 +96,26 @@ class ConfirmationStep(BaseStep):
         )
 
         # مشخصات تحصیلی
+        academic_items = [
+            ("دانشگاه", "university"),
+            ("دانشکده", "faculty"),
+            ("گروه آموزشی", "department"),
+            ("مقطع تحصیلی", "education_level"),
+            ("رشته فارسی", "major"),
+            ("رشته انگلیسی", "major_english"),
+            ("گرایش فارسی", "specialization"),
+            ("گرایش انگلیسی", "specialization_english"),
+        ]
+        if getattr(self.wizard, "university_key", "yazd") == "azad":
+            academic_items = [
+                item for item in academic_items
+                if item[1] not in ("faculty", "department")
+            ]
+
         self._build_section(
             self.scroll_frame,
             "مشخصات تحصیلی",
-            [
-                ("دانشگاه", "university"),
-                ("دانشکده", "faculty"),
-                ("گروه آموزشی", "department"),
-                ("مقطع تحصیلی", "education_level"),
-                ("رشته فارسی", "major"),
-                ("رشته انگلیسی", "major_english"),
-                ("گرایش فارسی", "specialization"),
-                ("گرایش انگلیسی", "specialization_english"),
-            ],
+            academic_items,
             1,
         )
 

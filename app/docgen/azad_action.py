@@ -1,10 +1,11 @@
-"""اتصال کارت «آزادنگار» به ساخت سند دانشگاه آزاد یزد.
+"""ساخت سند دانشگاه آزاد اسلامی واحد یزد (ازادنگار).
 
-فعلاً برای تست: داده‌های نمونه (SAMPLE_DATA) به‌کار می‌رود.
-بعد از تأیید، این داده‌ها از فرم ساخت سند گرفته می‌شوند.
+داده‌ها از فرم «ساخت سند جدید» (wizard با university_key="azad") می‌آید.
+اگر داده‌ای داده نشود (تست مستقیم)، SAMPLE_DATA به‌کار می‌رود.
 """
 
 import os
+import re
 import traceback
 from datetime import datetime
 from tkinter import messagebox
@@ -15,7 +16,23 @@ from app.docgen.renderer import plan_page, render_page
 from app.docgen.universities.azad_yazd import UNIVERSITY
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
+TEST_OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
+USER_OUTPUT_DIR = os.path.join(
+    os.path.expanduser("~"), "Documents", "نگارها", "آزادنگار"
+)
+
+# قالب بسم‌الله فرم -> نام فونت (مثل کد یزد)
+BISMILLAH_FONTS = {
+    "قالب نوع اول": "Besmellah 1",
+    "قالب نوع دوم": "Besmellah 2",
+    "قالب نوع سوم": "Besmellah 3",
+}
+
+# صفحه‌های اختیاری قالب آزاد -> کلید فرم
+OPTIONAL_PAGE_FLAGS = {
+    "Acknowledgment": "include_acknowledgment",
+    "Dedication": "include_dedication",
+}
 
 SAMPLE_DATA = {
     "university": "دانشگاه آزاد اسلامی",
@@ -36,6 +53,7 @@ SAMPLE_DATA = {
     "consultant": "",
     "presentation_date": "۱۴۰۵/۱۰/۰۱",
     "presentation_date_english": "2026-12-22",
+    "bismillah_template": "قالب نوع اول",
     "bismillah_char": "S",
     "include_dedication": False,
     "include_acknowledgment": False,
@@ -43,15 +61,47 @@ SAMPLE_DATA = {
 }
 
 
+def _output_path(data):
+    """مسیر فایل خروجی: با نام سند فرم، وگرنه فایل تست با مهر زمانی."""
+    name = str(data.get("document_name", "") or "").strip()
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    if not name:
+        os.makedirs(TEST_OUTPUT_DIR, exist_ok=True)
+        return os.path.join(TEST_OUTPUT_DIR, "azad_{}.docx".format(stamp))
+
+    safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .")
+    if not safe:
+        raise ValueError("نام سند معتبر نیست.")
+
+    os.makedirs(USER_OUTPUT_DIR, exist_ok=True)
+    path = os.path.join(USER_OUTPUT_DIR, safe + ".docx")
+    counter = 1
+    while os.path.exists(path):
+        path = os.path.join(USER_OUTPUT_DIR, "{}-{}.docx".format(safe, counter))
+        counter += 1
+    return path
+
+
+def _page_is_wanted(page_id, data):
+    """صفحه‌های اختیاری فقط وقتی ساخته می‌شوند که کاربر انتخاب کرده باشد."""
+    flag = OPTIONAL_PAGE_FLAGS.get(page_id)
+    if not flag:
+        return True
+    selected = set(data.get("selected_optional_pages", []) or [])
+    return bool(data.get(flag, False)) or page_id in selected
+
+
 def build_azad_test_document(engine, data=None):
     """سند آزاد یزد را می‌سازد و مسیر فایل و خطاهای صفحه‌ها را برمی‌گرداند."""
     data = data or SAMPLE_DATA
     specs = load_page_specs(UNIVERSITY)
     values = UNIVERSITY.build_values(data)
+    bismillah_font = BISMILLAH_FONTS.get(
+        str(data.get("bismillah_template", "") or "").strip()
+    )
 
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output = os.path.join(OUTPUT_DIR, "azad_{}.docx".format(stamp))
+    output = _output_path(data)
 
     builder = WordDocumentBuilder(engine)
     builder.create()
@@ -60,11 +110,20 @@ def build_azad_test_document(engine, data=None):
         started = False
         for spec in specs:
             page_id = spec["page_id"]
+            if not _page_is_wanted(page_id, data):
+                continue
             try:
                 ops = plan_page(spec, values, UNIVERSITY.label_tags)
                 if not ops:
                     continue
-                # هر صفحه‌ی قالب باید روی صفحه‌ی جدید شروع شود (مثل شکست بخش یزدنگار)
+
+                # نوع بسم‌الله از فرم (فونت Besmellah 1/2/3)
+                if page_id == "InTheNameOfAllah" and bismillah_font:
+                    for op in ops:
+                        if str(op.get("font", "")).startswith("Besmellah"):
+                            op["font"] = bismillah_font
+
+                # هر صفحه‌ی قالب باید روی صفحه‌ی جدید شروع شود
                 if started and ops[0]["kind"] != "page_break":
                     ops.insert(0, {"kind": "page_break"})
                 started = True
@@ -88,7 +147,7 @@ def build_azad_test_document(engine, data=None):
 
 
 def create_azad_test_document(app):
-    """هندلر کارت آزادنگار."""
+    """ساخت مستقیم با داده نمونه (فقط برای تست)."""
     engine = getattr(app, "engine", None)
     if engine is None:
         messagebox.showerror("آزادنگار", "موتور Word آماده نیست.")

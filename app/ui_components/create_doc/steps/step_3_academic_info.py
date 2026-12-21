@@ -22,6 +22,9 @@ from ....yazd.constants import (
 )
 
 
+AZAD_UNIVERSITY_FA = "دانشگاه آزاد اسلامی"
+
+
 class AcademicInfoStep(BaseStep):
     """دریافت اطلاعات تحصیلی کاربر."""
 
@@ -33,14 +36,17 @@ class AcademicInfoStep(BaseStep):
         # دانشگاه
         # ------------------------------------------
 
-        self.wizard.university.set(
-            UNIVERSITY_FA[University.YAZD]
+        is_azad = getattr(self.wizard, "university_key", "yazd") == "azad"
+        university_name = (
+            AZAD_UNIVERSITY_FA if is_azad else UNIVERSITY_FA[University.YAZD]
         )
+
+        self.wizard.university.set(university_name)
 
         self.university_select = FormSelect(
             self,
             label="دانشگاه",
-            values=[UNIVERSITY_FA[University.YAZD]],
+            values=[university_name],
             variable=self.wizard.university,
             placeholder_text="دانشگاه",
             show_label=False,
@@ -180,6 +186,11 @@ class AcademicInfoStep(BaseStep):
         # در شروع همه فیلدهای سفارشی مخفی باشند.
         self.hide_faculty_custom_fields()
         self.hide_department_custom_fields()
+
+        # آزادنگار: دانشکده/گروه یزد در قالب آزاد استفاده نمی‌شود
+        if is_azad:
+            self.faculty_select.grid_remove()
+            self.department_select.grid_remove()
 
         # ------------------------------------------
         # مقطع تحصیلی
@@ -383,6 +394,9 @@ class AcademicInfoStep(BaseStep):
             self.major_field,
             self.major_english_field,
         ]
+
+        if getattr(self.wizard, "university_key", "yazd") == "azad":
+            return validate_fields(fields)
 
         # اگر دانشکده موارد دیگر باشد، هر دو نام الزامی هستند.
         if self.wizard.faculty.get() == "موارد دیگر":

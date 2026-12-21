@@ -36,7 +36,11 @@ class GenerationStep(BaseStep):
 
         ctk.CTkLabel(
             self,
-            text="محل ذخیره: Documents\\نگارها\\یزدنگار",
+            text=(
+                "محل ذخیره: Documents\\نگارها\\آزادنگار"
+                if getattr(self.wizard, "university_key", "yazd") == "azad"
+                else "محل ذخیره: Documents\\نگارها\\یزدنگار"
+            ),
             font=(theme.FONT_FAMILY, 12),
             text_color=theme.MUTED_LIGHT,
         ).grid(
