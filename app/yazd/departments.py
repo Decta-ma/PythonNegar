@@ -3,6 +3,20 @@
 from .constants import NOTHING_EN, NOTHING_FA, OTHER_EN, OTHER_FA, DocumentType
 from .departments_data import DEPARTMENTS
 
+from .departments_azad_data import AZAD_DEPARTMENTS
+
+# کلید دانشگاه -> فهرست دانشکده‌ها. فقط «yazd» پیش‌فرض است.
+DEPARTMENTS_BY_UNIVERSITY = {
+    "yazd": DEPARTMENTS,
+    "azad_yazd": AZAD_DEPARTMENTS,
+    "azad_central": AZAD_DEPARTMENTS,
+}
+
+
+def departments_of(university="yazd"):
+    """فهرست دانشکده‌های یک دانشگاه (کلید: yazd / azad_yazd / azad_central)."""
+    return DEPARTMENTS_BY_UNIVERSITY.get(university, DEPARTMENTS)
+
 # مقطع‌ها: (فارسی، انگلیسی)
 ASSOCIATE = ("کاردانی", "A.Sc")
 BACHELOR = ("کارشناسی", "B.Sc")
@@ -24,7 +38,7 @@ def get_degrees(document_type):
     return DEGREES_BY_TYPE.get(document_type, DEGREES_DEFAULT)
 
 
-def department_names(english=False, add_other=False):
+def department_names(english=False, add_other=False, university="yazd"):
     """نام دانشکده‌ها به فارسی یا انگلیسی؛ در صورت درخواست «موارد دیگر» آخرش می‌آید."""
     names = [d.en if english else d.fa for d in DEPARTMENTS]
     if add_other:
@@ -32,7 +46,7 @@ def department_names(english=False, add_other=False):
     return names
 
 
-def find_department(department_fa):
+def find_department(department_fa, find_department):
     """دانشکده را با نام فارسی پیدا می‌کند؛ اگر نبود None."""
     for department in DEPARTMENTS:
         if department.fa == department_fa:
@@ -40,7 +54,7 @@ def find_department(department_fa):
     return None
 
 
-def group_names(department_fa, english=False):
+def group_names(department_fa, english=False, university="yazd"):
     """گروه‌های یک دانشکده (با نام فارسی دانشکده). همیشه «موارد دیگر» آخرش هست."""
     department = find_department(department_fa)
     names = []
