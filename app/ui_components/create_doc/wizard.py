@@ -401,6 +401,7 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         self.footer.grid_columnconfigure(0, weight=1)
 
+        # دکمه مرحله قبل
         self.previous_button = ctk.CTkButton(
             self.footer,
             text="مرحله قبل",
@@ -418,6 +419,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             padx=6,
         )
 
+        # دکمه مرحله بعد / ساخت سند
         self.next_button = ctk.CTkButton(
             self.footer,
             text="مرحله بعد",
@@ -434,6 +436,47 @@ class CreateDocWizard(ctk.CTkToplevel):
             column=2,
             padx=6,
         )
+
+        # نوار وضعیت ساخت سند
+        self.generation_status = ctk.CTkFrame(
+            self.footer,
+            fg_color=theme.GRAY_LIGHT,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.BORDER,
+            height=48,
+        )
+
+        self.generation_status.grid_columnconfigure(
+            0,
+            weight=1,
+        )
+
+        self.generation_status_label = ctk.CTkLabel(
+            self.generation_status,
+            text="در حال آماده‌سازی...",
+            font=(theme.FONT_FAMILY, 12, "bold"),
+            text_color=theme.PRIMARY,
+            anchor="e",
+        )
+        self.generation_status_label.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=15,
+            pady=10,
+        )
+
+        self.generation_status.grid_remove()
+
+        # اول با موقعیت دلخواه grid می‌شود؛ بعد پنهان (گزینه‌ها یادش می‌ماند)
+        self.generation_status.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+        )
+        self.generation_status.grid_remove()
 
     # --------------------------------------------------
     # بروزرسانی مرحله فعلی
@@ -579,7 +622,7 @@ class CreateDocWizard(ctk.CTkToplevel):
     # --------------------------------------------------
     def next_step(self):
         if self.current_step == len(STEPS) - 1:
-            self.generate_document()
+            self.start_generation()
             return
 
         if self.current_step_frame is not None:
@@ -664,6 +707,71 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         except tk.TclError:
             pass
+
+    def next_step(self):
+        if self.current_step == len(STEPS) - 1:
+            self.start_generation()
+            return
+
+        if self.current_step_frame is not None:
+            if hasattr(self.current_step_frame, "validate"):
+                if not self.current_step_frame.validate():
+                    return
+
+        if self.current_step < len(STEPS) - 1:
+            self.current_step += 1
+            self._update_step()
+
+    def start_generation(self):
+
+        self.next_button.configure(state="disabled")
+        self.previous_button.configure(state="disabled")
+
+        self.current_step_frame.show_loading()
+
+        self.after(100, self.generate_document)
+
+
+    def generate_document(self):
+
+        try:
+            data = self.collect_document_data()
+
+            generator = DocumentGenerator(
+                engine=self.app.engine,
+            )
+            output_path = generator.generate(data)
+
+        except Exception as error:
+            traceback.print_exc()
+
+            self.current_step_frame.hide_loading()
+
+            self.next_button.configure(state="normal")
+            self.previous_button.configure(state="normal")
+
+            try:
+                if self.winfo_exists():
+                    messagebox.showerror(
+                        "خطا در ساخت سند",
+                        str(error),
+                        parent=self,
+                    )
+            except tk.TclError:
+                pass
+
+            return
+
+        try:
+            messagebox.showinfo(
+                "ساخت سند",
+                "سند با موفقیت ساخته شد:\n\n{}".format(output_path),
+                parent=self,
+            )
+        except tk.TclError:
+            pass
+
+        self.close()
 
 
 def show_create_doc_wizard(app):
