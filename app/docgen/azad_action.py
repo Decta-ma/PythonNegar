@@ -10,8 +10,9 @@ import traceback
 from datetime import datetime
 from tkinter import messagebox
 
-from app.create_doc.word_builder import WordDocumentBuilder
+from app.docgen.com_retry import RetryingBuilder
 from app.docgen.base import load_page_specs
+from app.docgen.layout import add_section, apply_layout, layout_for, setup_page
 from app.docgen.renderer import plan_page, render_page
 from app.docgen.universities.azad_yazd import UNIVERSITY
 
@@ -92,6 +93,17 @@ def _page_is_wanted(page_id, data):
     return bool(data.get(flag, False)) or page_id in selected
 
 
+def _restore_word(word, saved_options):
+    """تنظیم‌های Word را که موقع ساخت خاموش کرده بودیم برمی‌گرداند."""
+    try:
+        if "ScreenUpdating" in saved_options:
+            word.ScreenUpdating = saved_options["ScreenUpdating"]
+        if "Pagination" in saved_options:
+            word.Options.Pagination = saved_options["Pagination"]
+    except Exception:
+        pass
+
+
 def build_azad_test_document(engine, data=None):
     """سند آزاد یزد را می‌سازد و مسیر فایل و خطاهای صفحه‌ها را برمی‌گرداند."""
     data = data or SAMPLE_DATA
@@ -103,9 +115,25 @@ def build_azad_test_document(engine, data=None):
 
     output = _output_path(data)
 
-    builder = WordDocumentBuilder(engine)
+    builder = RetryingBuilder(engine)
     builder.create()
+    setup_page(builder.document)
     errors = []
+
+    # Word را موقع ساخت سبک می‌کنیم تا کمتر «Call was rejected» بدهد (بعداً برمی‌گردد)
+    word = builder.word
+    saved_options = {}
+    for name, value in (("ScreenUpdating", False),):
+        try:
+            saved_options[name] = getattr(word, name)
+            setattr(word, name, value)
+        except Exception:
+            pass
+    try:
+        saved_options["Pagination"] = word.Options.Pagination
+        word.Options.Pagination = False
+    except Exception:
+        pass
     try:
         started = False
         for spec in specs:
@@ -123,16 +151,29 @@ def build_azad_test_document(engine, data=None):
                         if str(op.get("font", "")).startswith("Besmellah"):
                             op["font"] = bismillah_font
 
-                # هر صفحه‌ی قالب باید روی صفحه‌ی جدید شروع شود
-                if started and ops[0]["kind"] != "page_break":
-                    ops.insert(0, {"kind": "page_break"})
+                # هر صفحه‌ی قالب در Section تازه (صفحه‌ی بعد) شروع می‌شود، مثل نسخه‌ی C#
+                while ops and ops[0]["kind"] == "page_break":
+                    ops.pop(0)
+                if started:
+                    try:
+                        section = add_section(builder.document)
+                    except Exception as exc:
+                        print("SECTION FAIL {}: {}".format(page_id, exc))
+                        errors.append((page_id, "Section Break: {}".format(exc)))
+                        ops.insert(0, {"kind": "page_break"})
+                        section = builder.document.Sections(builder.document.Sections.Count)
+                else:
+                    section = builder.document.Sections(1)
                 started = True
+                for name, msg in apply_layout(section, layout_for(page_id)):
+                    errors.append((page_id, "چیدمان {}: {}".format(name, msg)))
                 for _pid, tag, msg in render_page(builder, ops, UNIVERSITY.media_dir, page_id):
                     errors.append((page_id, "کنترل {}: {}".format(tag, msg)))
             except Exception as exc:
                 errors.append((page_id, str(exc)))
                 traceback.print_exc()
 
+        _restore_word(word, saved_options)
         try:
             builder.document.Fields.Update()
         except Exception:
@@ -140,6 +181,7 @@ def build_azad_test_document(engine, data=None):
 
         builder.save(output)
     except Exception:
+        _restore_word(word, saved_options)
         builder.close()
         raise
 
