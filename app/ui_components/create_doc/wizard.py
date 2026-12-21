@@ -87,18 +87,15 @@ class CreateDocWizard(ctk.CTkToplevel):
             "document_name",
             "document_template",
             "document_type",
-
             # اطلاعات دانشگاه و دانشکده
             "university",
             "faculty",
             "faculty_custom",
             "faculty_custom_english",
-
             # اطلاعات گروه
             "department",
             "department_custom",
             "department_custom_english",
-
             # اطلاعات تحصیلی
             "education_level",
             "major",
@@ -106,7 +103,6 @@ class CreateDocWizard(ctk.CTkToplevel):
             "specialization",
             "specialization_english",
             "course",
-
             # اطلاعات تحقیق
             "title",
             "title_english",
@@ -120,10 +116,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             "presentation_date_english",
         ]
 
-        data = {
-            field: getattr(self, field).get().strip()
-            for field in fields
-        }
+        data = {field: getattr(self, field).get().strip() for field in fields}
 
         if self.university_key == "azad":
             # واحد دانشگاه آزاد (قالب فعلی: واحد یزد)
@@ -164,7 +157,6 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.bismillah_template = ctk.StringVar(value=BISMILLAH_TEMPLATES[0])
 
         self.bismillah_char = ctk.StringVar(value="R")
-
 
         self.document_name = ctk.StringVar()
 
@@ -383,10 +375,11 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.content_frame.grid_columnconfigure(0, weight=1)
         self.content_frame.grid_rowconfigure(0, weight=1)
 
-        # محل نمایش محتوای مراحل
-        self.step_content = ctk.CTkFrame(
+        # محل نمایش اسکرول‌پذیر محتوای مراحل
+        self.step_content = ctk.CTkScrollableFrame(
             self.content_frame,
             fg_color="transparent",
+            corner_radius=0,
         )
         self.step_content.grid(
             row=0,
@@ -425,6 +418,7 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         self.footer.grid_columnconfigure(0, weight=1)
 
+        # دکمه مرحله قبل
         self.previous_button = ctk.CTkButton(
             self.footer,
             text="مرحله قبل",
@@ -442,6 +436,7 @@ class CreateDocWizard(ctk.CTkToplevel):
             padx=6,
         )
 
+        # دکمه مرحله بعد / ساخت سند
         self.next_button = ctk.CTkButton(
             self.footer,
             text="مرحله بعد",
@@ -458,6 +453,47 @@ class CreateDocWizard(ctk.CTkToplevel):
             column=2,
             padx=6,
         )
+
+        # نوار وضعیت ساخت سند
+        self.generation_status = ctk.CTkFrame(
+            self.footer,
+            fg_color=theme.GRAY_LIGHT,
+            corner_radius=10,
+            border_width=1,
+            border_color=theme.BORDER,
+            height=48,
+        )
+
+        self.generation_status.grid_columnconfigure(
+            0,
+            weight=1,
+        )
+
+        self.generation_status_label = ctk.CTkLabel(
+            self.generation_status,
+            text="در حال آماده‌سازی...",
+            font=(theme.FONT_FAMILY, 12, "bold"),
+            text_color=theme.PRIMARY,
+            anchor="e",
+        )
+        self.generation_status_label.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=15,
+            pady=10,
+        )
+
+        self.generation_status.grid_remove()
+
+        # اول با موقعیت دلخواه grid می‌شود؛ بعد پنهان (گزینه‌ها یادش می‌ماند)
+        self.generation_status.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=(0, 6),
+        )
+        self.generation_status.grid_remove()
 
     # --------------------------------------------------
     # بروزرسانی مرحله فعلی
@@ -569,12 +605,41 @@ class CreateDocWizard(ctk.CTkToplevel):
 
             self.current_step_frame.build()
 
+            if self.current_step in (1, 2, 3):
+                self.after(100, self._focus_first_entry)
+
+    def _focus_first_entry(self):
+        """فوکوس خودکار روی اولین FormEntry مرحله فعلی."""
+
+        def find_first_entry(parent):
+            for widget in parent.winfo_children():
+
+                if hasattr(widget, "entry") and callable(
+                    getattr(widget, "focus", None)
+                ):
+                    return widget
+
+                result = find_first_entry(widget)
+
+                if result is not None:
+                    return result
+
+            return None
+
+        if self.current_step_frame is None:
+            return
+
+        first_entry = find_first_entry(self.current_step_frame)
+
+        if first_entry is not None:
+            first_entry.focus()
+
     # --------------------------------------------------
     # جابه‌جایی بین مراحل
     # --------------------------------------------------
     def next_step(self):
         if self.current_step == len(STEPS) - 1:
-            self.generate_document()
+            self.start_generation()
             return
 
         if self.current_step_frame is not None:
@@ -585,6 +650,7 @@ class CreateDocWizard(ctk.CTkToplevel):
         if self.current_step < len(STEPS) - 1:
             self.current_step += 1
             self._update_step()
+
     def previous_step(self):
 
         if self.current_step > 0:
@@ -658,6 +724,71 @@ class CreateDocWizard(ctk.CTkToplevel):
 
         except tk.TclError:
             pass
+
+    def next_step(self):
+        if self.current_step == len(STEPS) - 1:
+            self.start_generation()
+            return
+
+        if self.current_step_frame is not None:
+            if hasattr(self.current_step_frame, "validate"):
+                if not self.current_step_frame.validate():
+                    return
+
+        if self.current_step < len(STEPS) - 1:
+            self.current_step += 1
+            self._update_step()
+
+    def start_generation(self):
+
+        self.next_button.configure(state="disabled")
+        self.previous_button.configure(state="disabled")
+
+        self.current_step_frame.show_loading()
+
+        self.after(100, self.generate_document)
+
+
+    def generate_document(self):
+
+        try:
+            data = self.collect_document_data()
+
+            generator = DocumentGenerator(
+                engine=self.app.engine,
+            )
+            output_path = generator.generate(data)
+
+        except Exception as error:
+            traceback.print_exc()
+
+            self.current_step_frame.hide_loading()
+
+            self.next_button.configure(state="normal")
+            self.previous_button.configure(state="normal")
+
+            try:
+                if self.winfo_exists():
+                    messagebox.showerror(
+                        "خطا در ساخت سند",
+                        str(error),
+                        parent=self,
+                    )
+            except tk.TclError:
+                pass
+
+            return
+
+        try:
+            messagebox.showinfo(
+                "ساخت سند",
+                "سند با موفقیت ساخته شد:\n\n{}".format(output_path),
+                parent=self,
+            )
+        except tk.TclError:
+            pass
+
+        self.close()
 
 
 def show_create_doc_wizard(app, university_key="yazd"):

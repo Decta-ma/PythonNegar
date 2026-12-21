@@ -39,7 +39,7 @@ class DocumentInfoStep(BaseStep):
             height=42,
             textvariable=self.wizard.document_name,
             placeholder_text="نام سند را وارد کنید...",
-            keyboard_language="fa",
+            keyboard_language="en",
             required=True,
         )
         self.document_name_field.grid(

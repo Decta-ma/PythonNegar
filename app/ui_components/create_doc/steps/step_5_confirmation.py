@@ -1,4 +1,3 @@
-
 """مرحله پنجم ساخت سند: تأیید اطلاعات."""
 
 import customtkinter as ctk
@@ -8,6 +7,7 @@ from .step_2_document_info import DOCUMENT_TYPES, DOCUMENT_TYPE_MAP
 from .... import theme
 from ....create_doc.page_resolver import PageResolver
 
+
 class ConfirmationStep(BaseStep):
     """نمایش خلاصه اطلاعات برای تأیید نهایی کاربر."""
 
@@ -16,9 +16,7 @@ class ConfirmationStep(BaseStep):
         self.grid_rowconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=0)
 
-        is_course_document = (
-            self.wizard.document_type.get() == DOCUMENT_TYPES[0]
-        )
+        is_course_document = self.wizard.document_type.get() == DOCUMENT_TYPES[0]
 
         instructor_label = (
             "نام استاد درس فارسی"
@@ -32,24 +30,16 @@ class ConfirmationStep(BaseStep):
             else "نام استاد(ان) راهنما انگلیسی"
         )
 
-        date_label = (
-            "تاریخ ارائه فارسی"
-            if is_course_document
-            else "تاریخ دفاع فارسی"
-        )
+        date_label = "تاریخ ارائه فارسی" if is_course_document else "تاریخ دفاع فارسی"
 
         date_english_label = (
-            "تاریخ ارائه انگلیسی"
-            if is_course_document
-            else "تاریخ دفاع انگلیسی"
+            "تاریخ ارائه انگلیسی" if is_course_document else "تاریخ دفاع انگلیسی"
         )
 
         # بخش نمایش اطلاعات
-        self.scroll_frame = ctk.CTkScrollableFrame(
+        self.scroll_frame = ctk.CTkFrame(
             self,
             fg_color="transparent",
-            scrollbar_button_color=theme.PRIMARY,
-            scrollbar_button_hover_color=theme.PRIMARY_HOVER,
         )
         self.scroll_frame.grid(
             row=0,
@@ -60,13 +50,9 @@ class ConfirmationStep(BaseStep):
         )
 
         self.scroll_frame.grid_columnconfigure((0, 1), weight=1)
-        document_type = DOCUMENT_TYPE_MAP[
-            self.wizard.document_type.get()
-        ]
+        document_type = DOCUMENT_TYPE_MAP[self.wizard.document_type.get()]
 
-        optional_pages = PageResolver(
-            document_type
-        ).get_optional_pages()
+        optional_pages = PageResolver(document_type).get_optional_pages()
 
         previous_optional_vars = getattr(
             self.wizard,
@@ -82,7 +68,7 @@ class ConfirmationStep(BaseStep):
 
         self.wizard.optional_page_vars = {}
 
-                # مشخصات سند
+        # مشخصات سند
         self._build_section(
             self.scroll_frame,
             "مشخصات سند",
@@ -131,15 +117,19 @@ class ConfirmationStep(BaseStep):
         ]
 
         if not is_course_document:
-            research_items.extend([
-                ("نام استاد(ان) مشاور فارسی", "consultant"),
-                ("نام استاد(ان) مشاور انگلیسی", "consultant_english"),
-            ])
+            research_items.extend(
+                [
+                    ("نام استاد(ان) مشاور فارسی", "consultant"),
+                    ("نام استاد(ان) مشاور انگلیسی", "consultant_english"),
+                ]
+            )
 
-        research_items.extend([
-            (date_label, "presentation_date"),
-            (date_english_label, "presentation_date_english"),
-        ])
+        research_items.extend(
+            [
+                (date_label, "presentation_date"),
+                (date_english_label, "presentation_date_english"),
+            ]
+        )
 
         self._build_section(
             self.scroll_frame,
@@ -377,6 +367,4 @@ class ConfirmationStep(BaseStep):
     def _update_next_button(self):
         accepted = self.wizard.confirmation_accepted.get()
 
-        self.wizard.next_button.configure(
-            state="normal" if accepted else "disabled"
-        )
+        self.wizard.next_button.configure(state="normal" if accepted else "disabled")

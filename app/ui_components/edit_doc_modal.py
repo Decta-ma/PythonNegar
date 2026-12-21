@@ -8,6 +8,8 @@ import win32gui
 try:
     from .. import theme
     from .form_components import FormEntry, FormSelect
+    from ..create_doc.document_info_reader import DocumentInfoReader
+    from ..yazd.names import Field
 except ImportError:
     from app import theme
     from app.ui_components.form_components import FormEntry, FormSelect
@@ -125,6 +127,8 @@ class EditDocModal(ctk.CTkToplevel):
 
         self.transient(app)
         self.protocol("WM_DELETE_WINDOW", self.close)
+
+        self._load_document_info()
 
         self._build_ui()
         self._center_on_word()
@@ -314,6 +318,44 @@ class EditDocModal(ctk.CTkToplevel):
         )
 
         self.show_tab(self.TABS[0])
+
+    def _load_document_info(self):
+        """خواندن اطلاعات سند فعال و قرار دادن آن‌ها در فیلدهای فرم."""
+
+        document = self.app.engine.doc
+
+        if document is None:
+            return
+
+        reader = DocumentInfoReader(document)
+        fields = reader.read_all()
+
+        print("Content Controls:", document.ContentControls.Count)
+        print("Loaded Fields:", fields)
+
+        print(
+            "Persian Fields:",
+            {tag: value for tag, value in fields.items() if tag.endswith("_Fa")},
+        )
+
+        field_mapping = {
+            Field.UNIVERSITY_FA.value: self.university,
+            Field.BRANCH_FA.value: self.faculty,
+            Field.DEPARTMENT_FA.value: self.department,
+            Field.TYPE_FA.value: self.document_type,
+            Field.ACADEMIC_DEGREE_FA.value: self.education_level,
+            Field.FIELD_OF_STUDY_FA.value: self.major,
+            Field.AREA_OF_STUDY_FA.value: self.specialization,
+            Field.TITLE_FA.value: self.document_title,
+            Field.SUPERVISOR_FA.value: self.instructor,
+            Field.AUTHOR_FA.value: self.author_name,
+        }
+
+        for tag, variable in field_mapping.items():
+            value = fields.get(tag)
+
+            if value:
+                variable.set(value)
 
     def _build_bismillah_tab(self):
 

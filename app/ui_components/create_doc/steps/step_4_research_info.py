@@ -76,9 +76,9 @@ class ResearchInfoStep(BaseStep):
         )
         self.title_field.grid(
             row=start_row,
-            column=0,
+            column=1,
             sticky="ew",
-            padx=(0, 6),
+            padx=(6, 0),
             pady=(0, 16),
         )
 
@@ -93,7 +93,7 @@ class ResearchInfoStep(BaseStep):
         )
         self.title_english_field.grid(
             row=start_row,
-            column=1,
+            column=0,
             sticky="ew",
             padx=(6, 0),
             pady=(0, 16),
@@ -111,9 +111,9 @@ class ResearchInfoStep(BaseStep):
         )
         self.author_name_field.grid(
             row=start_row + 1,
-            column=0,
+            column=1,
             sticky="ew",
-            padx=(0, 6),
+            padx=(6, 0),
             pady=(0, 16),
         )
 
@@ -128,7 +128,7 @@ class ResearchInfoStep(BaseStep):
         )
         self.author_name_english_field.grid(
             row=start_row + 1,
-            column=1,
+            column=0,
             sticky="ew",
             padx=(6, 0),
             pady=(0, 16),
@@ -146,9 +146,9 @@ class ResearchInfoStep(BaseStep):
         )
         self.instructor_field.grid(
             row=start_row + 2,
-            column=0,
+            column=1,
             sticky="ew",
-            padx=(0, 6),
+            padx=(6, 0),
             pady=(0, 16),
         )
 
@@ -163,7 +163,7 @@ class ResearchInfoStep(BaseStep):
         )
         self.instructor_english_field.grid(
             row=start_row + 2,
-            column=1,
+            column=0,
             sticky="ew",
             padx=(6, 0),
             pady=(0, 16),
@@ -184,9 +184,9 @@ class ResearchInfoStep(BaseStep):
             )
             self.consultant_field.grid(
                 row=start_row + 3,
-                column=0,
+                column=1,
                 sticky="ew",
-                padx=(0, 6),
+                padx=(6, 0),
                 pady=(0, 16),
             )
 
@@ -201,7 +201,7 @@ class ResearchInfoStep(BaseStep):
             )
             self.consultant_english_field.grid(
                 row=start_row + 3,
-                column=1,
+                column=0,
                 sticky="ew",
                 padx=(6, 0),
                 pady=(0, 16),
@@ -222,13 +222,13 @@ class ResearchInfoStep(BaseStep):
             height=42,
             textvariable=self.wizard.presentation_date,
             keyboard_language="fa",
-            required=True,
+            required=False,
         )
         self.presentation_date_field.grid(
             row=date_row,
-            column=0,
+            column=1,
             sticky="ew",
-            padx=(0, 6),
+            padx=(6, 0),
         )
 
         self.presentation_date_english_field = FormEntry(
@@ -238,11 +238,11 @@ class ResearchInfoStep(BaseStep):
             height=42,
             textvariable=self.wizard.presentation_date_english,
             keyboard_language="en",
-            required=True,
+            required=False,
         )
         self.presentation_date_english_field.grid(
             row=date_row,
-            column=1,
+            column=0,
             sticky="ew",
             padx=(6, 0),
         )

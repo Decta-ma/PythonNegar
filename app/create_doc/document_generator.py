@@ -1,4 +1,3 @@
-
 """Generate editable University of Yazd documents."""
 
 import re
@@ -8,25 +7,19 @@ from .page_resolver import resolve_document_pages
 from ..yazd.constants import DOCUMENT_TYPE_MENU_FA, DocumentType
 from .page_dispatcher import PageDispatcher
 from .remaining_page_builders import RemainingPageBuilders
+from ..yazd.names import Field
 
-OUTPUT_DIR = (
-    Path.home()
-    / "Documents"
-    / "نگارها"
-    / "یزدنگار"
-)
+OUTPUT_DIR = Path.home() / "Documents" / "نگارها" / "یزدنگار"
 
 
 class DocumentGenerator:
     """Coordinate document creation, formatting and saving."""
-
 
     BISMILLAH_FONTS = {
         "قالب نوع اول": "Besmellah 1",
         "قالب نوع دوم": "Besmellah 2",
         "قالب نوع سوم": "Besmellah 3",
     }
-
 
     FIELD_LABELS = {
         "university": "دانشگاه",
@@ -42,7 +35,6 @@ class DocumentGenerator:
         "author_name_english": "Author",
     }
 
-
     @staticmethod
     def _resolve_document_type(value):
         """Convert the Wizard document type label to DocumentType."""
@@ -51,9 +43,7 @@ class DocumentGenerator:
             if value == label:
                 return document_type
 
-        raise ValueError(
-            "نوع سند پشتیبانی نمی‌شود: {}".format(value)
-        )
+        raise ValueError("نوع سند پشتیبانی نمی‌شود: {}".format(value))
 
     def __init__(self, output_dir=None, engine=None):
         self.output_dir = Path(output_dir or OUTPUT_DIR)
@@ -90,8 +80,46 @@ class DocumentGenerator:
 
     def _add_persian_identity(self, builder, data, resolved_page):
 
+        document = builder.document
+
+        print("\n========== PERSIAN IDENTITY DEBUG ==========")
+        print("Persian identity method called!")
+
+        print("Document type:", data.get("document_type"))
+        print("University:", data.get("university"))
+        print("Faculty:", data.get("faculty"))
+        print("Department:", data.get("department"))
+        print("Major:", data.get("major"))
+        print("Title:", data.get("title"))
+        print("Author:", data.get("author_name"))
+
+        print("============================================\n")
+
         def get_value(key):
             return str(data.get(key, "") or "").strip()
+
+        def add_control(paragraph, value, tag, title, start_at=0):
+
+            paragraph_text = paragraph.Range.Text
+            index = paragraph_text.find(value, start_at)
+
+            if index < 0:
+                return None
+
+            start = paragraph.Range.Start + index
+            end = start + len(value)
+
+            target_range = document.Range(start, end)
+
+            content_control = document.ContentControls.Add(
+                0,
+                target_range,
+            )
+
+            content_control.Tag = tag.value
+            content_control.Title = title
+
+            return content_control
 
         def add_line(
             text,
@@ -100,6 +128,7 @@ class DocumentGenerator:
             space_before=0,
             space_after=0,
             font_name="B Nazanin",
+            control=None,
         ):
             paragraph = builder.add_paragraph(
                 text=text,
@@ -112,17 +141,29 @@ class DocumentGenerator:
             paragraph.Format.SpaceBefore = space_before
             paragraph.Format.SpaceAfter = space_after
 
+            #if control:
+                #value, tag, title = control
+
+            #add_control(
+               # paragraph,
+               # value,
+                #tag,
+                #title,
+            #)
+
             return paragraph
 
         # -----------------------------------------
         # 1. University logo
         # -----------------------------------------
+
         logo_paragraph = builder.add_logo()
         logo_paragraph.Format.SpaceAfter = 4
 
         # -----------------------------------------
         # 2. University information
         # -----------------------------------------
+
         university = get_value("university")
         faculty = get_value("faculty")
         department = get_value("department")
@@ -133,6 +174,11 @@ class DocumentGenerator:
                 font_size=16,
                 bold=True,
                 space_after=2,
+                control=(
+                    university,
+                    Field.UNIVERSITY_FA,
+                    "نام دانشگاه",
+                ),
             )
 
         if faculty:
@@ -141,6 +187,11 @@ class DocumentGenerator:
                 font_size=14,
                 bold=True,
                 space_after=2,
+                control=(
+                    faculty,
+                    Field.BRANCH_FA,
+                    "نام دانشکده",
+                ),
             )
 
         if department:
@@ -149,30 +200,54 @@ class DocumentGenerator:
                 font_size=14,
                 bold=True,
                 space_after=20,
+                control=(
+                    department,
+                    Field.DEPARTMENT_FA,
+                    "نام گروه آموزشی",
+                ),
             )
 
         # -----------------------------------------
         # 3. Document type and academic information
         # -----------------------------------------
+
         document_type = get_value("document_type")
         education_level = get_value("education_level")
 
-        if document_type in ("پایان نامه", "رساله"):
-            heading = document_type
+        heading = document_type
 
+        if document_type in ("پایان نامه", "رساله"):
             if education_level:
                 heading += " برای دریافت درجه " + education_level
 
-        else:
-            heading = document_type
-
         if heading:
-            add_line(
+            paragraph = add_line(
                 heading,
                 font_size=16,
                 bold=True,
                 space_after=10,
             )
+
+            if document_type:
+                add_control(
+                    paragraph,
+                    document_type,
+                    Field.TYPE_FA,
+                    "نوع سند",
+                )
+
+            if education_level and document_type in ("پایان نامه", "رساله"):
+                add_control(
+                    paragraph,
+                    education_level,
+                    Field.ACADEMIC_DEGREE_FA,
+                    "مقطع تحصیلی",
+                    start_at=len(document_type),
+                )
+
+        # -----------------------------------------
+        # 4. Major and specialization
+        # -----------------------------------------
 
         major = get_value("major")
         specialization = get_value("specialization")
@@ -186,16 +261,41 @@ class DocumentGenerator:
             academic_info.append(specialization)
 
         if academic_info:
-            add_line(
-                "در رشته/گرایش " + " / ".join(academic_info),
+            academic_text = "در رشته/گرایش " + " / ".join(academic_info)
+
+            paragraph = add_line(
+                academic_text,
                 font_size=15,
                 bold=True,
                 space_after=24,
             )
 
+            if major:
+                add_control(
+                    paragraph,
+                    major,
+                    Field.FIELD_OF_STUDY_FA,
+                    "رشته تحصیلی",
+                )
+
+            if specialization:
+                start_at = 0
+
+                if major:
+                    start_at = academic_text.find(major) + len(major)
+
+                add_control(
+                    paragraph,
+                    specialization,
+                    Field.AREA_OF_STUDY_FA,
+                    "گرایش تحصیلی",
+                    start_at=start_at,
+                )
+
         # -----------------------------------------
-        # 4. Main document title
+        # 5. Main document title
         # -----------------------------------------
+
         title = get_value("title")
 
         if title:
@@ -204,15 +304,18 @@ class DocumentGenerator:
                 font_size=20,
                 bold=True,
                 space_after=24,
+                control=(
+                    title,
+                    Field.TITLE_FA,
+                    "عنوان تحقیق",
+                ),
             )
 
         # -----------------------------------------
-        # 5. Supervisor / course instructor
+        # 6. Supervisor / course instructor
         # -----------------------------------------
-        is_course_document = (
-            document_type
-            == "تحقیق درسی، موضوع ویژه و گزارش کارورزی"
-        )
+
+        is_course_document = document_type == "تحقیق درسی، موضوع ویژه و گزارش کارورزی"
 
         if is_course_document:
             instructor_label = "استاد درس:"
@@ -233,11 +336,17 @@ class DocumentGenerator:
                 instructor,
                 font_size=14,
                 space_after=16,
+                control=(
+                    instructor,
+                    Field.SUPERVISOR_FA,
+                    "نام استاد راهنما",
+                ),
             )
 
         # -----------------------------------------
-        # 6. Consultant (non-course documents)
+        # 7. Consultant
         # -----------------------------------------
+
         if not is_course_document:
             consultant = get_value("consultant")
 
@@ -253,11 +362,17 @@ class DocumentGenerator:
                     consultant,
                     font_size=14,
                     space_after=16,
+                    control=(
+                        consultant,
+                        Field.ADVISOR_FA,
+                        "نام استاد مشاور",
+                    ),
                 )
 
         # -----------------------------------------
-        # 7. Author
+        # 8. Author
         # -----------------------------------------
+
         author_name = get_value("author_name")
 
         if author_name:
@@ -271,14 +386,13 @@ class DocumentGenerator:
             add_line(
                 author_name,
                 font_size=14,
+                control=(
+                    author_name,
+                    Field.AUTHOR_FA,
+                    "نام نگارنده",
+                ),
             )
 
-        # -----------------------------------------
-        # 8. Bismillah - dedicated second page
-        # -----------------------------------------
-    
-    
-    
     def _add_bismillah(self, builder, data, resolved_page):
         """Build the dedicated Bismillah page."""
 
@@ -302,13 +416,9 @@ class DocumentGenerator:
         """Build the Persian abstract page."""
 
         # Future connection to the document content editor
-        abstract_text = str(
-            data.get("abstract_text", "") or ""
-        ).strip()
+        abstract_text = str(data.get("abstract_text", "") or "").strip()
 
-        keywords_text = str(
-            data.get("keywords_text", "") or ""
-        ).strip()
+        keywords_text = str(data.get("keywords_text", "") or "").strip()
 
         # -----------------------------------------
         # 1. Abstract heading
@@ -357,8 +467,7 @@ class DocumentGenerator:
         def value(key):
             return str(data.get(key, "") or "").strip()
 
-        def add_text(text, size=12, bold=False, alignment=2,
-                     before=0, after=2):
+        def add_text(text, size=12, bold=False, alignment=2, before=0, after=2):
             paragraph = builder.add_paragraph(
                 text=text,
                 font_name="B Nazanin",
@@ -371,6 +480,7 @@ class DocumentGenerator:
             paragraph.Format.LineSpacing = 12
 
             return paragraph
+
         def add_table(rows, columns, contents, widths=None):
             position = document.Content.End - 1
             table = document.Tables.Add(
@@ -416,21 +526,23 @@ class DocumentGenerator:
                     table.Columns(index).Width = width
 
             return table
+
         # Header
         header = add_table(
             1,
             3,
-            [[
-                value("university"),
-                "صورت‌جلسه دفاع",
-                "لوگوی دانشگاه",
-            ]],
+            [
+                [
+                    value("university"),
+                    "صورت‌جلسه دفاع",
+                    "لوگوی دانشگاه",
+                ]
+            ],
         )
 
         for index in range(1, 4):
             header.Cell(1, index).Range.Font.Bold = True
             header.Cell(1, index).Range.Font.Size = 13
-
 
         # Student and document information
         add_text("مشخصات دانشجو و سند", 14, True, 1, after=8)
@@ -454,7 +566,6 @@ class DocumentGenerator:
             information,
         )
 
-
         # Defense result - intentionally blank
         add_text("نتیجه جلسه دفاع", 13, True, 1, after=5)
 
@@ -466,7 +577,6 @@ class DocumentGenerator:
                 ["درجه", "□ عالی     □ بسیار خوب     □ خوب"],
             ],
         )
-
 
         # Committee members
         add_text("اعضای جلسه دفاع", 13, True, 1, after=5)
@@ -588,18 +698,22 @@ class DocumentGenerator:
 
         # Commitment clauses - original template text
         clauses = [
-            "۱) مطالب مندرج در این {} حاصل تحقیق و پژوهش اینجانب بوده و در مواردی که از دستاوردهای علمی و پژوهشی دیگران اعم از پایان‌نامه، کتاب، مقاله و غیره استفاده نموده‌ام، رعایت کامل امانت را نموده و ضمن رعایت قواعد مرجع‌دهی، اقدام به ذکر آن‌ها در فهرست منابع نموده‌ام.".format(document_type),
-
-            "۲) تمام یا بخشی از این {} قبلاً برای دریافت هیچ مدرک تحصیلی (هم‌سطح، پایین‌تر یا بالاتر) در سایر دانشگاه‌ها و مؤسسات آموزش عالی ارائه نشده است.".format(document_type),
-
-            "۳) مقالات مستخرج از این {} کاملاً حاصل کار اینجانب بوده و از هرگونه جعل داده و یا تغییر اطلاعات پرهیز نموده‌ام. همچنین با آگاهی کامل از مفاد اصول اخلاق علمی، خود را ملزم به رعایت آن و عدم انجام سرقت و جعل علمی می‌دانم.".format(document_type),
-
-            "۴) از ارسال همزمان و یا تکراری مقالات مستخرج از این {} به نشریات و یا کنگره‌های گوناگون خودداری نموده و می‌نمایم.".format(document_type),
-
-            "۵) کلیه حقوق مادی و معنوی حاصل از این {} متعلق به دانشگاه یزد بوده و متعهد می‌شوم هرگونه بهره‌مندی و یا نشر دستاوردهای حاصل از این تحقیق اعم از چاپ کتاب، مقاله، ثبت اختراع و غیره (در زمان دانشجویی و یا بعد از فراغت از تحصیل) با کسب اجازه از استاد/استادان راهنما، مشاور و ذکر نام دانشگاه یزد باشد.".format(document_type),
-
+            "۱) مطالب مندرج در این {} حاصل تحقیق و پژوهش اینجانب بوده و در مواردی که از دستاوردهای علمی و پژوهشی دیگران اعم از پایان‌نامه، کتاب، مقاله و غیره استفاده نموده‌ام، رعایت کامل امانت را نموده و ضمن رعایت قواعد مرجع‌دهی، اقدام به ذکر آن‌ها در فهرست منابع نموده‌ام.".format(
+                document_type
+            ),
+            "۲) تمام یا بخشی از این {} قبلاً برای دریافت هیچ مدرک تحصیلی (هم‌سطح، پایین‌تر یا بالاتر) در سایر دانشگاه‌ها و مؤسسات آموزش عالی ارائه نشده است.".format(
+                document_type
+            ),
+            "۳) مقالات مستخرج از این {} کاملاً حاصل کار اینجانب بوده و از هرگونه جعل داده و یا تغییر اطلاعات پرهیز نموده‌ام. همچنین با آگاهی کامل از مفاد اصول اخلاق علمی، خود را ملزم به رعایت آن و عدم انجام سرقت و جعل علمی می‌دانم.".format(
+                document_type
+            ),
+            "۴) از ارسال همزمان و یا تکراری مقالات مستخرج از این {} به نشریات و یا کنگره‌های گوناگون خودداری نموده و می‌نمایم.".format(
+                document_type
+            ),
+            "۵) کلیه حقوق مادی و معنوی حاصل از این {} متعلق به دانشگاه یزد بوده و متعهد می‌شوم هرگونه بهره‌مندی و یا نشر دستاوردهای حاصل از این تحقیق اعم از چاپ کتاب، مقاله، ثبت اختراع و غیره (در زمان دانشجویی و یا بعد از فراغت از تحصیل) با کسب اجازه از استاد/استادان راهنما، مشاور و ذکر نام دانشگاه یزد باشد.".format(
+                document_type
+            ),
             "۶) در صورت اثبات تخلف (در هر زمان) مسئولیت حقوقی آن بطور کامل برعهده اینجانب بوده و می‌پذیرم مدرک تحصیلی صادر شده توسط دانشگاه یزد از درجه اعتبار ساقط گردد و اینجانب هیچگونه ادعایی نخواهم داشت.",
-
             "۷) برای انجام مراحل قبل و بعد از دفاع آیین‌نامه‌ها و شیوه‌نامه‌های مربوط در وب‌سایت تحصیلات تکمیلی دانشگاه را بطور دقیق مطالعه کرده‌ام و به مفاد آنها پایبند هستم.",
         ]
 
@@ -629,9 +743,6 @@ class DocumentGenerator:
             after=0,
         )
 
-
-
-
     def _add_research_ethics(self, builder, data, resolved_page):
         """Build the research ethics charter based on the original template."""
 
@@ -655,68 +766,92 @@ class DocumentGenerator:
                 "انجام شایسته پژوهش‌های اصیل، تولید دانش جدید و بهسازی "
                 "زندگانی بشر، ما دانشجویان و اعضای هیئت علمی دانشگاه‌ها "
                 "و پژوهشگاه‌های کشور:",
-                11, False, 3
+                11,
+                False,
+                3,
             ),
             (
                 "• تمام تلاش خود را برای کشف حقیقت و فقط حقیقت به کار "
                 "خواهیم بست و از هر گونه جعل و تحریف در فعالیت‌های علمی "
                 "پرهیز می‌کنیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• حقوق پژوهشگران، پژوهیدگان (انسان، حیوان، گیاه و اشیاء)، "
                 "سازمان‌ها و سایر صاحبان حقوق را به رسمیت می‌شناسیم و "
                 "در حفظ آن می‌کوشیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• به مالکیت مادی و معنوی آثار پژوهشی ارج می‌نهیم، برای "
                 "انجام پژوهشی اصیل اهتمام ورزیده و از سرقت علمی و ارجاع "
                 "نامناسب اجتناب می‌کنیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• ضمن پایبندی به انصاف و اجتناب از هر گونه تبعیض و تعصب، "
                 "در کلیه فعالیت‌های پژوهشی رهیافتی نقادانه اتخاذ می‌کنیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• ضمن امانت‌داری، از منابع و امکانات اقتصادی، انسانی و "
                 "فنی موجود استفاده بهره‌ورانه می‌کنیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• از انتشار غیراخلاقی نتایج پژوهش نظیر انتشار موازی، "
                 "همپوشان و چندگانه (تکه‌ای) پرهیز می‌کنیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• اصل محرمانه بودن و رازداری را محور تمام فعالیت‌های "
                 "پژوهشی خود قرار می‌دهیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• در همه فعالیت‌های پژوهشی به منافع ملی توجه کرده و "
                 "برای تحقق آن می‌کوشیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• خویش را ملزم به رعایت کلیه هنجارهای علمی رشته خود، "
                 "قوانین و مقررات، سیاست‌های حرفه‌ای، سازمانی، دولتی و "
                 "راهبردهای ملی در همه مراحل پژوهش می‌دانیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             (
                 "• رعایت اصول اخلاق در پژوهش را اقدامی فرهنگی می‌دانیم "
                 "و به منظور بالندگی این فرهنگ، به ترویج و اشاعه آن در "
                 "جامعه اهتمام می‌ورزیم.",
-                10, False, 3
+                10,
+                False,
+                3,
             ),
             ("", 7, False, 1),
             (
                 "نام و امضاء دانشجو:                                      "
                 "نام و امضاء استاد راهنما:",
-                11, True, 1
+                11,
+                True,
+                1,
             ),
         ]
 
@@ -760,8 +895,6 @@ class DocumentGenerator:
             font.SizeBi = size
             font.Bold = bold
 
-
-
     def _add_preface(self, builder, data, resolved_page):
         """Build the preface page."""
 
@@ -790,11 +923,11 @@ class DocumentGenerator:
             font_size=14,
             alignment=2,
         )
+
     def _add_acknowledgment(self, builder, data, resolved_page):
         """Build the acknowledgment page."""
 
         document = builder.document
-
 
         # Original page heading.
         heading = builder.add_paragraph(
@@ -808,9 +941,7 @@ class DocumentGenerator:
         heading.Format.PageBreakBefore = True
 
         # Editable placeholder.
-        placeholder_text = (
-            "متن سپاس و قدردانی خود را اینجا وارد کنید."
-        )
+        placeholder_text = "متن سپاس و قدردانی خود را اینجا وارد کنید."
 
         paragraph = builder.add_paragraph(
             text=placeholder_text,
@@ -832,8 +963,6 @@ class DocumentGenerator:
         content_control.Title = "متن سپاس و قدردانی"
 
         return paragraph
-
-
 
     def _add_dedication(self, builder, data, resolved_page):
         """Build the optional University of Yazd dedication page."""
@@ -876,7 +1005,6 @@ class DocumentGenerator:
         content_control.Tag = "_field_Dedication_Fa"
         content_control.Title = "متن تقدیم"
 
-
     def _create_page_dispatcher(self):
         """Register implemented page builders."""
 
@@ -896,7 +1024,6 @@ class DocumentGenerator:
             "Acknowledgment",
             self._add_acknowledgment,
         )
-
 
         dispatcher.register(
             "Dedication",
@@ -918,7 +1045,6 @@ class DocumentGenerator:
             self._add_defense_meeting,
         )
 
-        
         dispatcher.register(
             "PersianAbstract",
             self._add_persian_abstract,
@@ -961,13 +1087,9 @@ class DocumentGenerator:
             self.builder.create()
             dispatcher = self._create_page_dispatcher()
 
-            pages_to_generate = list(
-                self.page_plan["initial_pages"]
-            )
+            pages_to_generate = list(self.page_plan["initial_pages"])
 
-            selected_optional_ids = set(
-                data.get("selected_optional_pages", []) or []
-            )
+            selected_optional_ids = set(data.get("selected_optional_pages", []) or [])
 
             # Backward compatibility with the three existing checkboxes.
             legacy_optional_flags = {
@@ -977,37 +1099,30 @@ class DocumentGenerator:
             }
 
             for page in self.page_plan["optional_pages"]:
-                if (
-                    page.page_id in selected_optional_ids
-                    or legacy_optional_flags.get(page.page_id, False)
+                if page.page_id in selected_optional_ids or legacy_optional_flags.get(
+                    page.page_id, False
                 ):
                     pages_to_generate.append(page)
 
-            pages_to_generate.sort(
-                key=lambda page: page.order
-            )
+            pages_to_generate.sort(key=lambda page: page.order)
             # Preserve the original page order
-            pages_to_generate.sort(
-                key=lambda page: page.order
-            )
+            pages_to_generate.sort(key=lambda page: page.order)
 
             implemented_pages = [
-                page
-                for page in pages_to_generate
-                if dispatcher.supports(page.page_id)
+                page for page in pages_to_generate if dispatcher.supports(page.page_id)
             ]
 
             dispatcher.dispatch_all(
                 implemented_pages,
                 data,
             )
-           
+
             try:
                 self.builder.document.Fields.Update()
             except Exception:
                 self.builder.close()
                 raise
-            
+
             self.builder.save(output_path)
 
         except Exception:
