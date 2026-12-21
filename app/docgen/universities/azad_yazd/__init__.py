@@ -18,4 +18,6 @@ UNIVERSITY = UniversityConfig(
     base_dir=os.path.dirname(os.path.abspath(__file__)),
     build_values=build_azad_yazd_values,
     label_tags=LABEL_TAGS,
+    university_id=1,
+    template_version="1",
 )

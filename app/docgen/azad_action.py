@@ -11,7 +11,9 @@ from datetime import datetime
 from tkinter import messagebox
 
 from app.docgen.com_retry import RetryingBuilder
+from app.docgen.metadata import write_document_metadata
 from app.docgen.base import load_page_specs
+from app.docgen.universities.azad_yazd.pages_rules import is_page_wanted
 from app.docgen.layout import add_section, apply_layout, layout_for, setup_page
 from app.docgen.renderer import plan_page, render_page
 from app.docgen.universities.azad_yazd import UNIVERSITY
@@ -85,12 +87,8 @@ def _output_path(data):
 
 
 def _page_is_wanted(page_id, data):
-    """صفحه‌های اختیاری فقط وقتی ساخته می‌شوند که کاربر انتخاب کرده باشد."""
-    flag = OPTIONAL_PAGE_FLAGS.get(page_id)
-    if not flag:
-        return True
-    selected = set(data.get("selected_optional_pages", []) or [])
-    return bool(data.get(flag, False)) or page_id in selected
+    """صفحه‌های اجباری همیشه، اختیاری‌ها فقط با انتخاب کاربر ساخته می‌شوند."""
+    return is_page_wanted(page_id, data)
 
 
 def _restore_word(word, saved_options):
@@ -118,6 +116,7 @@ def build_azad_test_document(engine, data=None):
     builder = RetryingBuilder(engine)
     builder.create()
     setup_page(builder.document)
+    write_document_metadata(builder.document, UNIVERSITY, data)
     errors = []
 
     # Word را موقع ساخت سبک می‌کنیم تا کمتر «Call was rejected» بدهد (بعداً برمی‌گردد)

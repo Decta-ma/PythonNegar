@@ -18,6 +18,8 @@ class UniversityConfig:
     base_dir: str                  # پوشهٔ همین دانشگاه (__file__ دانشگاه)
     build_values: Callable[[dict], Dict[str, str]]   # داده فرم -> {تگ: متن}
     label_tags: frozenset = field(default_factory=frozenset)
+    university_id: int = 0         # شناسه‌ی دانشگاه در Universities.xml یزدنگار (یزد=0، آزاد یزد=1)
+    template_version: str = "1"    # نسخه‌ی قالب، برای تشخیص سندهای قدیمی
 
     @property
     def pages_dir(self):
