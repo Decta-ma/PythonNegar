@@ -81,7 +81,7 @@ class WordDocumentBuilder:
         return paragraph
 
     
-    def add_bismillah(self, character, font_name, font_size=60):
+    def add_bismillah(self, character, font_name, font_size=260):
         """Insert Bismillah centered on its own page."""
 
         # Start a new section on the next page
