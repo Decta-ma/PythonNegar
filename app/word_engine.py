@@ -167,7 +167,10 @@ class WordEngine:
             ) from exc
 
     def write_content_controls(self, values):
-        """values: {tag: متن}. اول همه‌ی کنترل‌ها پیدا می‌شوند، بعد نوشته می‌شوند."""
+        """values: {tag: متن}. کنترل‌های موجود نوشته می‌شوند.
+
+        خروجی: لیست تگ‌هایی که در سند پیدا نشدند (برای گزارش به کاربر).
+        """
         if self.doc is None:
             raise RuntimeError("سندی به Word متصل نیست.")
 
@@ -178,14 +181,11 @@ class WordEngine:
             if tag in wanted and tag not in controls:
                 controls[tag] = cc
 
-        missing = wanted - set(controls)
-        if missing:
-            raise RuntimeError(
-                "فیلدهای زیر در سند پیدا نشدند: " + "، ".join(sorted(missing))
-            )
-
         for tag, text in values.items():
-            controls[tag].Range.Text = text
+            if tag in controls:
+                controls[tag].Range.Text = text
+
+        return sorted(wanted - set(controls))
 
     def ensure_ready(self):
         """اطمینان از آماده‌بودن همان سند متصل‌شده و غیرفقط‌خواندنی بودن آن."""

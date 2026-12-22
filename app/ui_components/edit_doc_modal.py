@@ -140,6 +140,7 @@ class EditDocModal(ctk.CTkToplevel):
 
         self._loaded_fields = {}
         self._load_document_info()
+        self._apply_visibility(self._template_key())
 
         self._build_ui()
         self._center_on_word()
@@ -879,7 +880,15 @@ class EditDocModal(ctk.CTkToplevel):
         }
 
     def _apply_changes(self):
-        if not self._validate_all_fields():
+        invalid = self._invalid_fields()
+        if invalid:
+            tab, _field = invalid[0]
+            self.show_tab(tab)
+            messagebox.showwarning(
+                "ویرایش اطلاعات",
+                "مقدار یکی از فیلدها نامعتبر است. لطفاً زبان متن را بررسی کنید.",
+                parent=self,
+            )
             return
 
         document = self.app.engine.doc
@@ -888,7 +897,7 @@ class EditDocModal(ctk.CTkToplevel):
             return
 
         # سندهای قدیمی (بدون شناسهٔ قالب) یزدنگار فرض می‌شوند.
-        template_key = get_variable(document, VAR_TEMPLATE_KEY) or "yazd"
+        template_key = self._template_key()
 
         if template_key == "azad_yazd":
             build_values, editable_tags = build_azad_yazd_values, AZAD_EDITABLE_TAGS
@@ -914,13 +923,65 @@ class EditDocModal(ctk.CTkToplevel):
 
         try:
             self.app.engine.ensure_ready()
-            self.app.engine.write_content_controls(changes)
+            missing = self.app.engine.write_content_controls(changes)
         except Exception as exc:
             messagebox.showerror("خطا در ذخیره", str(exc), parent=self)
             return
 
-        self._loaded_fields.update(changes)
-        messagebox.showinfo("ویرایش اطلاعات", "تغییرات در سند ذخیره شد.", parent=self)
+        self._loaded_fields.update(
+            {tag: value for tag, value in changes.items() if tag not in missing}
+        )
+        message = "تغییرات در سند ذخیره شد."
+        if missing:
+            message += "\n\nاین فیلدها در این سند وجود ندارند و ذخیره نشدند:\n" + "\n".join(missing)
+        messagebox.showinfo("ویرایش اطلاعات", message, parent=self)
+
+    SCHOOL_RESEARCH_TYPE = "تحقیق درسی، موضوع ویژه و گزارش کارورزی"
+
+    def _template_key(self):
+        """کلید قالب سند فعال (سندهای قدیمی یزد فرض می‌شوند)."""
+        document = self.app.engine.doc
+        if document is None:
+            return "yazd"
+        return get_variable(document, VAR_TEMPLATE_KEY) or "yazd"
+
+    def _apply_visibility(self, template_key):
+        """بخش‌هایی را که برای نوع سند بی‌ربط‌اند پنهان می‌کند."""
+        if template_key == "azad_yazd":
+            # آزاد دانشکده و گروه ندارد؛ به‌جایش واحد دارد
+            self.faculty_select.grid_remove()
+            self.department_select.grid_remove()
+
+        # «نام درس» فقط برای تحقیق درسی است
+        if self.document_type.get().strip() != self.SCHOOL_RESEARCH_TYPE:
+            self.course_field.grid_remove()
+
+    def _invalid_fields(self):
+        """فیلدهای پرشده‌ی نامعتبر را برمی‌گرداند؛ فیلدهای خالی بررسی نمی‌شوند.
+
+        خروجی: لیست (نام تب، فیلد)
+        """
+        pairs = [
+            (self.major, self.major_field, "مشخصات تحصیلی"),
+            (self.major_english, self.major_english_field, "مشخصات تحصیلی"),
+            (self.course, self.course_field, "مشخصات تحقیق"),
+            (self.document_title, self.research_title_field, "مشخصات تحقیق"),
+            (self.title_english, self.research_title_english_field, "مشخصات تحقیق"),
+            (self.author_name, self.author_name_field, "مشخصات تحقیق"),
+            (self.author_name_english, self.author_name_english_field, "مشخصات تحقیق"),
+            (self.instructor, self.instructor_field, "مشخصات تحقیق"),
+            (self.instructor_english, self.instructor_english_field, "مشخصات تحقیق"),
+            (self.presentation_date, self.presentation_date_field, "مشخصات تحقیق"),
+            (self.presentation_date_english, self.presentation_date_english_field, "مشخصات تحقیق"),
+        ]
+
+        invalid = []
+        for variable, field, tab in pairs:
+            if not variable.get().strip():
+                continue
+            if not field.validate():
+                invalid.append((tab, field))
+        return invalid
 
     def _validate_all_fields(self):
 

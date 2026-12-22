@@ -17,6 +17,8 @@ DOCUMENT_TYPES = [
     "رساله",
 ]
 
+AZAD_DOCUMENT_TYPES = ["پایان نامه", "رساله"]
+
 
 DOCUMENT_TYPE_MAP = {
     "تحقیق درسی، موضوع ویژه و گزارش کارورزی": DocumentType.SCHOOL_RESEARCH,
@@ -69,7 +71,11 @@ class DocumentInfoStep(BaseStep):
         self.document_type_select = FormSelect(
             self,
             label="نوع سند",
-            values=DOCUMENT_TYPES,
+            values=(
+                AZAD_DOCUMENT_TYPES
+                if getattr(self.wizard, "university_key", "yazd") == "azad"
+                else DOCUMENT_TYPES
+            ),
             width=600,
             height=42,
             variable=self.wizard.document_type,
