@@ -83,9 +83,6 @@ class DocumentGenerator:
 
         document = builder.document
 
-
-
-
         def get_value(key):
             return str(data.get(key, "") or "").strip()
 
@@ -192,6 +189,11 @@ class DocumentGenerator:
                     "نام گروه آموزشی",
                 ),
             )
+            
+        if faculty == "موارد دیگر":
+            faculty = get_value("faculty_custom")
+        if department == "موارد دیگر":
+            department = get_value("department_custom")
 
         # -----------------------------------------
         # 3. Document type and academic information

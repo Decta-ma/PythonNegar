@@ -1,4 +1,10 @@
 """مودال مستقل ویرایش اطلاعات سند."""
+
+from app.ui_components.create_doc.steps.step_1_bismillah import (
+    BISMILLAH_CHARACTERS, BISMILLAH_FONTS, BISMILLAH_TEMPLATES,
+)
+
+BISMILLAH_TAG = "_field_InTheNameOfAllah"
 from app.yazd.constants import OTHER_FA
 from app.yazd.departments import department_names, get_degrees, group_names
 from app.ui_components.create_doc.steps.step_2_document_info import DOCUMENT_TYPE_MAP
@@ -81,7 +87,7 @@ class EditDocModal(ctk.CTkToplevel):
     def _fill_academic_selects(self):
         self.university_select.select.configure(values=["دانشگاه یزد"])
         self.faculty_select.select.configure(
-            values=department_names(), command=self._on_faculty_change
+            values=department_names(add_other=True), command=self._on_faculty_change
         )
         self._set_group_values(self.faculty.get())
 
@@ -89,14 +95,19 @@ class EditDocModal(ctk.CTkToplevel):
         self.education_level_select.select.configure(
             values=[degree[0] for degree in degrees]
         )
+        self.department_select.select.configure(
+            command=lambda _: self._update_custom_fields()
+        )
 
     def _set_group_values(self, faculty):
-        groups = [g for g in group_names(faculty) if g != OTHER_FA]
+        groups = group_names(faculty)
         self.department_select.select.configure(values=groups)
         return groups
 
     def _on_faculty_change(self, faculty):
-        self.department.set(self._set_group_values(faculty)[0])
+        groups = self._set_group_values(faculty)
+        self.department.set(OTHER_FA if faculty == OTHER_FA else groups[0])
+        self._update_custom_fields()
 
     def __init__(self, app):
         super().__init__(app)
@@ -113,6 +124,8 @@ class EditDocModal(ctk.CTkToplevel):
             master=self,
             value="قالب نوع اول",
         )
+
+        self.bismillah_char = ctk.StringVar(master=self, value="R")
 
         # تب مشخصات سند
         self.document_name = ctk.StringVar(master=self)
@@ -131,6 +144,10 @@ class EditDocModal(ctk.CTkToplevel):
         self.university = ctk.StringVar(master=self)
         self.faculty = ctk.StringVar(master=self)
         self.department = ctk.StringVar(master=self)
+        self.faculty_custom = ctk.StringVar(master=self)
+        self.faculty_custom_english = ctk.StringVar(master=self)
+        self.department_custom = ctk.StringVar(master=self)
+        self.department_custom_english = ctk.StringVar(master=self)
         self.education_level = ctk.StringVar(master=self)
 
         self.major = ctk.StringVar(master=self)
@@ -169,7 +186,9 @@ class EditDocModal(ctk.CTkToplevel):
 
         self._build_ui()
         if self._template_key() == "yazd":
+            self._build_custom_fields()
             self._fill_academic_selects()
+            self._update_custom_fields()
         # بعد از ساخت ویجت‌ها باید پنهان‌سازی بخش‌های بی‌ربط انجام شود
         self._apply_visibility(self._template_key())
         self._center_on_word()
@@ -180,6 +199,32 @@ class EditDocModal(ctk.CTkToplevel):
     # --------------------------------------------------
     # ساخت رابط کاربری
     # --------------------------------------------------
+
+    def _build_custom_fields(self):
+        parent = self.major_field.master
+        specs = [
+            ("faculty_custom", "نام دانشکده", "fa", 6, 1),
+            ("faculty_custom_english", "نام دانشکده (انگلیسی)", "en", 6, 0),
+            ("department_custom", "نام گروه", "fa", 7, 1),
+            ("department_custom_english", "نام گروه (انگلیسی)", "en", 7, 0),
+        ]
+        self.custom_fields = {}
+        for name, label, language, row, column in specs:
+            field = FormEntry(
+                parent, label=label, width=340, height=42,
+                textvariable=getattr(self, name),
+                keyboard_language=language, required=False,
+            )
+            field.grid(row=row, column=column, sticky="ew", padx=6, pady=(10, 0))
+            self.custom_fields[name] = field
+
+    def _update_custom_fields(self):
+        for name, field in self.custom_fields.items():
+            choice = self.faculty if name.startswith("faculty") else self.department
+            if choice.get() == OTHER_FA:
+                field.grid()
+            else:
+                field.grid_remove()
 
     def _build_ui(self):
 
@@ -361,50 +406,61 @@ class EditDocModal(ctk.CTkToplevel):
         self.show_tab(self.TABS[0])
 
     def _build_bismillah_tab(self):
-
         frame = self.tab_frames["بسم‌الله"]
-
-        frame.grid_columnconfigure(0, weight=1)
         frame.grid_rowconfigure(0, weight=1)
+        scroll = ctk.CTkScrollableFrame(frame, fg_color="transparent")
+        scroll.grid(row=0, column=0, sticky="nsew")
+        scroll.grid_columnconfigure(0, weight=1)
 
-        # ناحیه اسکرول‌پذیر
-        scroll_frame = ctk.CTkScrollableFrame(
-            frame,
-            fg_color="transparent",
-            scrollbar_fg_color=theme.GRAY_LIGHT,
-            scrollbar_button_color="#C7C7D4",
-            scrollbar_button_hover_color=theme.PRIMARY,
-            corner_radius=0,
-        )
+        FormSelect(
+            scroll, label="نوع قالب", values=BISMILLAH_TEMPLATES,
+            variable=self.bismillah_template, width=600, height=42,
+            command=self._update_bismillah,
+        ).grid(row=0, column=0, sticky="ew")
 
-        scroll_frame.grid(
-            row=0,
-            column=0,
-            sticky="nsew",
-        )
+        self.bismillah_preview = ctk.CTkLabel(scroll, text="")
+        self.bismillah_preview.grid(row=1, column=0, pady=10)
 
-        scroll_frame.grid_columnconfigure(0, weight=1)
+        grid = ctk.CTkFrame(scroll, fg_color="transparent")
+        grid.grid(row=2, column=0)
+        self.bismillah_buttons = {}
+        for index, char in enumerate(BISMILLAH_CHARACTERS):
+            button = ctk.CTkButton(
+                grid, text=char, width=80, height=55, border_width=1,
+                fg_color=theme.WHITE, hover_color=theme.GRAY,
+                text_color=theme.TEXT_LIGHT,
+                command=lambda c=char: self._select_bismillah(c),
+            )
+            button.grid(row=index // 7, column=index % 7, padx=3, pady=3)
+            self.bismillah_buttons[char] = button
+        self._update_bismillah()
 
-        # انتخاب قالب بسم‌الله
-        self.bismillah_template_select = FormSelect(
-            scroll_frame,
-            label="نوع قالب",
-            values=[
-                "قالب نوع اول",
-                "قالب نوع دوم",
-                "قالب نوع سوم",
-            ],
-            variable=self.bismillah_template,
-            width=600,
-            height=42,
-        )
+    def _select_bismillah(self, char):
+        self.bismillah_char.set(char)
+        self._update_bismillah()
 
-        self.bismillah_template_select.grid(
-            row=0,
-            column=0,
-            sticky="ew",
-        )
+    def _update_bismillah(self, _value=None):
+        font = BISMILLAH_FONTS[self.bismillah_template.get()]
+        selected = self.bismillah_char.get()
+        self.bismillah_preview.configure(text=selected, font=(font, 90))
+        for char, button in self.bismillah_buttons.items():
+            button.configure(
+                font=(font, 26),
+                border_color=theme.PRIMARY if char == selected else theme.BORDER,
+            )
 
+    def _write_bismillah(self, document):
+        font_name = BISMILLAH_FONTS[self.bismillah_template.get()]
+        for control in document.ContentControls:
+            if control.Tag == BISMILLAH_TAG:
+                control.Range.Text = self.bismillah_char.get()
+                font = control.Range.Font
+                font.Name = font.NameAscii = font_name
+                font.NameBi = font.NameOther = font_name
+                return True
+        return False
+
+    
     def _build_document_info_tab(self):
 
         frame = self.tab_frames["مشخصات سند"]
@@ -898,6 +954,19 @@ class EditDocModal(ctk.CTkToplevel):
             if var_name:
                 getattr(self, var_name).set(value)
 
+        for name in ("faculty", "department"):
+            choice = getattr(self, name)
+            if saved.get(name) == OTHER_FA and choice.get() != OTHER_FA:
+                getattr(self, name + "_custom").set(choice.get())
+                choice.set(OTHER_FA)
+
+        # گرایش انگلیسی نباید دوبار به رشته بچسبد
+        suffix = " / " + self.specialization_english.get()
+        major = self.major_english.get()
+        if len(suffix) > 3 and major.endswith(suffix):
+            self.major_english.set(major[:-len(suffix)])
+
+
     @staticmethod
     def _selected(variable, placeholder):
         """مقدار کمبو؛ اگر هنوز متن راهنماست، خالی برمی‌گرداند."""
@@ -912,6 +981,8 @@ class EditDocModal(ctk.CTkToplevel):
             "department": self._selected(
                 self.department, "گروه / بخش / مرکز آموزشی"
             ),
+            "bismillah_template": self.bismillah_template.get(),
+            "bismillah_char": self.bismillah_char.get(),
             "course": self.course.get().strip(),
             "document_type": self.document_type.get().strip(),
             "education_level": self._selected(self.education_level, "مقطع تحصیلی"),
@@ -927,9 +998,21 @@ class EditDocModal(ctk.CTkToplevel):
             "instructor_english": self.instructor_english.get().strip(),
             "presentation_date": self.presentation_date.get().strip(),
             "presentation_date_english": self.presentation_date_english.get().strip(),
+            **{
+                name: getattr(self, name).get().strip()
+                if choice.get() == OTHER_FA else ""
+                for choice, names in (
+                    (self.faculty, ("faculty_custom", "faculty_custom_english")),
+                    (self.department, ("department_custom", "department_custom_english")),
+                )
+                for name in names
+            },
         }
 
+    
     def _apply_changes(self):
+
+
         invalid = self._invalid_fields()
         if invalid:
             tab, _field = invalid[0]
@@ -977,6 +1060,10 @@ class EditDocModal(ctk.CTkToplevel):
         try:
             self.app.engine.ensure_ready()
             missing = self.app.engine.write_content_controls(changes)
+            keys = ("bismillah_template", "bismillah_char")
+            if any(updated[k] != stored.get(k) for k in keys):
+                if not self._write_bismillah(document):
+                    missing.append(BISMILLAH_TAG)
             set_variable(document, FORM_VAR, json.dumps(updated, ensure_ascii=False))
         except Exception as exc:
             messagebox.showerror("خطا در ذخیره", str(exc), parent=self)

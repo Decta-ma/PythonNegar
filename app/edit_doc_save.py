@@ -6,6 +6,9 @@
     3) فقط تگ‌های تغییرکرده نوشته می‌شوند (بقیهٔ سند دست‌نخورده می‌ماند).
 """
 
+from app.create_doc.remaining_page_builders import RemainingPageBuilders as Pages
+from app.yazd.constants import OTHER_FA
+
 from app.docgen.universities.azad_yazd.fields import PROMPTS
 
 # تگ‌هایی که در مودال ویرایش قابل تغییرند (آزاد یزد)
@@ -37,6 +40,10 @@ AZAD_EDITABLE_TAGS = frozenset({
 # ---------------------------------------------------------------
 
 YAZD_TAG_TO_FORM = {
+
+    "_field_Department_En": "faculty_en",
+    "_field_Group_En": "department_en",
+    "_field_AcademicDegree_En": "degree_en",
     "_field_Department_Fa": "faculty",
     "_field_Group_Fa": "department",
     "_field_University_Fa": "university",
@@ -58,13 +65,28 @@ YAZD_TAG_TO_FORM = {
 YAZD_EDITABLE_TAGS = frozenset(YAZD_TAG_TO_FORM)
 
 
+
 def build_yazd_values(form_data):
     """مقادیر فرم را به تگ‌های یزدنگار تبدیل می‌کند (فقط مقادیر غیرخالی)."""
-    return {
-        tag: form_data[key]
-        for tag, key in YAZD_TAG_TO_FORM.items()
-        if form_data.get(key)
-    }
+    data = dict(form_data)
+    for key, source, translate in (
+        ("faculty_en", "faculty", Pages._english_faculty),
+        ("department_en", "department", Pages._english_group),
+        ("degree_en", "education_level", Pages._english_degree),
+    ):
+        value = translate(form_data) if form_data.get(source) else ""
+        data[key] = "" if value == OTHER_FA else value
+
+    data["major_english"] = " / ".join(
+        part for part in (
+            form_data.get("major_english"), form_data.get("specialization_english")
+        ) if part
+    )
+    for name in ("faculty", "department"):
+        if data.get(name) == OTHER_FA:
+            data[name] = data.get(name + "_custom", "")
+
+    return {tag: data[key] for tag, key in YAZD_TAG_TO_FORM.items() if data.get(key)}
 
 
 def _is_prompt(tag, text):

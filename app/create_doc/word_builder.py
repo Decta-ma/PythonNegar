@@ -120,6 +120,12 @@ class WordDocumentBuilder:
 
         paragraph.Range.InsertParagraphAfter()
 
+        control = self.document.ContentControls.Add(
+            0, self.document.Range(end, end + len(character))
+        )
+        
+        control.Tag = "_field_InTheNameOfAllah"
+        control.Title = "بسم‌الله"
         # Start another section on the following page
         end = self.document.Content.End - 1
         self.document.Range(end, end).InsertBreak(2)

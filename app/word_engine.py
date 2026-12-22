@@ -175,17 +175,14 @@ class WordEngine:
             raise RuntimeError("سندی به Word متصل نیست.")
 
         wanted = set(values)
-        controls = {}
-        for cc in self.doc.ContentControls:
+        controls = [cc for cc in self.doc.ContentControls if cc.Tag in wanted]
+        found = set()
+        for cc in controls:
             tag = cc.Tag
-            if tag in wanted and tag not in controls:
-                controls[tag] = cc
+            cc.Range.Text = values[tag]
+            found.add(tag)
 
-        for tag, text in values.items():
-            if tag in controls:
-                controls[tag].Range.Text = text
-
-        return sorted(wanted - set(controls))
+        return sorted(wanted - found)
 
     def ensure_ready(self):
         """اطمینان از آماده‌بودن همان سند متصل‌شده و غیرفقط‌خواندنی بودن آن."""
