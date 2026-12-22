@@ -140,9 +140,10 @@ class EditDocModal(ctk.CTkToplevel):
 
         self._loaded_fields = {}
         self._load_document_info()
-        self._apply_visibility(self._template_key())
 
         self._build_ui()
+        # بعد از ساخت ویجت‌ها باید پنهان‌سازی بخش‌های بی‌ربط انجام شود
+        self._apply_visibility(self._template_key())
         self._center_on_word()
 
         self.grab_set()
