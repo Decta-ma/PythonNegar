@@ -166,6 +166,27 @@ class WordEngine:
                 "ارتباط با Word برقرار نشد؛ از باز بودن Word و سند مطمئن شوید."
             ) from exc
 
+    def write_content_controls(self, values):
+        """values: {tag: متن}. اول همه‌ی کنترل‌ها پیدا می‌شوند، بعد نوشته می‌شوند."""
+        if self.doc is None:
+            raise RuntimeError("سندی به Word متصل نیست.")
+
+        wanted = set(values)
+        controls = {}
+        for cc in self.doc.ContentControls:
+            tag = cc.Tag
+            if tag in wanted and tag not in controls:
+                controls[tag] = cc
+
+        missing = wanted - set(controls)
+        if missing:
+            raise RuntimeError(
+                "فیلدهای زیر در سند پیدا نشدند: " + "، ".join(sorted(missing))
+            )
+
+        for tag, text in values.items():
+            controls[tag].Range.Text = text
+
     def ensure_ready(self):
         """اطمینان از آماده‌بودن همان سند متصل‌شده و غیرفقط‌خواندنی بودن آن."""
         if not self.doc:

@@ -39,7 +39,12 @@ class CreateDocWizard(ctk.CTkToplevel):
         try:
             data = self.collect_document_data()
 
-            if self.university_key == "azad":
+            # مسیر ساخت بر اساس دانشگاه انتخاب‌شده در فرم تعیین می‌شود،
+            # نه بر اساس کارتی که ویزارد را باز کرده است.
+            selected = str(data.get("university", "") or "")
+            university_key = "azad" if selected.startswith("دانشگاه آزاد") else "yazd"
+
+            if university_key == "azad":
                 from ...docgen.azad_action import build_azad_test_document
 
                 output_path, page_errors = build_azad_test_document(

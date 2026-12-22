@@ -82,18 +82,8 @@ class DocumentGenerator:
 
         document = builder.document
 
-        print("\n========== PERSIAN IDENTITY DEBUG ==========")
-        print("Persian identity method called!")
 
-        print("Document type:", data.get("document_type"))
-        print("University:", data.get("university"))
-        print("Faculty:", data.get("faculty"))
-        print("Department:", data.get("department"))
-        print("Major:", data.get("major"))
-        print("Title:", data.get("title"))
-        print("Author:", data.get("author_name"))
 
-        print("============================================\n")
 
         def get_value(key):
             return str(data.get(key, "") or "").strip()

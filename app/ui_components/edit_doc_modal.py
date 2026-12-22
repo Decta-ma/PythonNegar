@@ -3,6 +3,16 @@
 import tkinter as tk
 
 import customtkinter as ctk
+from app.edit_doc_save import (
+    AZAD_EDITABLE_TAGS,
+    YAZD_EDITABLE_TAGS,
+    build_yazd_values,
+    compute_changes,
+    load_form_values,
+)
+from app.docgen.universities.azad_yazd.fields import build_azad_yazd_values
+from app.docgen.metadata import get_variable, VAR_TEMPLATE_KEY
+from tkinter import messagebox
 import win32gui
 
 try:
@@ -128,6 +138,7 @@ class EditDocModal(ctk.CTkToplevel):
         self.transient(app)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
+        self._loaded_fields = {}
         self._load_document_info()
 
         self._build_ui()
@@ -318,44 +329,6 @@ class EditDocModal(ctk.CTkToplevel):
         )
 
         self.show_tab(self.TABS[0])
-
-    def _load_document_info(self):
-        """خواندن اطلاعات سند فعال و قرار دادن آن‌ها در فیلدهای فرم."""
-
-        document = self.app.engine.doc
-
-        if document is None:
-            return
-
-        reader = DocumentInfoReader(document)
-        fields = reader.read_all()
-
-        print("Content Controls:", document.ContentControls.Count)
-        print("Loaded Fields:", fields)
-
-        print(
-            "Persian Fields:",
-            {tag: value for tag, value in fields.items() if tag.endswith("_Fa")},
-        )
-
-        field_mapping = {
-            Field.UNIVERSITY_FA.value: self.university,
-            Field.BRANCH_FA.value: self.faculty,
-            Field.DEPARTMENT_FA.value: self.department,
-            Field.TYPE_FA.value: self.document_type,
-            Field.ACADEMIC_DEGREE_FA.value: self.education_level,
-            Field.FIELD_OF_STUDY_FA.value: self.major,
-            Field.AREA_OF_STUDY_FA.value: self.specialization,
-            Field.TITLE_FA.value: self.document_title,
-            Field.SUPERVISOR_FA.value: self.instructor,
-            Field.AUTHOR_FA.value: self.author_name,
-        }
-
-        for tag, variable in field_mapping.items():
-            value = fields.get(tag)
-
-            if value:
-                variable.set(value)
 
     def _build_bismillah_tab(self):
 
@@ -854,6 +827,101 @@ class EditDocModal(ctk.CTkToplevel):
             padx=(0, 6),
         )
 
+    _TAG_TO_VAR = {
+        "_field_University_Fa": "university",
+        "_field_Type_Fa": "document_type",
+        "_field_AcademicDegree_Fa": "education_level",
+        "_field_FieldOfStudy_Fa": "major",
+        "_field_AreaOfStudy_Fa": "specialization",
+        "_field_Title_Fa": "document_title",
+        "_field_Author_Fa": "author_name",
+        "_field_Supervisor_Fa": "instructor",
+        "_field_DefenseDate_Fa": "presentation_date",
+        "_field_FieldOfStudy_En": "major_english",
+        "_field_Title_En": "title_english",
+        "_field_Author_En": "author_name_english",
+        "_field_Supervisor_En": "instructor_english",
+        "_field_DefenseDate_En": "presentation_date_english",
+    }
+
+    def _load_document_info(self):
+        """خواندن اطلاعات سند فعال و قرار دادن آن‌ها در فیلدهای فرم."""
+        document = self.app.engine.doc
+        if document is None:
+            return
+
+        fields = DocumentInfoReader(document).read_all()
+        self._loaded_fields = fields
+
+        for tag, value in load_form_values(fields).items():
+            var_name = self._TAG_TO_VAR.get(tag)
+            if var_name:
+                getattr(self, var_name).set(value)
+
+    def _collect_form_data(self):
+        """مقادیر فرم را به کلیدهای wizard تبدیل می‌کند."""
+        return {
+            "university": self.university.get().strip(),
+            "document_type": self.document_type.get().strip(),
+            "education_level": self.education_level.get().strip(),
+            "major": self.major.get().strip(),
+            "major_english": self.major_english.get().strip(),
+            "specialization": self.specialization.get().strip(),
+            "specialization_english": self.specialization_english.get().strip(),
+            "title": self.document_title.get().strip(),
+            "title_english": self.title_english.get().strip(),
+            "author_name": self.author_name.get().strip(),
+            "author_name_english": self.author_name_english.get().strip(),
+            "instructor": self.instructor.get().strip(),
+            "instructor_english": self.instructor_english.get().strip(),
+            "presentation_date": self.presentation_date.get().strip(),
+            "presentation_date_english": self.presentation_date_english.get().strip(),
+        }
+
+    def _apply_changes(self):
+        if not self._validate_all_fields():
+            return
+
+        document = self.app.engine.doc
+        if document is None:
+            messagebox.showerror("خطا در ذخیره", "سندی به Word متصل نیست.", parent=self)
+            return
+
+        # سندهای قدیمی (بدون شناسهٔ قالب) یزدنگار فرض می‌شوند.
+        template_key = get_variable(document, VAR_TEMPLATE_KEY) or "yazd"
+
+        if template_key == "azad_yazd":
+            build_values, editable_tags = build_azad_yazd_values, AZAD_EDITABLE_TAGS
+        elif template_key == "yazd":
+            build_values, editable_tags = build_yazd_values, YAZD_EDITABLE_TAGS
+        else:
+            messagebox.showinfo(
+                "ویرایش اطلاعات",
+                "ویرایش این نوع سند پشتیبانی نمی‌شود.",
+                parent=self,
+            )
+            return
+
+        changes = compute_changes(
+            self._collect_form_data(),
+            getattr(self, "_loaded_fields", {}),
+            build_values,
+            editable_tags,
+        )
+        if not changes:
+            messagebox.showinfo("ویرایش اطلاعات", "تغییری برای ذخیره وجود ندارد.", parent=self)
+            return
+
+        try:
+            self.app.engine.ensure_ready()
+            self.app.engine.write_content_controls(changes)
+        except Exception as exc:
+            messagebox.showerror("خطا در ذخیره", str(exc), parent=self)
+            return
+
+        self._loaded_fields.update(changes)
+        messagebox.showinfo("ویرایش اطلاعات", "تغییرات در سند ذخیره شد.", parent=self)
+
     def _validate_all_fields(self):
 
         fields = [
@@ -881,14 +949,6 @@ class EditDocModal(ctk.CTkToplevel):
                 is_valid = False
 
         return is_valid
-
-    def _apply_changes(self):
-
-        if not self._validate_all_fields():
-            return
-
-        # در مرحله بعد، ذخیره اطلاعات سند را اینجا پیاده‌سازی می‌کنیم.
-        return
 
     # --------------------------------------------------
     # مدیریت تب‌ها
