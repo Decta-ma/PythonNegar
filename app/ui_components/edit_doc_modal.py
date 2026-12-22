@@ -859,13 +859,18 @@ class EditDocModal(ctk.CTkToplevel):
             var_name = self._TAG_TO_VAR.get(tag)
             if var_name:
                 getattr(self, var_name).set(value)
-
+    @staticmethod
+    def _selected(variable, placeholder):
+        """مقدار کمبو؛ اگر هنوز متن راهنماست، خالی برمی‌گرداند."""
+        value = variable.get().strip()
+        return "" if value == placeholder else value
+    
     def _collect_form_data(self):
         """مقادیر فرم را به کلیدهای wizard تبدیل می‌کند."""
         return {
-            "university": self.university.get().strip(),
+            "university": self._selected(self.university, "دانشگاه"),
             "document_type": self.document_type.get().strip(),
-            "education_level": self.education_level.get().strip(),
+            "education_level": self._selected(self.education_level, "مقطع تحصیلی"),
             "major": self.major.get().strip(),
             "major_english": self.major_english.get().strip(),
             "specialization": self.specialization.get().strip(),
