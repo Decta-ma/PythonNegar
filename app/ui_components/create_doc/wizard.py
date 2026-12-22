@@ -754,3 +754,6 @@ class CreateDocWizard(ctk.CTkToplevel):
         self.after(100, self.generate_document)
 
 
+def show_create_doc_wizard(app, university_key="yazd"):
+    """باز کردن Wizard ساخت سند. university_key: "yazd" یا "azad"."""
+    return CreateDocWizard(app, university_key=university_key)
