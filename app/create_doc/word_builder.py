@@ -265,10 +265,12 @@ class WordDocumentBuilder:
         self.engine.doc = self.document
         return output_path
     def close(self):
-        """Close Word and release COM resources."""
+        """Close the unfinished document without hiding the original error."""
         if self.document is not None:
             try:
                 self.document.Close(SaveChanges=0)
+            except Exception as exc:
+                print("Closing document failed:", exc)
             finally:
                 self.document = None
                 self.engine.doc = None

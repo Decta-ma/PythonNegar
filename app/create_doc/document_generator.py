@@ -131,14 +131,9 @@ class DocumentGenerator:
             paragraph.Format.SpaceBefore = space_before
             paragraph.Format.SpaceAfter = space_after
 
-            #if control:
-                #value, tag, title = control
-
-            #add_control(
-               # paragraph,
-               # value,
-                #tag,
-                #title,
+            if control:
+                value, tag, title = control
+                add_control(paragraph, value, tag, title)#title,
             #)
 
             return paragraph
@@ -179,7 +174,7 @@ class DocumentGenerator:
                 space_after=2,
                 control=(
                     faculty,
-                    Field.BRANCH_FA,
+                    Field.DEPARTMENT_FA,
                     "نام دانشکده",
                 ),
             )
@@ -192,7 +187,7 @@ class DocumentGenerator:
                 space_after=20,
                 control=(
                     department,
-                    Field.DEPARTMENT_FA,
+                    Field.GROUP_FA,
                     "نام گروه آموزشی",
                 ),
             )
@@ -218,14 +213,6 @@ class DocumentGenerator:
                 space_after=10,
             )
 
-            if document_type:
-                add_control(
-                    paragraph,
-                    document_type,
-                    Field.TYPE_FA,
-                    "نوع سند",
-                )
-
             if education_level and document_type in ("پایان نامه", "رساله"):
                 add_control(
                     paragraph,
@@ -235,6 +222,13 @@ class DocumentGenerator:
                     start_at=len(document_type),
                 )
 
+            if document_type:
+                add_control(
+                    paragraph,
+                    document_type,
+                    Field.TYPE_FA,
+                    "نوع سند",
+                )                  
         # -----------------------------------------
         # 4. Major and specialization
         # -----------------------------------------
@@ -260,14 +254,6 @@ class DocumentGenerator:
                 space_after=24,
             )
 
-            if major:
-                add_control(
-                    paragraph,
-                    major,
-                    Field.FIELD_OF_STUDY_FA,
-                    "رشته تحصیلی",
-                )
-
             if specialization:
                 start_at = 0
 
@@ -281,6 +267,14 @@ class DocumentGenerator:
                     "گرایش تحصیلی",
                     start_at=start_at,
                 )
+            if major:
+                add_control(
+                    paragraph,
+                    major,
+                    Field.FIELD_OF_STUDY_FA,
+                    "رشته تحصیلی",
+                )
+
 
         # -----------------------------------------
         # 5. Main document title
@@ -382,6 +376,9 @@ class DocumentGenerator:
                     "نام نگارنده",
                 ),
             )
+
+                # یک پاراگراف خالی بعد از آخرین کنترل، تا section break داخل آن نیفتد
+        document.Content.InsertParagraphAfter()
 
     def _add_bismillah(self, builder, data, resolved_page):
         """Build the dedicated Bismillah page."""
