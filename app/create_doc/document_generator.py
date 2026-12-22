@@ -1,5 +1,6 @@
 """Generate editable University of Yazd documents."""
-
+import json
+from ..docgen.metadata import set_variable
 import re
 from pathlib import Path
 from .word_builder import WordDocumentBuilder
@@ -1109,7 +1110,11 @@ class DocumentGenerator:
             except Exception:
                 self.builder.close()
                 raise
-
+            set_variable(
+                self.builder.document,
+                "_variable_id_FormData",
+                json.dumps(data, ensure_ascii=False),
+            )
             self.builder.save(output_path)
 
         except Exception:

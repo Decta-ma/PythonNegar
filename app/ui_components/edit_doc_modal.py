@@ -1,7 +1,7 @@
 """مودال مستقل ویرایش اطلاعات سند."""
 
+import json
 import tkinter as tk
-
 import customtkinter as ctk
 from app.edit_doc_save import (
     AZAD_EDITABLE_TAGS,
@@ -11,7 +11,7 @@ from app.edit_doc_save import (
     load_form_values,
 )
 from app.docgen.universities.azad_yazd.fields import build_azad_yazd_values
-from app.docgen.metadata import get_variable, VAR_TEMPLATE_KEY
+from app.docgen.metadata import VAR_TEMPLATE_KEY, get_variable, set_variable
 from tkinter import messagebox
 import win32gui
 
@@ -23,6 +23,10 @@ try:
 except ImportError:
     from app import theme
     from app.ui_components.form_components import FormEntry, FormSelect
+
+
+# متغیر سند که کل اطلاعات فرم ساخت در آن ذخیره می‌شود
+FORM_VAR = "_variable_id_FormData"
 
 
 class EditDocModal(ctk.CTkToplevel):
@@ -855,20 +859,34 @@ class EditDocModal(ctk.CTkToplevel):
         fields = DocumentInfoReader(document).read_all()
         self._loaded_fields = fields
 
+        # اول اطلاعات ذخیره‌شده در سند؛ بعد متن کنترل‌ها (اولویت با کنترل‌هاست)
+        saved = json.loads(get_variable(document, FORM_VAR) or "{}")
+        for key, value in saved.items():
+            name = "document_title" if key == "title" else key
+            variable = getattr(self, name, None)
+            if isinstance(variable, ctk.StringVar) and value:
+                variable.set(value)
+
         for tag, value in load_form_values(fields).items():
             var_name = self._TAG_TO_VAR.get(tag)
             if var_name:
                 getattr(self, var_name).set(value)
+
     @staticmethod
     def _selected(variable, placeholder):
         """مقدار کمبو؛ اگر هنوز متن راهنماست، خالی برمی‌گرداند."""
         value = variable.get().strip()
         return "" if value == placeholder else value
-    
+
     def _collect_form_data(self):
         """مقادیر فرم را به کلیدهای wizard تبدیل می‌کند."""
         return {
             "university": self._selected(self.university, "دانشگاه"),
+            "faculty": self._selected(self.faculty, "دانشکده / واحد"),
+            "department": self._selected(
+                self.department, "گروه / بخش / مرکز آموزشی"
+            ),
+            "course": self.course.get().strip(),
             "document_type": self.document_type.get().strip(),
             "education_level": self._selected(self.education_level, "مقطع تحصیلی"),
             "major": self.major.get().strip(),
@@ -917,19 +935,23 @@ class EditDocModal(ctk.CTkToplevel):
             )
             return
 
+        form = self._collect_form_data()
         changes = compute_changes(
-            self._collect_form_data(),
-            getattr(self, "_loaded_fields", {}),
-            build_values,
-            editable_tags,
+            form, self._loaded_fields, build_values, editable_tags
         )
-        if not changes:
-            messagebox.showinfo("ویرایش اطلاعات", "تغییری برای ذخیره وجود ندارد.", parent=self)
+        stored = json.loads(get_variable(document, FORM_VAR) or "{}")
+        updated = {**stored, **form}
+
+        if not changes and updated == stored:
+            messagebox.showinfo(
+                "ویرایش اطلاعات", "تغییری برای ذخیره وجود ندارد.", parent=self
+            )
             return
 
         try:
             self.app.engine.ensure_ready()
             missing = self.app.engine.write_content_controls(changes)
+            set_variable(document, FORM_VAR, json.dumps(updated, ensure_ascii=False))
         except Exception as exc:
             messagebox.showerror("خطا در ذخیره", str(exc), parent=self)
             return
@@ -937,9 +959,14 @@ class EditDocModal(ctk.CTkToplevel):
         self._loaded_fields.update(
             {tag: value for tag, value in changes.items() if tag not in missing}
         )
+
+        # این‌ها ممکن است در سند جایی نداشته باشند، ولی در متغیر سند ذخیره شده‌اند
+        hidden = {"_field_DefenseDate_Fa", "_field_AcademicDegree_Fa"}
+        missing = [t for t in missing if not t.endswith("_En") and t not in hidden]
+
         message = "تغییرات در سند ذخیره شد."
         if missing:
-            message += "\n\nاین فیلدها در این سند وجود ندارند و ذخیره نشدند:\n" + "\n".join(missing)
+            message += "\n\nاین فیلدها در این سند وجود ندارند:\n" + "\n".join(missing)
         messagebox.showinfo("ویرایش اطلاعات", message, parent=self)
 
     SCHOOL_RESEARCH_TYPE = "تحقیق درسی، موضوع ویژه و گزارش کارورزی"
