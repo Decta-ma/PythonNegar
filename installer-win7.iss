@@ -37,6 +37,10 @@ Source: "fonts\irlotus.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRLotus"; F
 Source: "fonts\irlotusbold.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRLotus Bold"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "fonts\irmitra.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRMitra"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "fonts\irmitrabold.ttf"; DestDir: "{commonfonts}"; FontInstall: "IRMitra Bold"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\Besmellah_1.ttf"; DestDir: "{commonfonts}"; FontInstall: "Besmellah 1"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\Besmellah_2.ttf"; DestDir: "{commonfonts}"; FontInstall: "Besmellah 2"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\Besmellah_3.ttf"; DestDir: "{commonfonts}"; FontInstall: "Besmellah 3"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "fonts\Besmellah_4.ttf"; DestDir: "{commonfonts}"; FontInstall: "Besmellah 4"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"

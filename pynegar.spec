@@ -9,6 +9,13 @@ hiddenimports += collect_submodules("app", filter=lambda n: ".tests" not in n)
 hiddenimports += collect_submodules("keyring.backends")
 hiddenimports += ["win32timezone"]
 
+datas += [
+    ("csv", "csv"),
+    ("app/create_doc/assets", "app/create_doc/assets"),
+    ("app/create_doc/templates", "app/create_doc/templates"),
+    ("app/docgen/universities", "app/docgen/universities"),
+]
+    
 a = Analysis(["main.py"], datas=datas, binaries=binaries,
              hiddenimports=hiddenimports, excludes=["pytest"])
 pyz = PYZ(a.pure)
