@@ -46,9 +46,9 @@ def department_names(english=False, add_other=False, university="yazd"):
     return names
 
 
-def find_department(department_fa, find_department):
+def find_department(department_fa, university="yazd"):
     """دانشکده را با نام فارسی پیدا می‌کند؛ اگر نبود None."""
-    for department in DEPARTMENTS:
+    for department in departments_of(university):
         if department.fa == department_fa:
             return department
     return None
@@ -56,7 +56,7 @@ def find_department(department_fa, find_department):
 
 def group_names(department_fa, english=False, university="yazd"):
     """گروه‌های یک دانشکده (با نام فارسی دانشکده). همیشه «موارد دیگر» آخرش هست."""
-    department = find_department(department_fa)
+    department = find_department(department_fa, university)
     names = []
     if department is not None:
         names = [g.en if english else g.fa for g in department.groups]
