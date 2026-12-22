@@ -37,6 +37,8 @@ AZAD_EDITABLE_TAGS = frozenset({
 # ---------------------------------------------------------------
 
 YAZD_TAG_TO_FORM = {
+    "_field_Department_Fa": "faculty",
+    "_field_Group_Fa": "department",
     "_field_University_Fa": "university",
     "_field_Type_Fa": "document_type",
     "_field_AcademicDegree_Fa": "education_level",

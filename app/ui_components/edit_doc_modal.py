@@ -1,5 +1,7 @@
 """مودال مستقل ویرایش اطلاعات سند."""
-
+from app.yazd.constants import OTHER_FA
+from app.yazd.departments import department_names, get_degrees, group_names
+from app.ui_components.create_doc.steps.step_2_document_info import DOCUMENT_TYPE_MAP
 import json
 import tkinter as tk
 import customtkinter as ctk
@@ -76,6 +78,26 @@ class EditDocModal(ctk.CTkToplevel):
         ],
     }
 
+    def _fill_academic_selects(self):
+        self.university_select.select.configure(values=["دانشگاه یزد"])
+        self.faculty_select.select.configure(
+            values=department_names(), command=self._on_faculty_change
+        )
+        self._set_group_values(self.faculty.get())
+
+        degrees = get_degrees(DOCUMENT_TYPE_MAP.get(self.document_type.get()))
+        self.education_level_select.select.configure(
+            values=[degree[0] for degree in degrees]
+        )
+
+    def _set_group_values(self, faculty):
+        groups = [g for g in group_names(faculty) if g != OTHER_FA]
+        self.department_select.select.configure(values=groups)
+        return groups
+
+    def _on_faculty_change(self, faculty):
+        self.department.set(self._set_group_values(faculty)[0])
+
     def __init__(self, app):
         super().__init__(app)
 
@@ -146,6 +168,8 @@ class EditDocModal(ctk.CTkToplevel):
         self._load_document_info()
 
         self._build_ui()
+        if self._template_key() == "yazd":
+            self._fill_academic_selects()
         # بعد از ساخت ویجت‌ها باید پنهان‌سازی بخش‌های بی‌ربط انجام شود
         self._apply_visibility(self._template_key())
         self._center_on_word()
@@ -834,6 +858,8 @@ class EditDocModal(ctk.CTkToplevel):
         )
 
     _TAG_TO_VAR = {
+        "_field_Department_Fa": "faculty",
+        "_field_Group_Fa": "department",
         "_field_University_Fa": "university",
         "_field_Type_Fa": "document_type",
         "_field_AcademicDegree_Fa": "education_level",
