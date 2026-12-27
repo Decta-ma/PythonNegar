@@ -51,34 +51,38 @@ def _font(size=13, bold=False):
 
 
 # ---------------------------------------------------------------- فیلدها
-def _make_entry(parent, lang):
-    """ورودی متن: فارسی راست‌چین، انگلیسی چپ‌چین، و با ورود به آن کیبورد عوض می‌شود."""
+def _make_entry(parent, lang, placeholder=""):
+    """ورودی متن: فارسی راست‌چین، انگلیسی چپ‌چین."""
     entry = ctk.CTkEntry(
         parent,
         height=34,
-        font=_font(13),
+        font=_font(11),
         justify="right" if lang == "fa" else "left",
         fg_color=ENTRY_BG,
         border_color=ENTRY_BORDER,
         text_color=TEXT,
+        placeholder_text=placeholder,
+        placeholder_text_color=MUTED,
     )
-    entry.bind("<FocusIn>", lambda _event, lng=lang: switch_layout(lng), add="+")
+
+    entry.bind(
+        "<FocusIn>",
+        lambda _event, lng=lang: switch_layout(lng),
+        add="+",
+    )
+
     return entry
 
 
 def _field(parent, label, lang, required=False):
-    """برچسب بالای ورودی؛ فیلدهای الزامی با ستاره مشخص می‌شوند."""
+    """ساخت فیلد ورودی با متن راهنما داخل خود فیلد."""
     box = ctk.CTkFrame(parent, fg_color="transparent")
+
     display_label = f"{label} *" if required else label
-    ctk.CTkLabel(
-        box,
-        text=display_label,
-        font=_font(12, required),
-        text_color=MUTED,
-        anchor="e" if lang == "fa" else "w",
-    ).pack(fill="x", pady=(0, 2))
-    entry = _make_entry(box, lang)
+
+    entry = _make_entry(box, lang, placeholder=display_label)
     entry.pack(fill="x")
+
     return box, entry
 
 
@@ -409,49 +413,71 @@ class ArticlePage(ctk.CTkFrame):
             yield from block.entries.values()
 
     def submit(self):
+        # بازگرداندن رنگ تمام فیلدها به حالت عادی
         for entry in self._all_entries():
-            entry.configure(border_color=ENTRY_BORDER)
+            entry.configure(
+                border_color=ENTRY_BORDER,
+                placeholder_text_color=MUTED,
+            )
 
         problems = []
 
         # عنوان فارسی مقاله الزامی است.
         if validate_required_text(self.title_fa.get()):
-            self.title_fa.configure(border_color=ERROR)
+            self.title_fa.configure(
+                border_color=ERROR,
+                placeholder_text_color=ERROR,
+            )
             problems.append("عنوان فارسی مقاله را وارد کنید.")
 
+        # حداقل یک نویسنده باید وجود داشته باشد.
         if not self.blocks:
             problems.append("حداقل یک نویسنده لازم است.")
 
         authors = []
+
         for number, block in enumerate(self.blocks, start=1):
-            # نام فارسی و انگلیسی نویسنده هر دو الزامی‌اند.
+
+            # نام فارسی و انگلیسی نویسنده الزامی‌اند.
             for key, label in (
                 ("name_fa", "نام فارسی"),
                 ("name_en", "نام انگلیسی"),
             ):
                 entry = block.entries[key]
+
                 if validate_required_text(entry.get()):
-                    entry.configure(border_color=ERROR)
+                    entry.configure(
+                        border_color=ERROR,
+                        placeholder_text_color=ERROR,
+                    )
                     problems.append(f"نویسنده {number}: فیلد «{label}» الزامی است.")
 
-            # ایمیل اجباری نیست؛ اما اگر وارد شود باید معتبر باشد.
+            # ایمیل اجباری نیست؛ اما در صورت ورود باید معتبر باشد.
             email_entry = block.entries["email"]
             email = email_entry.get().strip()
 
-            if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]{2,}", email):
-                email_entry.configure(border_color=ERROR)
+            if email and not re.fullmatch(
+                r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
+                email,
+            ):
+                email_entry.configure(
+                    border_color=ERROR,
+                    placeholder_text_color=ERROR,
+                )
                 problems.append(f"نویسنده {number}: ایمیل واردشده معتبر نیست.")
 
             authors.append(build_author(block.get()))
 
+        # بررسی اعتبار اطلاعات نویسندگان
         for number, author in enumerate(authors, start=1):
             for message in validate_authors(author, others=authors):
                 problems.append(f"نویسنده {number}: {message}")
 
-        # اگر خطایی وجود داشته باشد، از ساخت مقاله جلوگیری می‌شود.
+        # در صورت وجود خطا، ادامه نده.
         if problems:
             return
 
+        # ارسال اطلاعات برای ساخت مقاله
         self.on_submit(self.collect())
 
 
