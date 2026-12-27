@@ -119,25 +119,23 @@ class AuthorBlock(ctk.CTkFrame):
             command=lambda: on_remove(self),
         ).pack(side="left")
 
-        # نوع دانشگاه در ابتدای فرم نویسنده قرار می‌گیرد.
-        self.university_type = ctk.CTkSegmentedButton(
+        # انتخاب دانشگاه آزاد
+        self.is_azad = ctk.CTkCheckBox(
             self,
-            values=list(_UNIVERSITY_TYPES),
-            font=_font(11, True),
-            height=30,
-            selected_color=theme.PRIMARY_HOVER,
-            selected_hover_color=theme.PRIMARY_HOVER,
-            unselected_color=theme.PRIMARY,
-            unselected_hover_color=theme.PRIMARY_HOVER,
-            text_color=theme.WHITE,
-            corner_radius=8,
+            text="دانشگاه آزاد",
+            font=_font(11),
+            text_color=TEXT,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            border_color=theme.BORDER,
+            checkbox_width=20,
+            checkbox_height=20,
         )
-        self.university_type.grid(
+        self.is_azad.grid(
             row=1,
-            column=0,
-            columnspan=2,
-            sticky="ew",
-            padx=10,
+            column=1,
+            sticky="e",
+            padx=0,
             pady=(4, 8),
         )
 
@@ -174,13 +172,15 @@ class AuthorBlock(ctk.CTkFrame):
         self.is_responsible = ctk.CTkCheckBox(
             options,
             text="نویسندهٔ مسئول",
-            font=_font(12),
+            font=_font(11),
             text_color=TEXT,
             fg_color=theme.PRIMARY,
             hover_color=theme.PRIMARY_HOVER,
             border_color=theme.BORDER,
+            checkbox_width=20,
+            checkbox_height=20,
         )
-        self.is_responsible.pack(side="left")
+        self.is_responsible.pack(side="right")
 
     def set_number(self, number):
         self.title_label.configure(text=f"نویسنده {number}")

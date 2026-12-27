@@ -436,8 +436,8 @@ def show_current_articles(parent, app_name):
             )
         else:
             number_label.pack(
-                side="right",
-                padx=(0, 10),
+                side="left",
+                padx=(4,0),
             )
             ctk.CTkLabel(
                 box,
