@@ -161,9 +161,15 @@ def footer_xml(cfg, kind):
             else '<w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr></w:p>')
     return f"{XML_HEAD}<w:ftr {ROOT_ATTRS}>{body}</w:ftr>"
 
+GUIDE_COLOR = "7F7F7F"
+
+
+def is_guide(control):
+    """کنترل‌های راهنما تگ‌شان با G_ شروع می‌شود."""
+    return str(control.get("tag", "")).startswith("G_")
 
 # ---------------------------------------------------------------- document
-def run_xml(text, rtl=True, bold=False, italic=False, placeholder=False):
+def run_xml(text, rtl=True, bold=False, italic=False, placeholder=False, color=None):
     """One text run. rtl=True marks the text as right-to-left (Persian)."""
     rpr = ""
     if placeholder:
@@ -172,6 +178,8 @@ def run_xml(text, rtl=True, bold=False, italic=False, placeholder=False):
         rpr += "<w:b/><w:bCs/>"
     if italic:
         rpr += "<w:i/><w:iCs/>"
+    if color:
+        rpr += f'<w:color w:val="{color}"/>'
     if rtl:
         rpr += "<w:rtl/>"
     rpr = f"<w:rPr>{rpr}</w:rPr>" if rpr else ""
@@ -215,6 +223,7 @@ def paragraph_xml(style_id, parts, opts, ids):
     if "align" in opts:
         ppr += f'<w:jc w:val="{ALIGN[opts["align"]]}"/>'
 
+    # a block control wraps the whole paragraph
     # a block control wraps the whole paragraph
     if len(parts) == 1 and isinstance(parts[0], dict) and parts[0].get("block"):
         c = parts[0]

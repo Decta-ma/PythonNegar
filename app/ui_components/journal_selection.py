@@ -7,6 +7,8 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from app.create_doc.document_generator import article_filename, unique_path
+
 from .. import theme
 from ..journals.manager import get_journals
 from ..journals.template_builder import build_template
@@ -167,17 +169,14 @@ def build_article_document(app, tab, journal, form):
 
     default_dir = get_category_path("مقاله نگار")
 
-    output_path = filedialog.asksaveasfilename(
-        parent=app,
-        title="ذخیره مقاله جدید",
-        initialdir=str(default_dir),
-        initialfile=f"{safe_filename(form['title_fa'], f'Article_{safe_id}')}.docx",
-        defaultextension=".docx",
-        filetypes=[("Word Document", "*.docx")],
+    # مسیر ثابت و خودکار؛ دیگر پنجرهٔ ذخیره نمایش داده نمی‌شود
+    output_path = str(
+        unique_path(
+            default_dir,
+            article_filename(form, f"Article_{safe_id}"),
+        )
     )
 
-    if not output_path:
-        return
 
     try:
         template_dir = (
@@ -212,12 +211,6 @@ def build_article_document(app, tab, journal, form):
             "مقاله ساخته و پر شد.",
             is_connected=app.engine.doc is not None,
             doc_name=doc_name,
-        )
-
-        messagebox.showinfo(
-            "ساخت سند",
-            f"سند مقاله با قالب «{journal['name']}» ساخته و پر شد.",
-            parent=app,
         )
 
     except Exception as exc:

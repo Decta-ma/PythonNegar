@@ -166,8 +166,142 @@ def write_version(path, version):
 # ==================================================
 
 
-def show_current_articles(parent, app_name):
+def is_file_locked(path):
+    """اگر فایل توسط Word یا برنامهٔ دیگری باز باشد True برمی‌گرداند."""
+    try:
+        with open(path, "r+b"):
+            return False
+    except OSError:
+        return True
 
+    
+def ask_new_version(parent):
+    """
+    True  -> دانلود نسخهٔ جدید
+    False -> باز کردن فایل فعلی روی سیستم
+    None  -> انصراف
+    """
+    result = {"value": None}
+
+    dialog = ctk.CTkToplevel(parent)
+    dialog.title("نسخهٔ جدید")
+    dialog.geometry("460x200")
+    dialog.resizable(False, False)
+    dialog.configure(fg_color=PANEL)
+    dialog.transient(parent)
+
+    def choose(value):
+        result["value"] = value
+        dialog.destroy()
+
+    ctk.CTkLabel(
+        dialog,
+        text="نسخهٔ سرور تغییر کرده است. دانلود شود؟",
+        font=("Vazirmatn", 12),
+        text_color=TEXT,
+        justify="right",
+        anchor="e",
+    ).pack(fill="x", padx=24, pady=(20, 6))
+
+    line = ctk.CTkFrame(dialog, fg_color="transparent")
+    line.pack(fill="x", padx=24, pady=(0, 8))
+
+    # ترتیب pack از راست به چپ است، پس برچسب اول راست‌ترین است
+    ctk.CTkLabel(
+        line,
+        text="فایل فعلی با پسوند",
+        font=("Vazirmatn", 12),
+        text_color=TEXT,
+    ).pack(side="right")
+
+    ctk.CTkLabel(
+        line,
+        text=" bak ",
+        font=("Segoe UI", 12, "bold"),
+        text_color=TEXT,
+    ).pack(side="right")
+
+    ctk.CTkLabel(
+        line,
+        text="نگه داشته می‌شود.",
+        font=("Vazirmatn", 12),
+        text_color=TEXT,
+    ).pack(side="right")
+
+
+    hint = ctk.CTkFrame(dialog, fg_color="transparent")
+    hint.pack(fill="x", padx=24, pady=(0, 16))
+
+    # برچسب اول راست‌ترین است؛ پس عبارت کلیدی اول و بقیه‌ی جمله بعد از آن
+    ctk.CTkLabel(
+        hint,
+        text="باز کردن فایل فعلی",
+        font=("Vazirmatn", 10, "bold"),
+        text_color=MUTED,
+    ).pack(side="right")
+
+    ctk.CTkLabel(
+        hint,
+        text="همان فایل موجود روی سیستم را باز می‌کند.",
+        font=("Vazirmatn", 10),
+        text_color=MUTED,
+    ).pack(side="right", padx=(0, 4))
+    
+
+    buttons = ctk.CTkFrame(dialog, fg_color="transparent")
+    buttons.pack(fill="x", padx=24, pady=(0, 20))
+
+    # ترتیب از راست به چپ: دانلود، باز کردن فعلی، انصراف
+    ctk.CTkButton(
+        buttons,
+        text="دانلود",
+        width=110,
+        height=34,
+        corner_radius=8,
+        fg_color=BLUE,
+        hover_color=BLUE_HOVER,
+        font=("Vazirmatn", 11, "bold"),
+        command=lambda: choose(True),
+    ).pack(side="right", padx=(6, 0))
+
+    ctk.CTkButton(
+        buttons,
+        text="باز کردن فایل فعلی",
+        width=140,
+        height=34,
+        corner_radius=8,
+        fg_color="#334766",
+        hover_color=BLUE_HOVER,
+        font=("Vazirmatn", 11),
+        command=lambda: choose(False),
+    ).pack(side="right", padx=6)
+
+    ctk.CTkButton(
+        buttons,
+        text="انصراف",
+        width=90,
+        height=34,
+        corner_radius=8,
+        fg_color="#7C2D3A",
+        hover_color="#9F3547",
+        font=("Vazirmatn", 11),
+        command=lambda: choose(None),
+    ).pack(side="right", padx=6)
+
+    dialog.protocol("WM_DELETE_WINDOW", lambda: choose(None))
+
+    dialog.update_idletasks()
+    x = parent.winfo_rootx() + (parent.winfo_width() - dialog.winfo_width()) // 2
+    y = parent.winfo_rooty() + (parent.winfo_height() - dialog.winfo_height()) // 2
+    dialog.geometry(f"+{x}+{y}")
+
+    dialog.grab_set()
+    dialog.focus_force()
+    dialog.wait_window()
+
+    return result["value"]
+
+def show_current_articles(parent, app_name):
     # بررسی نام برنامه
     if app_name not in APP_CONFIGS:
         messagebox.showerror(
@@ -468,7 +602,7 @@ def show_current_articles(parent, app_name):
             if not path.is_file():
                 raise FileNotFoundError("فایل پیدا نشد.")
 
-            os.startfile(str(path))
+            parent.engine.open_document(str(path))
 
         except Exception as error:
             show_error(f"امکان باز کردن فایل وجود ندارد:\n{error}")
@@ -527,6 +661,8 @@ def show_current_articles(parent, app_name):
                 0,
                 lambda: open_local_file(local_path) if window.winfo_exists() else None,
             )
+        except PermissionError as error:
+            show_error(str(error))
 
         except Exception as error:
             show_error(f"دانلود فایل ناموفق بود:\n{error}")
@@ -591,8 +727,9 @@ def show_current_articles(parent, app_name):
                     raise ValueError("فیلد file در اطلاعات مقاله وجود ندارد.")
 
                 local_path = get_local_path(file_name, document_id)
-                version = str(document.get("updated_at") or article.get("date") or "")
-
+                version = str(document.get("updated_at") or "")
+                if not version:
+                    raise ValueError("تاریخ نسخهٔ مقاله از سرور دریافت نشد.")
                 def continue_open():
 
                     if not window.winfo_exists():
@@ -607,13 +744,7 @@ def show_current_articles(parent, app_name):
                         return
 
                     if exists:
-                        answer = messagebox.askyesnocancel(
-                            "نسخهٔ جدید",
-                            "نسخهٔ سرور تغییر کرده است. دانلود شود؟\n"
-                            "(فایل فعلی با پسوند bak نگه داشته می‌شود)\n\n"
-                            "«خیر» همان فایل روی سیستم را باز می‌کند.",
-                            parent=window,
-                        )
+                        answer = ask_new_version(window)
                     else:
                         answer = messagebox.askyesno(
                             "دانلود مقاله",
@@ -621,8 +752,15 @@ def show_current_articles(parent, app_name):
                             "آیا مایل به دانلود آن هستید؟",
                             parent=window,
                         )
-
                     if answer:
+                        if local_path.is_file() and is_file_locked(local_path):
+                            show_error(
+                                "فایل در Word یا برنامهٔ دیگری باز است.\n"
+                                "لطفاً آن را ببندید و دوباره تلاش کنید."
+                            )
+                            state["busy"] = False
+                            return
+
                         threading.Thread(
                             target=download_file,
                             args=(file_name, document_id, version, state),

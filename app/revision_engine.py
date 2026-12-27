@@ -63,6 +63,18 @@ def _replace_match(match_range, replacement):
     return start, delta, new_length
 
 
+
+def _is_locked(rng):
+    """آیا این محدوده داخل یک کنترل قفل‌شده است؟"""
+    try:
+        cc = rng.ParentContentControl
+        if cc is not None and (cc.LockContents or cc.LockContentControl):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def review_rules(
     engine,
     rules,
@@ -182,6 +194,11 @@ def review_rules(
 
                     original_text = match_range.Text
 
+                    # بخش قفل‌شده را بدون پرسیدن رد می‌کنیم
+                    if _is_locked(match_range):
+                        cursor = match_range.End
+                        continue
+
                     # ------------------------------------------------
                     # تصمیم کاربر
                     # ------------------------------------------------
@@ -207,10 +224,15 @@ def review_rules(
 
                     if choice == "accept":
 
-                        start, delta, new_length = _replace_match(
-                            match_range,
-                            rule.replace,
-                        )
+                        try:
+                            start, delta, new_length = _replace_match(
+                                match_range,
+                                rule.replace,
+                            )
+                        except Exception:
+                            # Word اجازهٔ تغییر این بخش را نداده؛ رد می‌شویم
+                            cursor = match_range.End
+                            continue
 
                         accepted_count += 1
                         report.total += 1

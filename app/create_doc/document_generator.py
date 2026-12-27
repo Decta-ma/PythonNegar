@@ -1,3 +1,6 @@
+
+
+
 """Generate editable University of Yazd documents."""
 import json
 from ..docgen.metadata import set_variable
@@ -11,6 +14,31 @@ from .remaining_page_builders import RemainingPageBuilders
 from ..yazd.names import Field
 
 OUTPUT_DIR = Path.home() / "Documents" / "نگارها" / "یزدنگار"
+
+def article_filename(form, fallback, max_len=80):
+    """نام فایل مقاله را از عنوان انگلیسی می‌سازد؛ فاصله‌ها زیرخط می‌شوند."""
+
+    text = (form.get("title_en") or "").strip()
+
+    # اگر عنوان انگلیسی خالی بود، از نام پیش‌فرض استفاده می‌شود
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", text)
+    name = re.sub(r"\s+", "_", name)
+    name = re.sub(r"_+", "_", name).strip("_.")
+
+    return name[:max_len].strip("_.") or fallback
+
+
+def unique_path(folder, base_name, ext=".docx"):
+    """اگر فایل با این نام وجود داشت، پسوند عددی اضافه می‌کند تا فایل قبلی بازنویسی نشود."""
+
+    path = folder / f"{base_name}{ext}"
+    number = 1
+
+    while path.exists():
+        path = folder / f"{base_name}_{number}{ext}"
+        number += 1
+
+    return path
 
 
 class DocumentGenerator:
@@ -51,6 +79,8 @@ class DocumentGenerator:
         self.engine = engine
         self.builder = None
         self.page_plan = None
+
+
 
     @staticmethod
     def _safe_filename(name):

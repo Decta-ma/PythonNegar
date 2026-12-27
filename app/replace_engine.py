@@ -74,9 +74,19 @@ def _count_matches(doc, rule, target_range=None):
 
     return count
 
+def _is_locked(rng):
+    """آیا این محدوده داخل یک کنترل قفل‌شده یا محافظت‌شده است؟"""
+    try:
+        cc = rng.ParentContentControl
+        if cc is not None and (cc.LockContents or cc.LockContentControl):
+            return True
+    except Exception:
+        return True
+    return False
+
 
 def _replace_all(doc, rule, target_range=None):
-    """جایگزینی همه موارد در محدوده مشخص یا کل سند."""
+    """جایگزینی مورد به مورد؛ بخش‌های قفل‌شده رد می‌شوند و بقیه عوض می‌شوند."""
 
     rng = (
         target_range.Duplicate
@@ -87,11 +97,36 @@ def _replace_all(doc, rule, target_range=None):
     rng.Find.ClearFormatting()
     rng.Find.Replacement.ClearFormatting()
 
-    rng.Find.Execute(
-        **_find_args(rule),
-        ReplaceWith=rule.replace,
-        Replace=WD_REPLACE_ALL,
-    )
+    end = rng.End
+    skipped = 0
+    guard = 0
+
+    while guard < MAX_PER_RULE:
+        guard += 1
+
+        if not rng.Find.Execute(**_find_args(rule)):
+            break
+
+        if rng.Start >= end:
+            break
+
+        match = rng.Duplicate
+        old_length = match.End - match.Start
+
+        if _is_locked(match):
+            skipped += 1
+        else:
+            try:
+                match.Text = rule.replace
+                end += len(rule.replace) - old_length
+            except Exception:
+                skipped += 1
+
+        # ادامه از بعد همین مورد
+        rng.SetRange(match.End, end)
+
+    return skipped
+
 
 
 def apply_rules(

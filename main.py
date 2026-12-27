@@ -40,11 +40,21 @@ def _setup_logging():
 def main():
     _setup_logging()
 
+    import pythoncom
     from app.ui import LuxuryWordAssistant
 
     app = LuxuryWordAssistant()
-    app.mainloop()
 
+    def pump_com_events():
+        try:
+            pythoncom.PumpWaitingMessages()
+            app.after(100, pump_com_events)
+        except Exception:
+            # پنجره بسته شده؛ حلقه متوقف می‌شود و خطایی نشان داده نمی‌شود
+            pass
+
+    pump_com_events()
+    app.mainloop()
 
 if __name__ == "__main__":
     main()

@@ -258,7 +258,7 @@ def show_article_list(app, status_id, page_title, allow_decision=False):
                     if not page.winfo_exists():
                         return
                     try:
-                        os.startfile(str(local_path))
+                        app.engine.open_document(str(local_path))
                     except Exception as error:
                         messagebox.showerror(
                             "خطا",

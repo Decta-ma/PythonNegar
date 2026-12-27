@@ -43,9 +43,6 @@ def upload_article(app, tab, form, file_path, doc):
                 parent=app,
             )
             return
-        messagebox.showinfo(
-            "ذخیره روی سرور", "مقاله روی سرور هم ذخیره شد.", parent=app
-        )
 
     def on_failure(message):
         messagebox.showwarning(

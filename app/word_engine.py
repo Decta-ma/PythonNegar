@@ -44,6 +44,16 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.document_update import build_update_summary
     from app.undo import undo_group
 
+class GuideEvents:
+    """وقتی نشانگر وارد یک راهنما می‌شود، راهنما با کادرش پاک می‌شود."""
+
+    def ContentControlOnEnter(self, ContentControl):
+        try:
+            if str(ContentControl.Tag).startswith("G_"):
+                ContentControl.Delete(DeleteContents=True)
+        except Exception:
+            pass
+
 
 def _is_alive(word):
     """True اگر ارتباط با این نمونهٔ Word هنوز برقرار باشد."""
@@ -60,6 +70,52 @@ class WordEngine:
     def __init__(self):
         self.word = None
         self.doc = None
+        self._opened_by_app = None
+        self._events = None
+        self._event_word = None
+
+
+    def open_document(self, file_path: str):
+        """فایل را در همان نمونهٔ Word باز می‌کند و سند قبلی را که برنامه باز کرده می‌بندد."""
+        path = Path(file_path).resolve()
+        target = str(path).lower()
+        word = self.get_word_app(start_if_missing=True)
+
+        # بستن سند قبلی؛ اگر تغییرات ذخیره‌نشده داشت، بسته نمی‌شود
+        previous = self._opened_by_app
+        self._opened_by_app = None
+        if previous is not None:
+            try:
+                if previous.FullName.lower() != target:
+                    if not previous.Saved:
+                        raise RuntimeError(
+                            "سند قبلی تغییرات ذخیره‌نشده دارد.\n"
+                            "ابتدا آن را ذخیره کنید، سپس دوباره تلاش کنید."
+                        )
+                    previous.Close(SaveChanges=0)
+            except pywintypes.com_error:
+                pass  # سند قبلی از قبل بسته شده است
+
+        # اگر همین فایل از قبل باز است، فقط فعالش می‌کنیم
+        doc = None
+        for index in range(1, word.Documents.Count + 1):
+            candidate = word.Documents(index)
+            if candidate.FullName.lower() == target:
+                doc = candidate
+                break
+
+        if doc is None:
+            doc = word.Documents.Open(
+                FileName=str(path),
+                ReadOnly=False,
+                AddToRecentFiles=False,
+            )
+
+        doc.Activate()
+        self.doc = doc
+        self._opened_by_app = doc
+        return doc
+
 
     def get_word_app(self, start_if_missing=False):
         """اتصال به نمونهٔ سالم Word، یا اجرای نمونهٔ جدید."""
@@ -79,6 +135,10 @@ class WordEngine:
             if not start_if_missing:
                 raise RuntimeError("هیچ برنامهٔ Word فعالی یافت نشد!") from None
             word = win32com.client.DispatchEx("Word.Application")
+
+        if self._event_word is not word:
+            self._events = win32com.client.WithEvents(word, GuideEvents)
+            self._event_word = word
 
         word.Visible = True
         self.word = word
