@@ -234,6 +234,8 @@ class ArticlePage(ctk.CTkFrame):
         box_fa.pack(fill="x", padx=10, pady=(10, 0))
         box_en, self.title_en = _field(self, "Article title (English)", "en")
         box_en.pack(fill="x", padx=10, pady=(8, 0))
+        self._bind_entry_navigation(self.title_fa)
+        self._bind_entry_navigation(self.title_en)
 
         # نوار پایین اول pack می‌شود تا دکمه‌ها همیشه در دسترس باشند.
         bottom = ctk.CTkFrame(self, fg_color="transparent")
@@ -283,6 +285,46 @@ class ArticlePage(ctk.CTkFrame):
 
         show_journal_selection(self.app, self.tab)
 
+    def _bind_entry_navigation(self, entry):
+        entry.bind(
+            "<Tab>",
+            lambda event, widget=entry: self._move_entry_focus(widget, 1),
+            add="+",
+        )
+        entry.bind(
+            "<Shift-Tab>",
+            lambda event, widget=entry: self._move_entry_focus(widget, -1),
+            add="+",
+        )
+
+    def _get_focus_order(self):
+        """ترتیب حرکت بین فیلدها؛ ابتدا فارسی، سپس انگلیسی در هر ردیف."""
+        entries = [self.title_fa, self.title_en]
+
+        for block in self.blocks:
+            for key, _, _ in _AUTHOR_ROWS:
+                entries.append(block.entries[f"{key}_fa"])
+                entries.append(block.entries[f"{key}_en"])
+
+            entries.append(block.entries["email"])
+            entries.append(block.entries["orcid"])
+
+        return entries
+
+    def _move_entry_focus(self, current, direction):
+        entries = self._get_focus_order()
+
+        try:
+            index = entries.index(current)
+        except ValueError:
+            return
+
+        next_index = index + direction
+
+        if 0 <= next_index < len(entries):
+            entries[next_index].focus_set()
+            return "break"
+
     # ------------------------------------------------------------- نویسنده‌ها
     def add_author(self):
         block = AuthorBlock(self.authors_frame, on_remove=self.remove_author)
@@ -296,6 +338,8 @@ class ArticlePage(ctk.CTkFrame):
                 lambda event, widget=entry: self._scroll_to_widget(widget),
                 add="+",
             )
+
+            self._bind_entry_navigation(entry)
 
         self._renumber()
 
