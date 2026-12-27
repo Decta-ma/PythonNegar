@@ -1,6 +1,7 @@
 import os
 import json
 import threading
+import tkinter as tk
 import requests
 import customtkinter as ctk
 import win32gui
@@ -44,6 +45,19 @@ FILES_URL = "https://shivanegar.ir/"
 
 
 SAVE_DIR = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "PyNegar" / "Articles"
+
+
+# ==================================================
+# اندازهٔ پنجره (منطقی؛ CTk خودش با Scaling ضرب می‌کند)
+# ==================================================
+
+WINDOW_WIDTH = 750
+WINDOW_HEIGHT = 650  # فضای بیشتر برای نمایش فهرست مقاله‌ها
+MIN_WINDOW_WIDTH = 560
+MIN_WINDOW_HEIGHT = 560
+
+HEADER_PADDING = 8  # فاصلهٔ بالا و پایین عنوان داخل قاب عنوان
+SUMMARY_BOX_HEIGHT = 44  # قبلاً ۷۲
 
 
 # ==================================================
@@ -159,6 +173,83 @@ def write_version(path, version):
         version_path(path).write_text(version, encoding="utf-8")
     except OSError:
         pass  # دفعهٔ بعد دوباره پرسیده می‌شود
+
+
+# ==================================================
+# وسط‌چین کردن و مودال کردن پنجره
+# ==================================================
+
+
+def _get_word_bounds(parent):
+    """محدودهٔ پنجرهٔ Word به پیکسل واقعی (left, top, right, bottom) یا None."""
+
+    hwnd = getattr(parent, "word_hwnd", None)
+
+    if not hwnd:
+        return None
+
+    try:
+        if not win32gui.IsWindow(hwnd):
+            return None
+
+        # مرز قابل‌مشاهده (بدون حاشیهٔ نامرئی ویندوز)
+        try:
+            from .word_dock import get_word_rect
+
+            x, y, width, height = get_word_rect(hwnd)
+            return x, y, x + width, y + height
+        except Exception:
+            return win32gui.GetWindowRect(hwnd)
+
+    except Exception:
+        return None
+
+
+def _center_on_word(window, parent):
+    """وسط‌چین کردن پنجره نسبت به Word؛ بدون هیچ استثنا."""
+
+    try:
+        window.update_idletasks()
+
+        # اندازهٔ واقعی = اندازهٔ منطقی × Scaling
+        scale = window._get_window_scaling()
+        width = round(WINDOW_WIDTH * scale)
+        height = round(WINDOW_HEIGHT * scale)
+
+        bounds = _get_word_bounds(parent)
+
+        if bounds is None:
+            # در صورت در دسترس نبودن Word، وسط‌چین نسبت به پنجره اصلی
+            left = parent.winfo_rootx()
+            top = parent.winfo_rooty()
+            right = left + parent.winfo_width()
+            bottom = top + parent.winfo_height()
+        else:
+            left, top, right, bottom = bounds
+
+        x = left + ((right - left) - width) // 2
+        y = top + ((bottom - top) - height) // 2
+
+        # فقط موقعیت؛ اگر اندازه هم داده شود، CTk دوباره آن را در Scaling ضرب می‌کند
+        window.geometry(f"+{x}+{y}")
+
+    except Exception:
+        pass
+
+
+def _grab_when_ready(window, attempts=20):
+    """مودال کردن پنجره بعد از دیده شدن آن (grab روی پنجرهٔ نمایش‌داده‌نشده خطا می‌دهد)."""
+
+    try:
+        if not window.winfo_exists():
+            return
+
+        window.grab_set()
+        window.focus_force()
+
+    except tk.TclError:
+        if attempts > 0:
+            window.after(50, lambda: _grab_when_ready(window, attempts - 1))
 
 
 # ==================================================
@@ -325,42 +416,17 @@ def show_current_articles(parent, app_name):
 
     window = ctk.CTkToplevel(parent)
     window.title(app_config["title"])
-    window.geometry("600x400")
-    window.minsize(520, 350)
+    window.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
+    window.minsize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
 
     # وابسته کردن مودال به پنجره اصلی
     window.transient(parent)
 
     # وسط‌چین کردن نسبت به پنجره Word
-    window.update_idletasks()
-
-    width = window.winfo_width()
-    height = window.winfo_height()
-
-    try:
-        word_hwnd = parent.word_hwnd
-
-        if word_hwnd and win32gui.IsWindow(word_hwnd):
-            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
-
-            word_width = right - left
-            word_height = bottom - top
-
-            x = left + (word_width - width) // 2
-            y = top + (word_height - height) // 2
-        else:
-            raise Exception("Word window not available")
-
-    except Exception:
-        # در صورت در دسترس نبودن Word، وسط‌چین نسبت به پنجره اصلی
-        x = parent.winfo_rootx() + (parent.winfo_width() - width) // 2
-        y = parent.winfo_rooty() + (parent.winfo_height() - height) // 2
-
-    window.geometry(f"{width}x{height}+{x}+{y}")
+    _center_on_word(window, parent)
 
     # جلوگیری از تعامل با سایر بخش‌های برنامه
-    window.grab_set()
-    window.focus_force()
+    window.after(100, lambda: _grab_when_ready(window))
 
     articles = []
     current_tab = {"value": "جاری"}
@@ -374,21 +440,41 @@ def show_current_articles(parent, app_name):
         fg_color=PANEL,
         corner_radius=14,
     )
-    header.pack(fill="x", padx=20, pady=(16, 10))
+    header.pack(fill="x", padx=20, pady=(12, 8))
+
+    header.grid_columnconfigure(0, weight=1)
 
     ctk.CTkLabel(
         header,
         text=app_config["title"],
-        font=("Vazirmatn", 21, "bold"),
+        font=("Vazirmatn", 18, "bold"),
         text_color=TEXT,
-    ).pack(anchor="e", padx=18, pady=(12, 2))
+        anchor="e",
+    ).grid(
+        row=0,
+        column=1,
+        padx=(10, 16),
+        pady=HEADER_PADDING,
+        sticky="e",
+    )
 
-    ctk.CTkLabel(
+    search_entry = ctk.CTkEntry(
         header,
-        text=app_config["description"],
+        height=34,
+        corner_radius=9,
+        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده...",
+        justify="right",
         font=("Vazirmatn", 11),
-        text_color=MUTED,
-    ).pack(anchor="e", padx=18, pady=(0, 12))
+        fg_color=BG,
+        border_color=LINE,
+    )
+    search_entry.grid(
+        row=0,
+        column=0,
+        padx=(10, 0),
+        pady=6,
+        sticky="ew",
+    )
 
     # ==================================================
     # Summary
@@ -398,25 +484,30 @@ def show_current_articles(parent, app_name):
         window,
         fg_color="transparent",
     )
-    summary.pack(fill="x", padx=20, pady=(0, 10))
+    summary.pack(fill="x", padx=20, pady=(0, 8))
 
     summary.grid_columnconfigure((0, 1, 2), weight=1)
 
     summary_boxes = []
+    tab_var = tk.StringVar(value="جاری")
+
+    def select_tab():
+        current_tab["value"] = tab_var.get()
+        render_articles(search_entry.get())
 
     summary_items = [
-        (current_label, "#60A5FA"),
-        (archived_label, "#A78BFA"),
-        (total_label, "#34D399"),
+        (current_label, "#60A5FA", "جاری"),
+        (archived_label, "#A78BFA", "بایگانی"),
+        (total_label, "#34D399", None),
     ]
 
-    for index, (label, color) in enumerate(summary_items):
+    for index, (label, color, tab_value) in enumerate(summary_items):
 
         box = ctk.CTkFrame(
             summary,
             fg_color=PANEL,
             corner_radius=11,
-            height=72,
+            height=SUMMARY_BOX_HEIGHT,
         )
 
         box.grid(
@@ -426,102 +517,76 @@ def show_current_articles(parent, app_name):
             sticky="ew",
         )
 
-        box.grid_propagate(False)
+        # ارتفاع ثابت (فرزندها با pack چیده می‌شوند)
+        box.pack_propagate(False)
 
         number_label = ctk.CTkLabel(
             box,
             text="0",
-            font=("Vazirmatn", 21, "bold"),
+            font=("Vazirmatn", 19, "bold"),
             text_color=color,
         )
-
-        number_label.pack(
-            anchor="e",
-            padx=14,
-            pady=(7, 0),
-        )
-
-        ctk.CTkLabel(
-            box,
-            text=label,
-            font=("Vazirmatn", 10),
-            text_color=MUTED,
-        ).pack(
-            anchor="e",
-            padx=14,
-            pady=(0, 5),
-        )
-
         summary_boxes.append(number_label)
 
-    # ==================================================
-    # Search
-    # ==================================================
+        if tab_value is not None:
+            # عدد در سمت چپ و رادیوباتن در سمت راست کارت قرار می‌گیرد.
+            number_label.pack(
+                side="left",
+                padx=(10, 4),
+            )
 
-    search_entry = ctk.CTkEntry(
-        window,
-        height=40,
-        corner_radius=9,
-        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده...",
-        justify="right",
-        font=("Vazirmatn", 11),
-        fg_color=PANEL,
-        border_color=LINE,
-    )
+            radio = ctk.CTkRadioButton(
+                box,
+                text="",
+                variable=tab_var,
+                value=tab_value,
+                command=select_tab,
+                width=14,
+                height=14,
+                fg_color=BLUE,
+                hover_color=BLUE_HOVER,
+                border_color=LINE,
+            )
+            radio.pack(side="right", padx=(4, 10))
 
-    search_entry.pack(
-        fill="x",
-        padx=20,
-        pady=(2, 10),
-    )
-
-    # ==================================================
-    # List Header
-    # ==================================================
-
-    list_header = ctk.CTkFrame(
-        window,
-        fg_color="transparent",
-    )
-
-    list_header.pack(
-        fill="x",
-        padx=23,
-        pady=(0, 7),
-    )
-
-    ctk.CTkLabel(
-        list_header,
-        text=f"فهرست {articles_name}",
-        font=("Vazirmatn", 13, "bold"),
-        text_color=TEXT,
-    ).pack(side="right")
-
-    result_label = ctk.CTkLabel(
-        list_header,
-        text="",
-        font=("Vazirmatn", 10),
-        text_color=MUTED,
-    )
-
-    result_label.pack(side="left")
-
-    # ==================================================
-    # Tabs
-    # ==================================================
-
-    tabs_frame = ctk.CTkFrame(
-        window,
-        fg_color="transparent",
-    )
-
-    tabs_frame.pack(
-        fill="x",
-        padx=20,
-        pady=(0, 8),
-    )
-
-    tabs_frame.grid_columnconfigure((0, 1), weight=1)
+            label_widget = ctk.CTkLabel(
+                box,
+                text=label,
+                font=("Vazirmatn", 10),
+                text_color=MUTED,
+                anchor="e",
+                justify="right",
+                wraplength=150,
+                cursor="hand2",
+            )
+            label_widget.pack(
+                side="right",
+                fill="x",
+                expand=True,
+                padx=(4, 0),
+            )
+            label_widget.bind(
+                "<Button-1>", lambda _event, button=radio: button.invoke()
+            )
+        else:
+            number_label.pack(
+                side="left",
+                padx=(4,0),
+            )
+            ctk.CTkLabel(
+                box,
+                text=label,
+                font=("Vazirmatn", 10),
+                text_color=MUTED,
+                anchor="e",
+                justify="right",
+                wraplength=150,
+            ).pack(
+                side="right",
+                padx=(0, 8),
+                fill="x",
+                expand=True,
+            )
 
     # ==================================================
     # Articles List
@@ -558,14 +623,6 @@ def show_current_articles(parent, app_name):
         summary_boxes[1].configure(text=str(len(get_archived_articles())))
 
         summary_boxes[2].configure(text=str(len(articles)))
-
-        current_button.configure(
-            text=f"{current_label} ({len(get_current_articles())})"
-        )
-
-        archived_button.configure(
-            text=f"{archived_label} ({len(get_archived_articles())})"
-        )
 
     def get_local_path(file_name, document_id):
 
@@ -924,8 +981,6 @@ def show_current_articles(parent, app_name):
             or keyword in article["authors"].lower()
         ]
 
-        result_label.configure(text=f"{len(filtered)} مقاله")
-
         if not filtered:
 
             ctk.CTkLabel(
@@ -1067,63 +1122,6 @@ def show_current_articles(parent, app_name):
                 widget.configure(
                     cursor="hand2",
                 )
-
-    # ==================================================
-    # Tabs
-    # ==================================================
-
-    def select_tab(tab_name):
-
-        current_tab["value"] = tab_name
-
-        current_button.configure(
-            fg_color=BLUE if tab_name == "جاری" else PANEL,
-            text_color=TEXT if tab_name == "جاری" else MUTED,
-        )
-
-        archived_button.configure(
-            fg_color=BLUE if tab_name == "بایگانی" else PANEL,
-            text_color=TEXT if tab_name == "بایگانی" else MUTED,
-        )
-
-        render_articles(search_entry.get())
-
-    current_button = ctk.CTkButton(
-        tabs_frame,
-        text=f"{current_label} (0)",
-        height=36,
-        corner_radius=8,
-        font=("Vazirmatn", 11, "bold"),
-        fg_color=BLUE,
-        hover_color=BLUE_HOVER,
-        command=lambda: select_tab("جاری"),
-    )
-
-    current_button.grid(
-        row=0,
-        column=1,
-        padx=(4, 3),
-        sticky="ew",
-    )
-
-    archived_button = ctk.CTkButton(
-        tabs_frame,
-        text=f"{archived_label} (0)",
-        height=36,
-        corner_radius=8,
-        font=("Vazirmatn", 11, "bold"),
-        fg_color=PANEL,
-        hover_color=BLUE_HOVER,
-        text_color=MUTED,
-        command=lambda: select_tab("بایگانی"),
-    )
-
-    archived_button.grid(
-        row=0,
-        column=0,
-        padx=(3, 4),
-        sticky="ew",
-    )
 
     def search_articles(event=None):
         render_articles(search_entry.get())

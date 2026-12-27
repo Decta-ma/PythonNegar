@@ -51,34 +51,38 @@ def _font(size=13, bold=False):
 
 
 # ---------------------------------------------------------------- فیلدها
-def _make_entry(parent, lang):
-    """ورودی متن: فارسی راست‌چین، انگلیسی چپ‌چین، و با ورود به آن کیبورد عوض می‌شود."""
+def _make_entry(parent, lang, placeholder=""):
+    """ورودی متن: فارسی راست‌چین، انگلیسی چپ‌چین."""
     entry = ctk.CTkEntry(
         parent,
         height=34,
-        font=_font(13),
+        font=_font(11),
         justify="right" if lang == "fa" else "left",
         fg_color=ENTRY_BG,
         border_color=ENTRY_BORDER,
         text_color=TEXT,
+        placeholder_text=placeholder,
+        placeholder_text_color=MUTED,
     )
-    entry.bind("<FocusIn>", lambda _event, lng=lang: switch_layout(lng), add="+")
+
+    entry.bind(
+        "<FocusIn>",
+        lambda _event, lng=lang: switch_layout(lng),
+        add="+",
+    )
+
     return entry
 
 
 def _field(parent, label, lang, required=False):
-    """برچسب بالای ورودی؛ فیلدهای الزامی با ستاره مشخص می‌شوند."""
+    """ساخت فیلد ورودی با متن راهنما داخل خود فیلد."""
     box = ctk.CTkFrame(parent, fg_color="transparent")
+
     display_label = f"{label} *" if required else label
-    ctk.CTkLabel(
-        box,
-        text=display_label,
-        font=_font(12, required),
-        text_color=MUTED,
-        anchor="e" if lang == "fa" else "w",
-    ).pack(fill="x", pady=(0, 2))
-    entry = _make_entry(box, lang)
+
+    entry = _make_entry(box, lang, placeholder=display_label)
     entry.pack(fill="x")
+
     return box, entry
 
 
@@ -115,25 +119,23 @@ class AuthorBlock(ctk.CTkFrame):
             command=lambda: on_remove(self),
         ).pack(side="left")
 
-        # نوع دانشگاه در ابتدای فرم نویسنده قرار می‌گیرد.
-        self.university_type = ctk.CTkSegmentedButton(
+        # انتخاب دانشگاه آزاد
+        self.is_azad = ctk.CTkCheckBox(
             self,
-            values=list(_UNIVERSITY_TYPES),
-            font=_font(11, True),
-            height=30,
-            selected_color=theme.PRIMARY_HOVER,
-            selected_hover_color=theme.PRIMARY_HOVER,
-            unselected_color=theme.PRIMARY,
-            unselected_hover_color=theme.PRIMARY_HOVER,
-            text_color=theme.WHITE,
-            corner_radius=8,
+            text="دانشگاه آزاد",
+            font=_font(11),
+            text_color=TEXT,
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            border_color=theme.BORDER,
+            checkbox_width=20,
+            checkbox_height=20,
         )
-        self.university_type.grid(
+        self.is_azad.grid(
             row=1,
-            column=0,
-            columnspan=2,
-            sticky="ew",
-            padx=10,
+            column=1,
+            sticky="e",
+            padx=0,
             pady=(4, 8),
         )
 
@@ -170,13 +172,15 @@ class AuthorBlock(ctk.CTkFrame):
         self.is_responsible = ctk.CTkCheckBox(
             options,
             text="نویسندهٔ مسئول",
-            font=_font(12),
+            font=_font(11),
             text_color=TEXT,
             fg_color=theme.PRIMARY,
             hover_color=theme.PRIMARY_HOVER,
             border_color=theme.BORDER,
+            checkbox_width=20,
+            checkbox_height=20,
         )
-        self.is_responsible.pack(side="left")
+        self.is_responsible.pack(side="right")
 
     def set_number(self, number):
         self.title_label.configure(text=f"نویسنده {number}")
@@ -234,6 +238,8 @@ class ArticlePage(ctk.CTkFrame):
         box_fa.pack(fill="x", padx=10, pady=(10, 0))
         box_en, self.title_en = _field(self, "Article title (English)", "en")
         box_en.pack(fill="x", padx=10, pady=(8, 0))
+        self._bind_entry_navigation(self.title_fa)
+        self._bind_entry_navigation(self.title_en)
 
         # نوار پایین اول pack می‌شود تا دکمه‌ها همیشه در دسترس باشند.
         bottom = ctk.CTkFrame(self, fg_color="transparent")
@@ -283,6 +289,46 @@ class ArticlePage(ctk.CTkFrame):
 
         show_journal_selection(self.app, self.tab)
 
+    def _bind_entry_navigation(self, entry):
+        entry.bind(
+            "<Tab>",
+            lambda event, widget=entry: self._move_entry_focus(widget, 1),
+            add="+",
+        )
+        entry.bind(
+            "<Shift-Tab>",
+            lambda event, widget=entry: self._move_entry_focus(widget, -1),
+            add="+",
+        )
+
+    def _get_focus_order(self):
+        """ترتیب حرکت بین فیلدها؛ ابتدا فارسی، سپس انگلیسی در هر ردیف."""
+        entries = [self.title_fa, self.title_en]
+
+        for block in self.blocks:
+            for key, _, _ in _AUTHOR_ROWS:
+                entries.append(block.entries[f"{key}_fa"])
+                entries.append(block.entries[f"{key}_en"])
+
+            entries.append(block.entries["email"])
+            entries.append(block.entries["orcid"])
+
+        return entries
+
+    def _move_entry_focus(self, current, direction):
+        entries = self._get_focus_order()
+
+        try:
+            index = entries.index(current)
+        except ValueError:
+            return
+
+        next_index = index + direction
+
+        if 0 <= next_index < len(entries):
+            entries[next_index].focus_set()
+            return "break"
+
     # ------------------------------------------------------------- نویسنده‌ها
     def add_author(self):
         block = AuthorBlock(self.authors_frame, on_remove=self.remove_author)
@@ -296,6 +342,8 @@ class ArticlePage(ctk.CTkFrame):
                 lambda event, widget=entry: self._scroll_to_widget(widget),
                 add="+",
             )
+
+            self._bind_entry_navigation(entry)
 
         self._renumber()
 
@@ -365,49 +413,71 @@ class ArticlePage(ctk.CTkFrame):
             yield from block.entries.values()
 
     def submit(self):
+        # بازگرداندن رنگ تمام فیلدها به حالت عادی
         for entry in self._all_entries():
-            entry.configure(border_color=ENTRY_BORDER)
+            entry.configure(
+                border_color=ENTRY_BORDER,
+                placeholder_text_color=MUTED,
+            )
 
         problems = []
 
         # عنوان فارسی مقاله الزامی است.
         if validate_required_text(self.title_fa.get()):
-            self.title_fa.configure(border_color=ERROR)
+            self.title_fa.configure(
+                border_color=ERROR,
+                placeholder_text_color=ERROR,
+            )
             problems.append("عنوان فارسی مقاله را وارد کنید.")
 
+        # حداقل یک نویسنده باید وجود داشته باشد.
         if not self.blocks:
             problems.append("حداقل یک نویسنده لازم است.")
 
         authors = []
+
         for number, block in enumerate(self.blocks, start=1):
-            # نام فارسی و انگلیسی نویسنده هر دو الزامی‌اند.
+
+            # نام فارسی و انگلیسی نویسنده الزامی‌اند.
             for key, label in (
                 ("name_fa", "نام فارسی"),
                 ("name_en", "نام انگلیسی"),
             ):
                 entry = block.entries[key]
+
                 if validate_required_text(entry.get()):
-                    entry.configure(border_color=ERROR)
+                    entry.configure(
+                        border_color=ERROR,
+                        placeholder_text_color=ERROR,
+                    )
                     problems.append(f"نویسنده {number}: فیلد «{label}» الزامی است.")
 
-            # ایمیل اجباری نیست؛ اما اگر وارد شود باید معتبر باشد.
+            # ایمیل اجباری نیست؛ اما در صورت ورود باید معتبر باشد.
             email_entry = block.entries["email"]
             email = email_entry.get().strip()
 
-            if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]{2,}", email):
-                email_entry.configure(border_color=ERROR)
+            if email and not re.fullmatch(
+                r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
+                email,
+            ):
+                email_entry.configure(
+                    border_color=ERROR,
+                    placeholder_text_color=ERROR,
+                )
                 problems.append(f"نویسنده {number}: ایمیل واردشده معتبر نیست.")
 
             authors.append(build_author(block.get()))
 
+        # بررسی اعتبار اطلاعات نویسندگان
         for number, author in enumerate(authors, start=1):
             for message in validate_authors(author, others=authors):
                 problems.append(f"نویسنده {number}: {message}")
 
-        # اگر خطایی وجود داشته باشد، از ساخت مقاله جلوگیری می‌شود.
+        # در صورت وجود خطا، ادامه نده.
         if problems:
             return
 
+        # ارسال اطلاعات برای ساخت مقاله
         self.on_submit(self.collect())
 
 
