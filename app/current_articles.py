@@ -52,9 +52,9 @@ SAVE_DIR = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "PyNegar" / "Arti
 # ==================================================
 
 WINDOW_WIDTH = 750
-WINDOW_HEIGHT = 540  # فهرست مقاله‌ها حدود نصف ارتفاع پنجره را می‌گیرد
+WINDOW_HEIGHT = 650  # فضای بیشتر برای نمایش فهرست مقاله‌ها
 MIN_WINDOW_WIDTH = 560
-MIN_WINDOW_HEIGHT = 450
+MIN_WINDOW_HEIGHT = 560
 
 HEADER_PADDING = 8  # فاصلهٔ بالا و پایین عنوان داخل قاب عنوان
 SUMMARY_BOX_HEIGHT = 44  # قبلاً ۷۲
@@ -308,12 +308,39 @@ def show_current_articles(parent, app_name):
     )
     header.pack(fill="x", padx=20, pady=(12, 8))
 
+    header.grid_columnconfigure(0, weight=1)
+
     ctk.CTkLabel(
         header,
         text=app_config["title"],
         font=("Vazirmatn", 18, "bold"),
         text_color=TEXT,
-    ).pack(anchor="center", padx=18, pady=HEADER_PADDING)
+        anchor="e",
+    ).grid(
+        row=0,
+        column=1,
+        padx=(10, 16),
+        pady=HEADER_PADDING,
+        sticky="e",
+    )
+
+    search_entry = ctk.CTkEntry(
+        header,
+        height=34,
+        corner_radius=9,
+        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده...",
+        justify="right",
+        font=("Vazirmatn", 11),
+        fg_color=BG,
+        border_color=LINE,
+    )
+    search_entry.grid(
+        row=0,
+        column=0,
+        padx=(10, 0),
+        pady=6,
+        sticky="ew",
+    )
 
     # ==================================================
     # Summary
@@ -328,14 +355,19 @@ def show_current_articles(parent, app_name):
     summary.grid_columnconfigure((0, 1, 2), weight=1)
 
     summary_boxes = []
+    tab_var = tk.StringVar(value="جاری")
+
+    def select_tab():
+        current_tab["value"] = tab_var.get()
+        render_articles(search_entry.get())
 
     summary_items = [
-        (current_label, "#60A5FA"),
-        (archived_label, "#A78BFA"),
-        (total_label, "#34D399"),
+        (current_label, "#60A5FA", "جاری"),
+        (archived_label, "#A78BFA", "بایگانی"),
+        (total_label, "#34D399", None),
     ]
 
-    for index, (label, color) in enumerate(summary_items):
+    for index, (label, color, tab_value) in enumerate(summary_items):
 
         box = ctk.CTkFrame(
             summary,
@@ -354,103 +386,73 @@ def show_current_articles(parent, app_name):
         # ارتفاع ثابت (فرزندها با pack چیده می‌شوند)
         box.pack_propagate(False)
 
-                # ستون سمت چپ: عدد
         number_label = ctk.CTkLabel(
             box,
             text="0",
             font=("Vazirmatn", 19, "bold"),
             text_color=color,
         )
-
-        number_label.pack(
-            side="left",
-            padx=(12, 0),
-        )
-
-        # ستون سمت راست: عنوان
-        ctk.CTkLabel(
-            box,
-            text=label,
-            font=("Vazirmatn", 10),
-            text_color=MUTED,
-            anchor="e",
-            justify="right",
-            wraplength=150,
-        ).pack(
-            side="right",
-            padx=(0, 12),
-        )
-
         summary_boxes.append(number_label)
 
-    # ==================================================
-    # Search
-    # ==================================================
+        if tab_value is not None:
+            # عدد در سمت چپ و رادیوباتن در سمت راست کارت قرار می‌گیرد.
+            number_label.pack(
+                side="left",
+                padx=(10, 4),
+            )
 
-    search_entry = ctk.CTkEntry(
-        window,
-        height=40,
-        corner_radius=9,
-        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده...",
-        justify="right",
-        font=("Vazirmatn", 11),
-        fg_color=PANEL,
-        border_color=LINE,
-    )
+            radio = ctk.CTkRadioButton(
+                box,
+                text="",
+                variable=tab_var,
+                value=tab_value,
+                command=select_tab,
+                width=14,
+                height=14,
+                fg_color=BLUE,
+                hover_color=BLUE_HOVER,
+                border_color=LINE,
+            )
+            radio.pack(side="right", padx=(4, 10))
 
-    search_entry.pack(
-        fill="x",
-        padx=20,
-        pady=(2, 10),
-    )
-
-    # ==================================================
-    # List Header
-    # ==================================================
-
-    list_header = ctk.CTkFrame(
-        window,
-        fg_color="transparent",
-    )
-
-    list_header.pack(
-        fill="x",
-        padx=23,
-        pady=(0, 7),
-    )
-
-    ctk.CTkLabel(
-        list_header,
-        text=f"فهرست {articles_name}",
-        font=("Vazirmatn", 13, "bold"),
-        text_color=TEXT,
-    ).pack(side="right")
-
-    result_label = ctk.CTkLabel(
-        list_header,
-        text="",
-        font=("Vazirmatn", 10),
-        text_color=MUTED,
-    )
-
-    result_label.pack(side="left")
-
-    # ==================================================
-    # Tabs
-    # ==================================================
-
-    tabs_frame = ctk.CTkFrame(
-        window,
-        fg_color="transparent",
-    )
-
-    tabs_frame.pack(
-        fill="x",
-        padx=20,
-        pady=(0, 8),
-    )
-
-    tabs_frame.grid_columnconfigure((0, 1), weight=1)
+            label_widget = ctk.CTkLabel(
+                box,
+                text=label,
+                font=("Vazirmatn", 10),
+                text_color=MUTED,
+                anchor="e",
+                justify="right",
+                wraplength=150,
+                cursor="hand2",
+            )
+            label_widget.pack(
+                side="right",
+                fill="x",
+                expand=True,
+                padx=(4, 0),
+            )
+            label_widget.bind(
+                "<Button-1>", lambda _event, button=radio: button.invoke()
+            )
+        else:
+            number_label.pack(
+                side="right",
+                padx=(0, 10),
+            )
+            ctk.CTkLabel(
+                box,
+                text=label,
+                font=("Vazirmatn", 10),
+                text_color=MUTED,
+                anchor="e",
+                justify="right",
+                wraplength=150,
+            ).pack(
+                side="right",
+                padx=(0, 8),
+                fill="x",
+                expand=True,
+            )
 
     # ==================================================
     # Articles List
@@ -487,14 +489,6 @@ def show_current_articles(parent, app_name):
         summary_boxes[1].configure(text=str(len(get_archived_articles())))
 
         summary_boxes[2].configure(text=str(len(articles)))
-
-        current_button.configure(
-            text=f"{current_label} ({len(get_current_articles())})"
-        )
-
-        archived_button.configure(
-            text=f"{archived_label} ({len(get_archived_articles())})"
-        )
 
     def get_local_path(file_name, document_id):
 
@@ -849,8 +843,6 @@ def show_current_articles(parent, app_name):
             or keyword in article["authors"].lower()
         ]
 
-        result_label.configure(text=f"{len(filtered)} مقاله")
-
         if not filtered:
 
             ctk.CTkLabel(
@@ -992,63 +984,6 @@ def show_current_articles(parent, app_name):
                 widget.configure(
                     cursor="hand2",
                 )
-
-    # ==================================================
-    # Tabs
-    # ==================================================
-
-    def select_tab(tab_name):
-
-        current_tab["value"] = tab_name
-
-        current_button.configure(
-            fg_color=BLUE if tab_name == "جاری" else PANEL,
-            text_color=TEXT if tab_name == "جاری" else MUTED,
-        )
-
-        archived_button.configure(
-            fg_color=BLUE if tab_name == "بایگانی" else PANEL,
-            text_color=TEXT if tab_name == "بایگانی" else MUTED,
-        )
-
-        render_articles(search_entry.get())
-
-    current_button = ctk.CTkButton(
-        tabs_frame,
-        text=f"{current_label} (0)",
-        height=36,
-        corner_radius=8,
-        font=("Vazirmatn", 11, "bold"),
-        fg_color=BLUE,
-        hover_color=BLUE_HOVER,
-        command=lambda: select_tab("جاری"),
-    )
-
-    current_button.grid(
-        row=0,
-        column=1,
-        padx=(4, 3),
-        sticky="ew",
-    )
-
-    archived_button = ctk.CTkButton(
-        tabs_frame,
-        text=f"{archived_label} (0)",
-        height=36,
-        corner_radius=8,
-        font=("Vazirmatn", 11, "bold"),
-        fg_color=PANEL,
-        hover_color=BLUE_HOVER,
-        text_color=MUTED,
-        command=lambda: select_tab("بایگانی"),
-    )
-
-    archived_button.grid(
-        row=0,
-        column=0,
-        padx=(3, 4),
-        sticky="ew",
-    )
 
     def search_articles(event=None):
         render_articles(search_entry.get())
