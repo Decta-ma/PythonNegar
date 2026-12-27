@@ -1,6 +1,7 @@
 import os
 import json
 import threading
+import tkinter as tk
 import requests
 import customtkinter as ctk
 import win32gui
@@ -44,6 +45,19 @@ FILES_URL = "https://shivanegar.ir/"
 
 
 SAVE_DIR = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "PyNegar" / "Articles"
+
+
+# ==================================================
+# اندازهٔ پنجره (منطقی؛ CTk خودش با Scaling ضرب می‌کند)
+# ==================================================
+
+WINDOW_WIDTH = 750
+WINDOW_HEIGHT = 540  # فهرست مقاله‌ها حدود نصف ارتفاع پنجره را می‌گیرد
+MIN_WINDOW_WIDTH = 560
+MIN_WINDOW_HEIGHT = 450
+
+HEADER_PADDING = 8  # فاصلهٔ بالا و پایین عنوان داخل قاب عنوان
+SUMMARY_BOX_HEIGHT = 44  # قبلاً ۷۲
 
 
 # ==================================================
@@ -162,6 +176,83 @@ def write_version(path, version):
 
 
 # ==================================================
+# وسط‌چین کردن و مودال کردن پنجره
+# ==================================================
+
+
+def _get_word_bounds(parent):
+    """محدودهٔ پنجرهٔ Word به پیکسل واقعی (left, top, right, bottom) یا None."""
+
+    hwnd = getattr(parent, "word_hwnd", None)
+
+    if not hwnd:
+        return None
+
+    try:
+        if not win32gui.IsWindow(hwnd):
+            return None
+
+        # مرز قابل‌مشاهده (بدون حاشیهٔ نامرئی ویندوز)
+        try:
+            from .word_dock import get_word_rect
+
+            x, y, width, height = get_word_rect(hwnd)
+            return x, y, x + width, y + height
+        except Exception:
+            return win32gui.GetWindowRect(hwnd)
+
+    except Exception:
+        return None
+
+
+def _center_on_word(window, parent):
+    """وسط‌چین کردن پنجره نسبت به Word؛ بدون هیچ استثنا."""
+
+    try:
+        window.update_idletasks()
+
+        # اندازهٔ واقعی = اندازهٔ منطقی × Scaling
+        scale = window._get_window_scaling()
+        width = round(WINDOW_WIDTH * scale)
+        height = round(WINDOW_HEIGHT * scale)
+
+        bounds = _get_word_bounds(parent)
+
+        if bounds is None:
+            # در صورت در دسترس نبودن Word، وسط‌چین نسبت به پنجره اصلی
+            left = parent.winfo_rootx()
+            top = parent.winfo_rooty()
+            right = left + parent.winfo_width()
+            bottom = top + parent.winfo_height()
+        else:
+            left, top, right, bottom = bounds
+
+        x = left + ((right - left) - width) // 2
+        y = top + ((bottom - top) - height) // 2
+
+        # فقط موقعیت؛ اگر اندازه هم داده شود، CTk دوباره آن را در Scaling ضرب می‌کند
+        window.geometry(f"+{x}+{y}")
+
+    except Exception:
+        pass
+
+
+def _grab_when_ready(window, attempts=20):
+    """مودال کردن پنجره بعد از دیده شدن آن (grab روی پنجرهٔ نمایش‌داده‌نشده خطا می‌دهد)."""
+
+    try:
+        if not window.winfo_exists():
+            return
+
+        window.grab_set()
+        window.focus_force()
+
+    except tk.TclError:
+        if attempts > 0:
+            window.after(50, lambda: _grab_when_ready(window, attempts - 1))
+
+
+# ==================================================
 # پنجره مدیریت مقاله‌ها
 # ==================================================
 
@@ -191,42 +282,17 @@ def show_current_articles(parent, app_name):
 
     window = ctk.CTkToplevel(parent)
     window.title(app_config["title"])
-    window.geometry("600x400")
-    window.minsize(520, 350)
+    window.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
+    window.minsize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
 
     # وابسته کردن مودال به پنجره اصلی
     window.transient(parent)
 
     # وسط‌چین کردن نسبت به پنجره Word
-    window.update_idletasks()
-
-    width = window.winfo_width()
-    height = window.winfo_height()
-
-    try:
-        word_hwnd = parent.word_hwnd
-
-        if word_hwnd and win32gui.IsWindow(word_hwnd):
-            left, top, right, bottom = win32gui.GetWindowRect(word_hwnd)
-
-            word_width = right - left
-            word_height = bottom - top
-
-            x = left + (word_width - width) // 2
-            y = top + (word_height - height) // 2
-        else:
-            raise Exception("Word window not available")
-
-    except Exception:
-        # در صورت در دسترس نبودن Word، وسط‌چین نسبت به پنجره اصلی
-        x = parent.winfo_rootx() + (parent.winfo_width() - width) // 2
-        y = parent.winfo_rooty() + (parent.winfo_height() - height) // 2
-
-    window.geometry(f"{width}x{height}+{x}+{y}")
+    _center_on_word(window, parent)
 
     # جلوگیری از تعامل با سایر بخش‌های برنامه
-    window.grab_set()
-    window.focus_force()
+    window.after(100, lambda: _grab_when_ready(window))
 
     articles = []
     current_tab = {"value": "جاری"}
@@ -240,21 +306,14 @@ def show_current_articles(parent, app_name):
         fg_color=PANEL,
         corner_radius=14,
     )
-    header.pack(fill="x", padx=20, pady=(16, 10))
+    header.pack(fill="x", padx=20, pady=(12, 8))
 
     ctk.CTkLabel(
         header,
         text=app_config["title"],
-        font=("Vazirmatn", 21, "bold"),
+        font=("Vazirmatn", 18, "bold"),
         text_color=TEXT,
-    ).pack(anchor="e", padx=18, pady=(12, 2))
-
-    ctk.CTkLabel(
-        header,
-        text=app_config["description"],
-        font=("Vazirmatn", 11),
-        text_color=MUTED,
-    ).pack(anchor="e", padx=18, pady=(0, 12))
+    ).pack(anchor="center", padx=18, pady=HEADER_PADDING)
 
     # ==================================================
     # Summary
@@ -264,7 +323,7 @@ def show_current_articles(parent, app_name):
         window,
         fg_color="transparent",
     )
-    summary.pack(fill="x", padx=20, pady=(0, 10))
+    summary.pack(fill="x", padx=20, pady=(0, 8))
 
     summary.grid_columnconfigure((0, 1, 2), weight=1)
 
@@ -282,7 +341,7 @@ def show_current_articles(parent, app_name):
             summary,
             fg_color=PANEL,
             corner_radius=11,
-            height=72,
+            height=SUMMARY_BOX_HEIGHT,
         )
 
         box.grid(
@@ -292,30 +351,34 @@ def show_current_articles(parent, app_name):
             sticky="ew",
         )
 
-        box.grid_propagate(False)
+        # ارتفاع ثابت (فرزندها با pack چیده می‌شوند)
+        box.pack_propagate(False)
 
+                # ستون سمت چپ: عدد
         number_label = ctk.CTkLabel(
             box,
             text="0",
-            font=("Vazirmatn", 21, "bold"),
+            font=("Vazirmatn", 19, "bold"),
             text_color=color,
         )
 
         number_label.pack(
-            anchor="e",
-            padx=14,
-            pady=(7, 0),
+            side="left",
+            padx=(12, 0),
         )
 
+        # ستون سمت راست: عنوان
         ctk.CTkLabel(
             box,
             text=label,
             font=("Vazirmatn", 10),
             text_color=MUTED,
-        ).pack(
             anchor="e",
-            padx=14,
-            pady=(0, 5),
+            justify="right",
+            wraplength=150,
+        ).pack(
+            side="right",
+            padx=(0, 12),
         )
 
         summary_boxes.append(number_label)
