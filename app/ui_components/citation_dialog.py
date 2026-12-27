@@ -24,11 +24,16 @@ class CitationDialog(ctk.CTkToplevel):
         self.configure(fg_color=theme.GRAY_LIGHT)
 
         self.transient(app)
-        self.grab_set()
 
         self._build_ui()
         self._refresh_source_list()
+
         self._center_window()
+
+        # جلوگیری از تعامل با سایر بخش‌های PythonNegar
+        self.grab_set()
+        self.focus_force()
+        self.lift()
 
     # ---------------------------------------------------------- UI
 
@@ -72,33 +77,20 @@ class CitationDialog(ctk.CTkToplevel):
             text_color=theme.TEXT_LIGHT,
             anchor="e",
         )
-        title.grid(row=0, column=0, sticky="w")
+        title.grid(row=0, column=0, sticky="e")
 
         refresh_button = ctk.CTkButton(
             header,
             text="↻",
             width=38,
             height=32,
-            font=ctk.CTkFont(size=20),
+            font=ctk.CTkFont(size=25),
             fg_color=theme.PRIMARY_LIGHT,
             hover_color="#E2E2FF",
             text_color=theme.PRIMARY,
             command=self._refresh_sources,
         )
         refresh_button.grid(row=0, column=1, padx=(8, 4))
-
-        close_button = ctk.CTkButton(
-            header,
-            text="×",
-            width=38,
-            height=32,
-            font=ctk.CTkFont(size=20),
-            fg_color="transparent",
-            hover_color=theme.GRAY,
-            text_color=theme.MUTED_LIGHT,
-            command=self.destroy,
-        )
-        close_button.grid(row=0, column=2)
 
         # ------------------------------ search
 
@@ -164,11 +156,11 @@ class CitationDialog(ctk.CTkToplevel):
 
         details.grid_columnconfigure(0, weight=1)
 
-        self.title_label = self._create_detail_row(details, 0, "عنوان:")
+        self.title_label = self._create_detail_row(details, 0, "عنوان")
 
-        self.author_label = self._create_detail_row(details, 1, "نویسنده(ها):")
+        self.author_label = self._create_detail_row(details, 1, "نویسنده(ها)")
 
-        self.type_label = self._create_detail_row(details, 2, "نوع منبع:")
+        self.type_label = self._create_detail_row(details, 2, "نوع منبع")
 
         # ------------------------------ parenthesis
 
@@ -319,25 +311,11 @@ class CitationDialog(ctk.CTkToplevel):
         author = self._clean_text(source.get("author")) or "نامشخص"
         source_type = self._clean_text(source.get("type")) or "نامشخص"
 
-        item_text = (
-            f"عنوان: {title}\n" f"نویسنده: {author}\n" f"نوع منبع: {source_type}"
-        )
-
-        item = ctk.CTkButton(
+        item = ctk.CTkFrame(
             self.source_list,
-            text=item_text,
-            anchor="e",
-            height=82,
-            font=ctk.CTkFont(
-                family=theme.FONT_FAMILY,
-                size=14,
-                weight="normal",
-            ),
             fg_color=theme.GRAY_LIGHT,
-            hover_color=theme.PRIMARY_LIGHT,
-            text_color=theme.TEXT_LIGHT,
             corner_radius=8,
-            command=lambda s=source: self._select_source(s),
+            cursor="hand2",
         )
 
         item.pack(
@@ -345,6 +323,72 @@ class CitationDialog(ctk.CTkToplevel):
             padx=10,
             pady=7,
         )
+
+        # اطلاعات هر ردیف
+        rows = [
+            (":عنوان", title),
+            (":نویسنده", author),
+            (":نوع منبع", source_type),
+        ]
+
+        for index, (label_text, value_text) in enumerate(rows):
+            row = ctk.CTkFrame(
+                item,
+                fg_color="transparent",
+            )
+            row.pack(
+                fill="x",
+                padx=12,
+                pady=(9 if index == 0 else 3, 0 if index < 2 else 9),
+            )
+
+            label = ctk.CTkLabel(
+                row,
+                text=label_text,
+                font=ctk.CTkFont(
+                    family=theme.FONT_FAMILY,
+                    size=13,
+                    weight="bold",
+                ),
+                text_color=theme.PRIMARY,
+                anchor="e",
+            )
+            label.pack(side="right")
+
+            value = ctk.CTkLabel(
+                row,
+                text=value_text,
+                font=ctk.CTkFont(
+                    family=theme.FONT_FAMILY,
+                    size=13,
+                ),
+                text_color=theme.TEXT_LIGHT,
+                anchor="e",
+                justify="right",
+            )
+            value.pack(side="right", padx=(0, 12))
+
+        # حفظ قابلیت کلیک روی تمام قسمت‌های کارت
+        def select(_event=None, s=source):
+            self._select_source(s)
+
+        widgets = [item]
+        for row in item.winfo_children():
+            widgets.append(row)
+            widgets.extend(row.winfo_children())
+
+        for widget in widgets:
+            widget.bind("<Button-1>", select)
+            widget.bind(
+                "<Enter>",
+                lambda _event, frame=item: frame.configure(
+                    fg_color=theme.PRIMARY_LIGHT
+                ),
+            )
+            widget.bind(
+                "<Leave>",
+                lambda _event, frame=item: frame.configure(fg_color=theme.GRAY_LIGHT),
+            )
 
     # ---------------------------------------------------------- search
 
@@ -426,12 +470,12 @@ class CitationDialog(ctk.CTkToplevel):
     # ---------------------------------------------------------- positioning
 
     def _center_window(self):
-        """قرار دادن پنجره در مرکز Microsoft Word."""
+        """قرار دادن پنجره دقیقاً در مرکز Microsoft Word."""
 
         self.update_idletasks()
 
-        width = self.winfo_width()
-        height = self.winfo_height()
+        width = 550
+        height = 600
 
         try:
             word_hwnd = self.app.word_hwnd
