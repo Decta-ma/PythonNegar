@@ -228,10 +228,10 @@ class ArticlePage(ctk.CTkFrame):
             top,
             text=f"اطلاعات مقاله\n{journal['name']}",
             font=_font(11, True),
-            text_color=theme.PRIMARY,
+            text_color=theme.TEXT_LIGHT,
             justify="right",
             anchor="e",
-            wraplength=260,
+            wraplength=220,
         ).pack(anchor="e", pady=0, padx=(0, 10))
 
         box_fa, self.title_fa = _field(self, "عنوان فارسی مقاله", "fa", required=True)

@@ -328,7 +328,7 @@ def show_current_articles(parent, app_name):
         header,
         height=34,
         corner_radius=9,
-        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده...",
+        placeholder_text=f"جست‌وجو در {articles_name} بر اساس عنوان یا نویسنده",
         justify="right",
         font=("Vazirmatn", 11),
         fg_color=BG,
