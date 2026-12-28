@@ -9,7 +9,13 @@ import customtkinter as ctk
 from .. import theme
 from .keyboard_layout import switch_layout
 
-from ..article.validators import validate_authors, validate_required_text,normalize_orcid
+from ..rtl_cursor import enable_rtl_cursor
+
+from ..article.validators import (
+    validate_authors,
+    validate_required_text,
+    normalize_orcid,
+)
 from ..article.wizard import build_author
 
 # ---------------------------------------------------------------- رنگ‌ها
@@ -49,8 +55,6 @@ def _font(size=13, bold=False):
         family=theme.FONT_FAMILY, size=size, weight="bold" if bold else "normal"
     )
 
-
-# ---------------------------------------------------------------- فیلدها
 def _make_entry(parent, lang, placeholder=""):
     """ورودی متن: فارسی راست‌چین، انگلیسی چپ‌چین."""
     entry = ctk.CTkEntry(
@@ -70,6 +74,9 @@ def _make_entry(parent, lang, placeholder=""):
         lambda _event, lng=lang: switch_layout(lng),
         add="+",
     )
+
+    if lang == "fa":
+        enable_rtl_cursor(entry)
 
     return entry
 
@@ -572,6 +579,7 @@ class ArticlePage(ctk.CTkFrame):
 
         # ارسال اطلاعات برای ساخت مقاله
         self.on_submit(self.collect())
+
 
 # ---------------------------------------------------------------- انیمیشن موج
 def _snapshot(widget):
