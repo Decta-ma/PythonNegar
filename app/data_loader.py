@@ -252,7 +252,11 @@ def load_group(group: str, data_dir=None) -> RuleSet:
             replace = _expand(row["Replace"] or "")
 
             # ردیف خالی، جداکننده بصری است.
-            if search == "":
+            # قاعدهٔ بدون متن جست‌وجو (حتی اگر فقط فاصله یا کاراکتر نامرئی داشته باشد) رد می‌شود
+            if not search.strip():
+                result.skipped.append(
+                    (filename, line, "متن جست‌وجو خالی است", search)
+                )
                 continue
 
             if search == replace:

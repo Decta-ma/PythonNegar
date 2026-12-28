@@ -18,7 +18,7 @@ except ImportError:
 
 WD_FIND_STOP = 0
 
-MAX_PER_RULE = 100_000
+MAX_PER_RULE = 5_000
 
 
 def _word_length(text):
@@ -171,6 +171,7 @@ def review_rules(
                 processed = 0
 
                 # جست‌وجوی موردبه‌مورد
+                last_cursor = -1
                 while processed < MAX_PER_RULE:
 
                     if rejected_all:
@@ -189,7 +190,17 @@ def review_rules(
                     if match_range is None:
                         break
 
+                    # مورد خالی یا حلقه‌ای که جلو نمی‌رود را رد می‌کنیم
+                    if match_range.End <= match_range.Start or cursor <= last_cursor:
+                        cursor = max(match_range.Start, last_cursor) + 1
+                        last_cursor = cursor
+                        continue
+
+                    last_cursor = cursor
+
+
                     processed += 1
+                    print(f"[ویراستاری] قاعده={rule_index} مورد={processed} شروع={cursor} پایان={end_position}", flush=True)
                     suggestion_index += 1
 
                     original_text = match_range.Text
@@ -220,9 +231,10 @@ def review_rules(
 
                     if choice == "accept_all":
                         accepted_all = True
-                        choice = "accept"
-
+                    
                     if choice == "accept":
+
+                        old_end = match_range.End
 
                         try:
                             start, delta, new_length = _replace_match(
@@ -230,8 +242,8 @@ def review_rules(
                                 rule.replace,
                             )
                         except Exception:
-                            # Word اجازهٔ تغییر این بخش را نداده؛ رد می‌شویم
-                            cursor = match_range.End
+                            # Word اجازهٔ تغییر این بخش را نداد؛ از آن رد می‌شویم
+                            cursor = old_end
                             continue
 
                         accepted_count += 1
@@ -240,9 +252,9 @@ def review_rules(
                         # تنظیم محدوده پس از تغییر طول متن
                         end_position += delta
 
-                        # ادامه جست‌وجو بعد از متن جایگزین‌شده
+                        # ادامهٔ جست‌وجو بعد از متن جایگزین‌شده
                         cursor = start + new_length
-
+                    
                     # ------------------------------------------------
                     # رد پیشنهاد
                     # ------------------------------------------------
