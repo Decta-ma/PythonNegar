@@ -73,11 +73,9 @@ def show_journal_selection(app, tab):
         )
         card.pack(fill="x", padx=0, pady=6)
 
-
         journal_name = str(journal.get("name", ""))
         is_persian = bool(re.search(r"[\u0600-\u06FF]", journal_name))
 
-        
         title_label = ctk.CTkLabel(
             card,
             text=journal_name,
@@ -176,16 +174,12 @@ def build_article_document(app, tab, journal, form):
         filetypes=[("Word Document", "*.docx")],
     )
 
+    # اگر کاربر ذخیره را لغو کرد، فرم باز بماند.
     if not output_path:
-        return
+        return False
 
     try:
-        template_dir = (
-            Path.home()
-            / "Documents"
-            / "PythonNegar"
-            / "Templates"
-        )
+        template_dir = Path.home() / "Documents" / "PythonNegar" / "Templates"
         template_dir.mkdir(parents=True, exist_ok=True)
 
         template_path = template_dir / f"{safe_id}.dotx"
@@ -194,11 +188,7 @@ def build_article_document(app, tab, journal, form):
             build_template(journal, template_path)
 
         except PermissionError:
-            # اگر قالب قبلی در Word باز باشد، با نام تازه می‌سازیم.
-            template_path = (
-                template_dir
-                / f"{safe_id}_{uuid.uuid4().hex[:8]}.dotx"
-            )
+            template_path = template_dir / f"{safe_id}_{uuid.uuid4().hex[:8]}.dotx"
             build_template(journal, template_path)
 
         doc_name = create_article(
@@ -214,20 +204,6 @@ def build_article_document(app, tab, journal, form):
             doc_name=doc_name,
         )
 
-        messagebox.showinfo(
-            "ساخت سند",
-            f"سند مقاله با قالب «{journal['name']}» ساخته و پر شد.",
-            parent=app,
-        )
-
-    except Exception as exc:
-        messagebox.showerror(
-            "خطا در ساخت مقاله",
-            f"ساخت مقاله انجام نشد:\n{exc}",
-            parent=app,
-        )
-
-    else:
         upload_article(
             app,
             tab,
@@ -235,3 +211,22 @@ def build_article_document(app, tab, journal, form):
             output_path,
             app.engine.doc,
         )
+
+        messagebox.showinfo(
+            "ساخت سند",
+            f"سند مقاله با قالب «{journal['name']}» ساخته و پر شد.",
+            parent=app,
+        )
+
+        # بازگشت به صفحه اصلی مقاله‌نگار
+        app.show_tab("مقاله‌نگار")
+
+        return True
+
+    except Exception as exc:
+        messagebox.showerror(
+            "خطا در ساخت مقاله",
+            f"ساخت مقاله انجام نشد:\n{exc}",
+            parent=app,
+        )
+        return False
