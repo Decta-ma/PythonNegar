@@ -181,6 +181,18 @@ class AuthorBlock(ctk.CTkFrame):
             checkbox_height=20,
         )
         self.is_responsible.pack(side="right")
+        self.university_type = ctk.CTkOptionMenu(
+            options,
+            values=list(_UNIVERSITY_TYPES.keys()),
+            width=120,
+            font=_font(11),
+            text_color=TEXT,
+            fg_color=theme.PRIMARY,
+            button_color=theme.PRIMARY_HOVER,
+            button_hover_color=theme.PRIMARY_HOVER,
+        )
+        self.university_type.set("دولتی")
+        self.university_type.pack(side="right", padx=(0, 12))
 
     def set_number(self, number):
         self.title_label.configure(text=f"نویسنده {number}")
