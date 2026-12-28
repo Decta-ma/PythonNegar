@@ -188,7 +188,7 @@ class AuthorBlock(ctk.CTkFrame):
     def get(self):
         """دیکشنری خام این نویسنده؛ همان ورودی build_author."""
         data = {key: entry.get() for key, entry in self.entries.items()}
-        data["university_type"] = _UNIVERSITY_TYPES.get(self.university_type.get(), "")
+        data["university_type"] = "azad" if self.is_azad.get() else ""
         data["is_responsible"] = bool(self.is_responsible.get())
         return data
 
@@ -240,6 +240,15 @@ class ArticlePage(ctk.CTkFrame):
         box_en.pack(fill="x", padx=10, pady=(8, 0))
         self._bind_entry_navigation(self.title_fa)
         self._bind_entry_navigation(self.title_en)
+
+        self.title_fa.bind(
+            "<KeyRelease>",
+            lambda event: self._restore_entry_border(
+                self.title_fa,
+                lambda value: not validate_required_text(value),
+            ),
+            add="+",
+        )
 
         # نوار پایین اول pack می‌شود تا دکمه‌ها همیشه در دسترس باشند.
         bottom = ctk.CTkFrame(self, fg_color="transparent")
@@ -343,6 +352,34 @@ class ArticlePage(ctk.CTkFrame):
                 add="+",
             )
 
+            # بازگرداندن رنگ نام نویسنده هنگام معتبر شدن
+            if entry in (
+                block.entries["name_fa"],
+                block.entries["name_en"],
+            ):
+                entry.bind(
+                    "<KeyRelease>",
+                    lambda event, widget=entry: self._restore_entry_border(
+                        widget,
+                        lambda value: not validate_required_text(value),
+                    ),
+                    add="+",
+                )
+
+            # اعتبارسنجی ایمیل هنگام تایپ
+            if entry == block.entries["email"]:
+                entry.bind(
+                    "<KeyRelease>",
+                    lambda event, widget=entry: self._restore_entry_border(
+                        widget,
+                        lambda value: re.fullmatch(
+                            r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
+                            value,
+                        ),
+                    ),
+                    add="+",
+                )
+
             self._bind_entry_navigation(entry)
 
         self._renumber()
@@ -412,6 +449,46 @@ class ArticlePage(ctk.CTkFrame):
         for block in self.blocks:
             yield from block.entries.values()
 
+    def _restore_entry_border(self, entry, validator):
+        """اگر مقدار فیلد معتبر شد، رنگ قرمز آن را برگردان."""
+
+        value = entry.get().strip()
+
+        if not value or validator(value):
+            entry.configure(
+                border_color=ENTRY_BORDER,
+                placeholder_text_color=MUTED,
+            )
+
+    def clear_fields(self):
+        """پاک کردن اطلاعات فرم پس از ساخت موفق مقاله."""
+
+        self.title_fa.delete(0, "end")
+        self.title_en.delete(0, "end")
+
+        for block in self.blocks:
+            for entry in block.entries.values():
+                entry.delete(0, "end")
+                entry.configure(
+                    border_color=ENTRY_BORDER,
+                    placeholder_text_color=MUTED,
+                )
+
+            block.is_azad.deselect()
+            block.is_responsible.deselect()
+
+        # بازگرداندن رنگ عنوان‌ها به حالت عادی
+        self.title_fa.configure(
+            border_color=ENTRY_BORDER,
+            placeholder_text_color=MUTED,
+        )
+        self.title_en.configure(
+            border_color=ENTRY_BORDER,
+            placeholder_text_color=MUTED,
+        )
+
+        self.title_fa.focus_set()
+
     def submit(self):
         # بازگرداندن رنگ تمام فیلدها به حالت عادی
         for entry in self._all_entries():
@@ -473,12 +550,23 @@ class ArticlePage(ctk.CTkFrame):
             for message in validate_authors(author, others=authors):
                 problems.append(f"نویسنده {number}: {message}")
 
-        # در صورت وجود خطا، ادامه نده.
+        # نمایش خطاها
         if problems:
+            print("\n--- خطاهای اعتبارسنجی ---")
+            for problem in problems:
+                print(problem)
+
+            print("------------------------\n")
             return
 
-        # ارسال اطلاعات برای ساخت مقاله
+        print("\nاعتبارسنجی با موفقیت انجام شد.")
+        print("در حال ارسال اطلاعات به تابع ساخت مقاله...")
+
+        # ساخت مقاله
         self.on_submit(self.collect())
+
+        # پاک کردن فرم پس از ساخت موفق
+        self.clear_fields()
 
 
 # ---------------------------------------------------------------- انیمیشن موج
