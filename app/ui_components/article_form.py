@@ -9,7 +9,7 @@ import customtkinter as ctk
 from .. import theme
 from .keyboard_layout import switch_layout
 
-from ..article.validators import validate_authors, validate_required_text
+from ..article.validators import validate_authors, validate_required_text,normalize_orcid
 from ..article.wizard import build_author
 
 # ---------------------------------------------------------------- رنگ‌ها
@@ -200,7 +200,7 @@ class AuthorBlock(ctk.CTkFrame):
     def get(self):
         """دیکشنری خام این نویسنده؛ همان ورودی build_author."""
         data = {key: entry.get() for key, entry in self.entries.items()}
-        data["university_type"] = _UNIVERSITY_TYPES.get(self.university_type.get(), "")
+        data["university_type"] = "azad" if self.is_azad.get() else ""
         data["is_responsible"] = bool(self.is_responsible.get())
         return data
 
@@ -240,10 +240,10 @@ class ArticlePage(ctk.CTkFrame):
             top,
             text=f"اطلاعات مقاله\n{journal['name']}",
             font=_font(11, True),
-            text_color=theme.PRIMARY,
+            text_color=theme.TEXT_LIGHT,
             justify="right",
             anchor="e",
-            wraplength=260,
+            wraplength=220,
         ).pack(anchor="e", pady=0, padx=(0, 10))
 
         box_fa, self.title_fa = _field(self, "عنوان فارسی مقاله", "fa", required=True)
@@ -252,6 +252,15 @@ class ArticlePage(ctk.CTkFrame):
         box_en.pack(fill="x", padx=10, pady=(8, 0))
         self._bind_entry_navigation(self.title_fa)
         self._bind_entry_navigation(self.title_en)
+
+        self.title_fa.bind(
+            "<KeyRelease>",
+            lambda event: self._restore_entry_border(
+                self.title_fa,
+                lambda value: not validate_required_text(value),
+            ),
+            add="+",
+        )
 
         # نوار پایین اول pack می‌شود تا دکمه‌ها همیشه در دسترس باشند.
         bottom = ctk.CTkFrame(self, fg_color="transparent")
@@ -355,6 +364,34 @@ class ArticlePage(ctk.CTkFrame):
                 add="+",
             )
 
+            # بازگرداندن رنگ نام نویسنده هنگام معتبر شدن
+            if entry in (
+                block.entries["name_fa"],
+                block.entries["name_en"],
+            ):
+                entry.bind(
+                    "<KeyRelease>",
+                    lambda event, widget=entry: self._restore_entry_border(
+                        widget,
+                        lambda value: not validate_required_text(value),
+                    ),
+                    add="+",
+                )
+
+            # اعتبارسنجی ایمیل هنگام تایپ
+            if entry == block.entries["email"]:
+                entry.bind(
+                    "<KeyRelease>",
+                    lambda event, widget=entry: self._restore_entry_border(
+                        widget,
+                        lambda value: re.fullmatch(
+                            r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
+                            value,
+                        ),
+                    ),
+                    add="+",
+                )
+
             self._bind_entry_navigation(entry)
 
         self._renumber()
@@ -424,6 +461,46 @@ class ArticlePage(ctk.CTkFrame):
         for block in self.blocks:
             yield from block.entries.values()
 
+    def _restore_entry_border(self, entry, validator):
+        """اگر مقدار فیلد معتبر شد، رنگ قرمز آن را برگردان."""
+
+        value = entry.get().strip()
+
+        if not value or validator(value):
+            entry.configure(
+                border_color=ENTRY_BORDER,
+                placeholder_text_color=MUTED,
+            )
+
+    def clear_fields(self):
+        """پاک کردن اطلاعات فرم پس از ساخت موفق مقاله."""
+
+        self.title_fa.delete(0, "end")
+        self.title_en.delete(0, "end")
+
+        for block in self.blocks:
+            for entry in block.entries.values():
+                entry.delete(0, "end")
+                entry.configure(
+                    border_color=ENTRY_BORDER,
+                    placeholder_text_color=MUTED,
+                )
+
+            block.is_azad.deselect()
+            block.is_responsible.deselect()
+
+        # بازگرداندن رنگ عنوان‌ها به حالت عادی
+        self.title_fa.configure(
+            border_color=ENTRY_BORDER,
+            placeholder_text_color=MUTED,
+        )
+        self.title_en.configure(
+            border_color=ENTRY_BORDER,
+            placeholder_text_color=MUTED,
+        )
+
+        self.title_fa.focus_set()
+
     def submit(self):
         # بازگرداندن رنگ تمام فیلدها به حالت عادی
         for entry in self._all_entries():
@@ -446,52 +523,67 @@ class ArticlePage(ctk.CTkFrame):
         if not self.blocks:
             problems.append("حداقل یک نویسنده لازم است.")
 
+        # جمع‌آوری اطلاعات نویسندگان
         authors = []
 
-        for number, block in enumerate(self.blocks, start=1):
-
-            # نام فارسی و انگلیسی نویسنده الزامی‌اند.
-            for key, label in (
-                ("name_fa", "نام فارسی"),
-                ("name_en", "نام انگلیسی"),
-            ):
-                entry = block.entries[key]
-
-                if validate_required_text(entry.get()):
-                    entry.configure(
-                        border_color=ERROR,
-                        placeholder_text_color=ERROR,
-                    )
-                    problems.append(f"نویسنده {number}: فیلد «{label}» الزامی است.")
-
-            # ایمیل اجباری نیست؛ اما در صورت ورود باید معتبر باشد.
-            email_entry = block.entries["email"]
-            email = email_entry.get().strip()
-
-            if email and not re.fullmatch(
-                r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
-                email,
-            ):
-                email_entry.configure(
-                    border_color=ERROR,
-                    placeholder_text_color=ERROR,
-                )
-                problems.append(f"نویسنده {number}: ایمیل واردشده معتبر نیست.")
-
+        for block in self.blocks:
             authors.append(build_author(block.get()))
 
         # بررسی اعتبار اطلاعات نویسندگان
-        for number, author in enumerate(authors, start=1):
-            for message in validate_authors(author, others=authors):
-                problems.append(f"نویسنده {number}: {message}")
+        for number, (block, author) in enumerate(zip(self.blocks, authors), start=1):
+            author_errors = validate_authors(
+                author,
+                others=authors,
+            )
 
-        # در صورت وجود خطا، ادامه نده.
+            if author_errors:
+                for message in author_errors:
+                    problems.append(f"نویسنده {number}: {message}")
+
+                # مشخص کردن فیلدهای دارای خطا
+                for key in ("name_fa", "name_en"):
+                    entry = block.entries[key]
+
+                    if validate_required_text(entry.get()):
+                        entry.configure(
+                            border_color=ERROR,
+                            placeholder_text_color=ERROR,
+                        )
+
+                email = block.entries["email"].get().strip()
+
+                if email and not re.fullmatch(
+                    r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
+                    email,
+                ):
+                    block.entries["email"].configure(
+                        border_color=ERROR,
+                        placeholder_text_color=ERROR,
+                    )
+
+                orcid = block.entries["orcid"].get().strip()
+
+                if orcid and not normalize_orcid(orcid):
+                    block.entries["orcid"].configure(
+                        border_color=ERROR,
+                        placeholder_text_color=ERROR,
+                    )
+
+        # در صورت وجود خطا، ساخت مقاله متوقف شود.
         if problems:
+            print("\n--- خطاهای اعتبارسنجی ---")
+
+            for problem in problems:
+                print(problem)
+
+            print("------------------------\n")
             return
+
+        print("\nاعتبارسنجی با موفقیت انجام شد.")
+        print("در حال ارسال اطلاعات به تابع ساخت مقاله...")
 
         # ارسال اطلاعات برای ساخت مقاله
         self.on_submit(self.collect())
-
 
 # ---------------------------------------------------------------- انیمیشن موج
 def _snapshot(widget):
