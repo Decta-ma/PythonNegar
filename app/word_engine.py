@@ -87,11 +87,7 @@ class WordEngine:
         if previous is not None:
             try:
                 if previous.FullName.lower() != target:
-                    if not previous.Saved:
-                        raise RuntimeError(
-                            "سند قبلی تغییرات ذخیره‌نشده دارد.\n"
-                            "ابتدا آن را ذخیره کنید، سپس دوباره تلاش کنید."
-                        )
+                    previous.Save()
                     previous.Close(SaveChanges=0)
             except pywintypes.com_error:
                 pass  # سند قبلی از قبل بسته شده است
@@ -185,6 +181,7 @@ class WordEngine:
             raise
 
         self.doc = doc
+        self._opened_by_app = doc
         return doc.Name
 
     def verify_document(self, doc):

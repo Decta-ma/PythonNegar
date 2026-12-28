@@ -55,20 +55,16 @@ def build_article_info(form):
 def create_article(engine, form, out_path, template_path):
     """سند را می‌سازد، پر می‌کند و دوباره به آن متصل می‌شود. نام سند را برمی‌گرداند."""
     info = build_article_info(form)
-
+    prepare_word(engine)
     close_current_document(engine)
-    prepare_word(engine)
-    prepare_word(engine)
-    try:
-        doc_name = engine.create_new_signed_doc(
+
+    doc_name = engine.create_new_signed_doc(
             out_path, template_path=str(template_path)
-        )
+    )
         
-        write_variables(engine.doc, build_variables(info)) 
-        fill_document(engine.doc, info)
-        show_word(engine)
-    finally:
-        release_word(engine)  # ارجاع قدیمی دور ریخته شود (موفق یا خطا)
+    write_variables(engine.doc, build_variables(info)) 
+    fill_document(engine.doc, info)
+    show_word(engine)  # ارجاع قدیمی دور ریخته شود (موفق یا خطا)
 
     # اتصال تازه؛ اگر نشد، ساخت سند «ناموفق» حساب نمی‌شود
     try:

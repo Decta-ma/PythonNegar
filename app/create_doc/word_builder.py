@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from app.shared.word_session import close_current_document
+
 
 class WordDocumentBuilder:
 
@@ -149,12 +151,7 @@ class WordDocumentBuilder:
         self.word = self.engine.get_word_app(start_if_missing=True)
 
         # Save and close the previous document, but keep Word running.
-        previous_doc = self.engine.doc
-
-        if previous_doc is not None:
-            previous_doc.Save()
-            previous_doc.Close(SaveChanges=0)
-            self.engine.doc = None
+        close_current_document(self.engine)
 
         self.document = self.word.Documents.Add()
         self.engine.doc = self.document

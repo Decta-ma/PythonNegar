@@ -49,7 +49,12 @@ def kill_orphan_word():
 
 
 def prepare_word(engine):
-    """قبل از ساخت: ارجاع‌های قدیمی را فراموش کن و پروسهٔ نیمه‌مرده را پاک کن."""
+    if engine.word is not None:
+        try:
+            engine.word.Documents.Count
+            return              # Word is alive, keep it
+        except Exception:
+            pass
     engine.word = None
     engine.doc = None
     gc.collect()
