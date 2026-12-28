@@ -235,23 +235,6 @@ class AcademicInfoStep(BaseStep):
         # رشته تحصیلی
         # ------------------------------------------
 
-        self.major_english_field = FormEntry(
-            self,
-            label="رشته تحصیلی (انگلیسی)",
-            placeholder_text="رشته تحصیلی (انگلیسی)",
-            width=340,
-            height=42,
-            textvariable=self.wizard.major_english,
-            keyboard_language="en",
-            required=True,
-        )
-        self.major_english_field.grid(
-            row=5,
-            column=0,
-            sticky="ew",
-            padx=(0, 6),
-            pady=(0, 10),
-        )
 
         self.major_field = FormEntry(
             self,
@@ -270,26 +253,29 @@ class AcademicInfoStep(BaseStep):
             padx=(6, 0),
             pady=(0, 10),
         )
+        
+        self.major_english_field = FormEntry(
+                    self,
+                    label="رشته تحصیلی (انگلیسی)",
+                    placeholder_text="رشته تحصیلی (انگلیسی)",
+                    width=340,
+                    height=42,
+                    textvariable=self.wizard.major_english,
+                    keyboard_language="en",
+                    required=True,
+                )
+        self.major_english_field.grid(
+                    row=5,
+                    column=0,
+                    sticky="ew",
+                    padx=(0, 6),
+                    pady=(0, 10),
+                )
 
         # ------------------------------------------
         # گرایش تحصیلی
         # ------------------------------------------
 
-        self.specialization_english_field = FormEntry(
-            self,
-            label="گرایش تحصیلی (انگلیسی) - اختیاری",
-            placeholder_text="گرایش تحصیلی (انگلیسی) - اختیاری",
-            width=340,
-            height=42,
-            textvariable=self.wizard.specialization_english,
-            keyboard_language="en",
-        )
-        self.specialization_english_field.grid(
-            row=6,
-            column=0,
-            sticky="ew",
-            padx=(0, 6),
-        )
 
         self.specialization_field = FormEntry(
             self,
@@ -306,6 +292,22 @@ class AcademicInfoStep(BaseStep):
             sticky="ew",
             padx=(6, 0),
         )
+        
+        self.specialization_english_field = FormEntry(
+                    self,
+                    label="گرایش تحصیلی (انگلیسی) - اختیاری",
+                    placeholder_text="گرایش تحصیلی (انگلیسی) - اختیاری",
+                    width=340,
+                    height=42,
+                    textvariable=self.wizard.specialization_english,
+                    keyboard_language="en",
+                )
+        self.specialization_english_field.grid(
+                    row=6,
+                    column=0,
+                    sticky="ew",
+                    padx=(0, 6),
+                )
 
     # ------------------------------------------
     # مدیریت نمایش فیلدهای سفارشی
