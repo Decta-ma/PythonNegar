@@ -9,7 +9,7 @@ import customtkinter as ctk
 from .. import theme
 from .keyboard_layout import switch_layout
 
-from ..article.validators import validate_authors, validate_required_text
+from ..article.validators import validate_authors, validate_required_text,normalize_orcid
 from ..article.wizard import build_author
 
 # ---------------------------------------------------------------- رنگ‌ها
@@ -511,48 +511,56 @@ class ArticlePage(ctk.CTkFrame):
         if not self.blocks:
             problems.append("حداقل یک نویسنده لازم است.")
 
+        # جمع‌آوری اطلاعات نویسندگان
         authors = []
 
-        for number, block in enumerate(self.blocks, start=1):
-
-            # نام فارسی و انگلیسی نویسنده الزامی‌اند.
-            for key, label in (
-                ("name_fa", "نام فارسی"),
-                ("name_en", "نام انگلیسی"),
-            ):
-                entry = block.entries[key]
-
-                if validate_required_text(entry.get()):
-                    entry.configure(
-                        border_color=ERROR,
-                        placeholder_text_color=ERROR,
-                    )
-                    problems.append(f"نویسنده {number}: فیلد «{label}» الزامی است.")
-
-            # ایمیل اجباری نیست؛ اما در صورت ورود باید معتبر باشد.
-            email_entry = block.entries["email"]
-            email = email_entry.get().strip()
-
-            if email and not re.fullmatch(
-                r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
-                email,
-            ):
-                email_entry.configure(
-                    border_color=ERROR,
-                    placeholder_text_color=ERROR,
-                )
-                problems.append(f"نویسنده {number}: ایمیل واردشده معتبر نیست.")
-
+        for block in self.blocks:
             authors.append(build_author(block.get()))
 
         # بررسی اعتبار اطلاعات نویسندگان
-        for number, author in enumerate(authors, start=1):
-            for message in validate_authors(author, others=authors):
-                problems.append(f"نویسنده {number}: {message}")
+        for number, (block, author) in enumerate(zip(self.blocks, authors), start=1):
+            author_errors = validate_authors(
+                author,
+                others=authors,
+            )
 
-        # نمایش خطاها
+            if author_errors:
+                for message in author_errors:
+                    problems.append(f"نویسنده {number}: {message}")
+
+                # مشخص کردن فیلدهای دارای خطا
+                for key in ("name_fa", "name_en"):
+                    entry = block.entries[key]
+
+                    if validate_required_text(entry.get()):
+                        entry.configure(
+                            border_color=ERROR,
+                            placeholder_text_color=ERROR,
+                        )
+
+                email = block.entries["email"].get().strip()
+
+                if email and not re.fullmatch(
+                    r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
+                    email,
+                ):
+                    block.entries["email"].configure(
+                        border_color=ERROR,
+                        placeholder_text_color=ERROR,
+                    )
+
+                orcid = block.entries["orcid"].get().strip()
+
+                if orcid and not normalize_orcid(orcid):
+                    block.entries["orcid"].configure(
+                        border_color=ERROR,
+                        placeholder_text_color=ERROR,
+                    )
+
+        # در صورت وجود خطا، ساخت مقاله متوقف شود.
         if problems:
             print("\n--- خطاهای اعتبارسنجی ---")
+
             for problem in problems:
                 print(problem)
 
@@ -562,10 +570,10 @@ class ArticlePage(ctk.CTkFrame):
         print("\nاعتبارسنجی با موفقیت انجام شد.")
         print("در حال ارسال اطلاعات به تابع ساخت مقاله...")
 
-        # ساخت مقاله
+        # ارسال اطلاعات برای ساخت مقاله
         self.on_submit(self.collect())
 
-        # پاک کردن فرم پس از ساخت موفق
+        # پاک کردن فرم پس از ساخت موفق مقاله
         self.clear_fields()
 
 
