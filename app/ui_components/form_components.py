@@ -7,8 +7,10 @@ import customtkinter as ctk
 
 try:
     from .. import theme
+    from ..rtl_cursor import enable_rtl_cursor
 except ImportError:
     from app import theme
+    from app.rtl_cursor import enable_rtl_cursor
 
 
 # رنگ خطا؛ بهتر است DANGER = "#DC2626" را به theme.py هم اضافه کنی.
@@ -210,6 +212,9 @@ class FormEntry(ctk.CTkFrame):
             column=0,
             sticky="ew",
         )
+
+        if language == LANGUAGE_FA:
+            enable_rtl_cursor(self.entry)
 
         if keyboard_language:
             self.entry.bind(
