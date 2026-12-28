@@ -3,7 +3,7 @@
 import csv
 import gc
 import subprocess
-
+import pywintypes
 import win32gui
 import win32process
 
@@ -71,3 +71,29 @@ def release_word(engine):
     engine.word = None
     engine.doc = None
     gc.collect()
+
+def close_current_document(engine):
+    """سند فعلی را ذخیره و می‌بندد؛ خود Word و نمونهٔ آن باز می‌مانند."""
+    doc = engine.doc
+    if doc is None:
+        return
+
+    try:
+        if not doc.Saved:
+            doc.Save()
+    except pywintypes.com_error:
+        # سند قبلاً بسته شده است
+        pass
+    except Exception as exc:
+        # اگر ذخیره نشد، سند را نمی‌بندیم تا تغییرات از بین نروند
+        raise RuntimeError(
+            f"ذخیرهٔ سند قبلی انجام نشد، سند باز می‌ماند:\n{exc}"
+        ) from exc
+
+    try:
+        doc.Close(SaveChanges=0)
+    except pywintypes.com_error:
+        pass
+
+    engine.doc = None
+    engine._opened_by_app = None

@@ -4,7 +4,7 @@ from app.article.word_fill import fill_document
 from .config_builder import build_variables
 from ..shared.doc_variables import write_variables
 
-from ..shared.word_session import prepare_word, release_word, show_word
+from ..shared.word_session import prepare_word, release_word, show_word, close_current_document
 
 def build_university_type(value):
     value = (value or "").strip()
@@ -56,6 +56,8 @@ def create_article(engine, form, out_path, template_path):
     """سند را می‌سازد، پر می‌کند و دوباره به آن متصل می‌شود. نام سند را برمی‌گرداند."""
     info = build_article_info(form)
 
+    close_current_document(engine)
+    prepare_word(engine)
     prepare_word(engine)
     try:
         doc_name = engine.create_new_signed_doc(
