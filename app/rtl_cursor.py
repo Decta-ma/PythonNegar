@@ -124,6 +124,8 @@ def enable_rtl_cursor(entry):
 
         stop()
 
+        inner.configure(insertwidth=0, insertbackground=inner.cget("bg"))
+
         if inner.focus_get() is inner:
             scroll_to_caret()
             blink()

@@ -8,7 +8,8 @@ import customtkinter as ctk
 try:  # اجرا به‌صورت پکیج
     from .glass_dropdown import GlassDropdown
     from .data_loader import load_group
-    from .replace_engine import apply_rules
+    from .correction_engine import apply_rules
+    from .correction_targets import get_targets
     from .poetry_formatter import (
         format_poetry_single_column,
         format_poetry_two_columns,
@@ -22,7 +23,8 @@ try:  # اجرا به‌صورت پکیج
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.glass_dropdown import GlassDropdown
     from app.data_loader import load_group
-    from app.replace_engine import apply_rules
+    from app.correction_engine import apply_rules
+    from app.correction_targets import get_targets
     from app.poetry_formatter import (
         format_poetry_single_column,
         format_poetry_two_columns,
@@ -32,7 +34,6 @@ except ImportError:  # اجرا به‌صورت اسکریپت مستقل
         convert_document_to_english,
     )
     from app.revision_engine import review_rules
-
 
 # ------------------------------------------------------------
 # ساختار منوهای شیشه‌ای ویراستاری
@@ -337,129 +338,61 @@ class EditingActions:
 
         wait()
 
-    def _apply_rule_group(
-        self,
-        ruleset,
-        title,
-        include_footnotes,
-        include_headers_footers,
-    ):
-        """اجرای قواعد CSV روی انتخاب کاربر یا کل سند."""
+
+    def _apply_rule_group(self, ruleset, title, *_):
+        """اجرای قواعد روی انتخاب کاربر یا کل سند."""
+
+        def progress(done, total):
+            if done % 3 == 0 or done == total:
+                self.update_status(f"{title}… {done} از {total}")
+                self.update_idletasks()
+
+        def confirm():
+            return messagebox.askyesno(
+                "اعمال تغییرات",
+                "متنی انتخاب نشده است. روی کل سند اعمال شود؟",
+                parent=self,
+            )
 
         try:
-            doc, target_range = self._get_editing_range()
+            doc = self.engine.ensure_ready()
+            word = self.engine.word
+            settings = getattr(self, "editing_settings", {})
 
-            # کاربر «خیر» را انتخاب کرده است.
-            if doc is None:
-                self._restore_connected_status()
+            targets = get_targets(word, doc, settings, confirm)
+            if targets is None:
                 return
 
-            # محدوده‌های اضافی
-            extra_ranges = []
+            show = settings.get("show_revisions", True)
+            undo = word.UndoRecord
+            undo.StartCustomRecord(title)
+            try:
+                if show:
+                    changed, skipped = review_rules(
+                        targets, ruleset.rules, self, progress
+                    )
+                else:
+                    word.ScreenUpdating = False
+                    changed, skipped = apply_rules(
+                        targets, ruleset.rules, progress
+                    )
+            finally:
+                word.ScreenUpdating = True
+                undo.EndCustomRecord()
 
-            # ----------------------------------------------------
-            # پانویس‌ها
-            # ----------------------------------------------------
-
-            if include_footnotes:
-                try:
-                    for index in range(1, doc.Footnotes.Count + 1):
-                        footnote = doc.Footnotes(index)
-
-                        extra_ranges.append(footnote.Range.Duplicate)
-
-                except Exception:
-                    pass
-
-            # ----------------------------------------------------
-            # سرصفحه و پاصفحه
-            # ----------------------------------------------------
-
-            if include_headers_footers:
-                try:
-                    for section_index in range(
-                        1,
-                        doc.Sections.Count + 1,
-                    ):
-                        section = doc.Sections(section_index)
-
-                        # 1 = اول
-                        # 2 = زوج
-                        # 3 = فرد
-                        for story_type in (1, 2, 3):
-                            try:
-                                header = section.Headers(story_type)
-
-                                if header.Exists:
-                                    extra_ranges.append(header.Range.Duplicate)
-
-                            except Exception:
-                                pass
-
-                            try:
-                                footer = section.Footers(story_type)
-
-                                if footer.Exists:
-                                    extra_ranges.append(footer.Range.Duplicate)
-
-                            except Exception:
-                                pass
-
-                except Exception:
-                    pass
-
-            def progress(done, total):
-                if done % 3 == 0 or done == total:
-                    self.update_status(f"{title}… {done} از {total}")
-                    self.update_idletasks()
-
-            # بررسی فعال بودن نمایش پیشنهادهای ویراستاری
-            show_revisions = getattr(
-                self,
-                "editing_settings",
-                {},
-            ).get("show_revisions", True)
-
-            if show_revisions:
-                report = review_rules(
-                    self.engine,
-                    ruleset.rules,
-                    parent=self,
-                    undo_name=title,
-                    progress=progress,
-                    target_range=target_range,
-                    target_ranges=extra_ranges,
-                )
-
-            else:
-                report = apply_rules(
-                    self.engine,
-                    ruleset.rules,
-                    undo_name=title,
-                    progress=progress,
-                    target_range=target_range,
-                    target_ranges=extra_ranges,
-                )
-
-            self._restore_connected_status()
-
-            messagebox.showinfo(
-                title,
-                report.message(title),
-                parent=self,
-            )
-
+            doc.Save()
+            message = f"تعداد اصلاحات: {changed}"
+            if skipped:
+                message += f"\nموارد ردشده (قفل): {skipped}"
+            messagebox.showinfo(title, message, parent=self)   
+            
         except Exception as e:
-            self._restore_connected_status()
-
-            messagebox.showerror(
-                "خطا",
-                str(e),
-                parent=self,
-            )
+            messagebox.showerror("خطا", str(e), parent=self)
 
         finally:
             self._rules_running = False
+            self._restore_connected_status()
+
 
     # ------------------------------------------------------------
     # مدیریت وضعیت اتصال

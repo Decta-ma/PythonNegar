@@ -155,6 +155,7 @@ class WordDocumentBuilder:
 
         self.document = self.word.Documents.Add()
         self.engine.doc = self.document
+        self.engine._opened_by_app = self.document
 
         self.configure_page()
 
