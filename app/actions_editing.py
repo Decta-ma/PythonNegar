@@ -7,7 +7,7 @@ import customtkinter as ctk
 
 try:  # اجرا به‌صورت پکیج
     from .glass_dropdown import GlassDropdown
-    from .data_loader import load_group
+    from .data_loader import load_group, Rule
     from .correction_engine import apply_rules
     from .correction_targets import get_targets
     from .poetry_formatter import (
@@ -22,7 +22,7 @@ try:  # اجرا به‌صورت پکیج
 
 except ImportError:  # اجرا به‌صورت اسکریپت مستقل
     from app.glass_dropdown import GlassDropdown
-    from app.data_loader import load_group
+    from app.data_loader import load_group, Rule
     from app.correction_engine import apply_rules
     from app.correction_targets import get_targets
     from app.poetry_formatter import (
@@ -363,18 +363,26 @@ class EditingActions:
             if targets is None:
                 return
 
+            rules = list(ruleset.rules)
+            if any(r.source.startswith("Signs") for r in rules):
+                sep = word.International(17)  # جداکنندهٔ فهرست در ویندوز
+                rules.append(Rule(
+                    f"[ ]{{2{sep}}}", " ", True, False, False,
+                    False, False, False, False, "spaces", 0,
+                ))
+
             show = settings.get("show_revisions", True)
             undo = word.UndoRecord
             undo.StartCustomRecord(title)
             try:
                 if show:
                     changed, skipped = review_rules(
-                        targets, ruleset.rules, self, progress
+                        targets, rules, self, progress
                     )
                 else:
                     word.ScreenUpdating = False
                     changed, skipped = apply_rules(
-                        targets, ruleset.rules, progress
+                        targets, rules, progress
                     )
             finally:
                 word.ScreenUpdating = True
@@ -385,7 +393,7 @@ class EditingActions:
             if skipped:
                 message += f"\nموارد ردشده (قفل): {skipped}"
             messagebox.showinfo(title, message, parent=self)   
-            
+
         except Exception as e:
             messagebox.showerror("خطا", str(e), parent=self)
 

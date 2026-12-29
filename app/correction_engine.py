@@ -27,6 +27,14 @@ def _is_locked(rng):
     except Exception:
         return False
 
+def _is_placeholder(rng):
+    """آیا این مورد داخل متن راهنمای قالب است؟"""
+    try:
+        cc = rng.ParentContentControl
+        return cc is not None and bool(cc.ShowingPlaceholderText)
+    except Exception:
+        return False
+
 
 def apply_rule(bounds, rule, decide=None):
     """
@@ -47,10 +55,12 @@ def apply_rule(bounds, rule, decide=None):
         if not rng.InRange(bounds) or rng.End <= last_end:
             break
 
-        if _is_locked(rng):
+        if _is_placeholder(rng):
+            pass  # متن راهنما: بی‌صدا رد شود
+        elif _is_locked(rng):
             skipped += 1
         else:
-            answer = decide(rng.Text, rule.replace) if decide else "yes"
+            answer = decide(rng, rule.replace) if decide else "yes"
             if answer == "stop":
                 return changed, skipped, True
 

@@ -13,14 +13,20 @@ def review_rules(targets, rules, parent, progress=None):
     accept_all = False
     number = 0
 
-    def decide(text, replacement):
+    def decide(rng, replacement):
         nonlocal accept_all, number
         if accept_all:
             return "yes"
 
+        try:
+            rng.Select()
+            rng.Application.ActiveWindow.ScrollIntoView(rng, True)
+        except Exception:
+            pass  # بعضی بخش‌ها مثل سرصفحه شاید قابل انتخاب نباشند
+
         number += 1
         choice = dialog.ask(
-            original=text,
+            original=rng.Text,
             replacement=replacement,
             current=number,
             total=0,
