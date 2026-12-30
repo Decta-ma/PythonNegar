@@ -286,7 +286,7 @@ class AuthorBlock(ctk.CTkFrame):
         data["is_responsible"] = bool(self.is_responsible.get())
         return data
 
-        
+
 class ArticlePage(ctk.CTkFrame):
     """صفحهٔ فرم مقاله. با تأیید، on_submit(form) صدا زده می‌شود."""
 
@@ -503,8 +503,10 @@ class ArticlePage(ctk.CTkFrame):
             "آیا می‌خواهید نویسندهٔ مسئول را تغییر دهید؟",
         ):
             current.is_responsible.deselect()
+            block.reset_university_type()
         else:
             block.is_responsible.deselect()
+            block.reset_university_type()
 
             
     def remove_author(self, block):
@@ -599,6 +601,7 @@ class ArticlePage(ctk.CTkFrame):
 
             block.university_type.set("دولتی")
             block.is_responsible.deselect()
+            block.reset_university_type()
 
         # بازگرداندن رنگ عنوان‌ها به حالت عادی
         self.title_fa.configure(
