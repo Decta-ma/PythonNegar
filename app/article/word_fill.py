@@ -2,6 +2,10 @@
 import logging
 from ..shared.content_controls import set_content_control_text
 log = logging.getLogger(__name__)
+from pathlib import Path
+
+ORCID_ICON = Path(__file__).resolve().parent / "assets" / "orcid_icon.png"
+WD_COLLAPSE_END = 0
 
 # ثابت‌های Word
 WD_RESTART_PAGE = 2        # WdNumberingRule.wdRestartPage
@@ -24,6 +28,30 @@ def affiliation_text(affiliation, english):
         return text
     return "Affiliation not specified" if english else "وابستگی علمی مشخص نیست"
 
+
+def insert_orcid_icon(doc, footnote, orcid):
+    log.warning("ORCID=%r | icon=%s | exists=%s", orcid, ORCID_ICON, ORCID_ICON.is_file())
+    if not orcid or not ORCID_ICON.is_file():
+        return 
+    try:
+        anchor = footnote.Reference
+        anchor.Collapse(WD_COLLAPSE_END)
+
+        pic = doc.InlineShapes.AddPicture(str(ORCID_ICON), False, True, anchor)
+        pic.LockAspectRatio = True
+        pic.Width = 12
+        pic.Height = 12
+        pic.Range.Font.Superscript = 0
+
+        doc.Hyperlinks.Add(
+            pic.Range,
+            f"https://orcid.org/{orcid}",
+            "",
+            f"ORCID: {orcid}",
+        )
+
+    except Exception as exc:
+        log.warning("خطا در درج آیکن ORCID: %s", exc)
 
 def apply_footnote_direction(footnote, english):
     """جهت و استایل پاورقی: انگلیسی LTR و چپ‌چین، فارسی RTL."""
@@ -49,6 +77,7 @@ def apply_footnote_direction(footnote, english):
 
 def insert_authors(doc, bookmark_name, authors, english):
     """نام نویسندگان را در بوکمارک می‌نویسد و برای هرکدام پاورقی می‌سازد."""
+
     if not authors or not doc.Bookmarks.Exists(bookmark_name):
         return
 
@@ -58,6 +87,7 @@ def insert_authors(doc, bookmark_name, authors, english):
     doc.Footnotes.NumberingRule = WD_RESTART_PAGE
 
     created = []
+    orcid_items = []
     for i, author in enumerate(authors):
         if i > 0:
             r = doc.Range(pos, pos)
@@ -73,7 +103,12 @@ def insert_authors(doc, bookmark_name, authors, english):
         footnote = doc.Footnotes.Add(doc.Range(pos, pos))
         footnote.Range.Text = note
         created.append(footnote)
+        orcid_items.append((footnote, author.orcid))
         pos = footnote.Reference.End
+
+    for footnote, orcid in orcid_items:
+        log.warning("author orcid: %r", orcid)
+        insert_orcid_icon(doc, footnote, orcid)
 
     for footnote in created:
         apply_footnote_direction(footnote, english)

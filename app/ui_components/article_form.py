@@ -3,13 +3,14 @@
 import math
 import re
 import tkinter as tk
-
+from ..glass_dropdown import GlassDropdown
 import customtkinter as ctk
-
+from .message_dialog import show_error, ask_yes_no
 from .. import theme
 from .keyboard_layout import switch_layout
 
 from ..rtl_cursor import enable_rtl_cursor
+from app.article.validators import extract_orcid_chars, format_orcid
 
 from ..article.validators import (
     validate_authors,
@@ -81,6 +82,21 @@ def _make_entry(parent, lang, placeholder=""):
     return entry
 
 
+_ORCID_NAV_KEYS = {
+    "Left", "Right", "Up", "Down", "Home", "End",
+    "Tab", "Shift_L", "Shift_R", "Control_L", "Control_R",
+}
+
+
+def _on_orcid_key_release(event, entry):
+    if event.keysym in _ORCID_NAV_KEYS:
+        return
+    text = entry.get()
+    formatted = format_orcid(extract_orcid_chars(text))
+    if text != formatted:
+        entry.delete(0, "end")
+        entry.insert(0, formatted)
+
 def _field(parent, label, lang, required=False):
     """ساخت فیلد ورودی با متن راهنما داخل خود فیلد."""
     box = ctk.CTkFrame(parent, fg_color="transparent")
@@ -91,6 +107,49 @@ def _field(parent, label, lang, required=False):
     entry.pack(fill="x")
 
     return box, entry
+
+
+class _UniversitySelect(ctk.CTkButton):
+    """لیست دولتی / آزاد با منوی شیشه‌ای."""
+
+    def __init__(self, master):
+        super().__init__(
+            master,
+            width=120,
+            height=30,
+            corner_radius=8,
+            font=_font(11),
+            fg_color=theme.PRIMARY,
+            hover_color=theme.PRIMARY_HOVER,
+            text_color=theme.WHITE,
+            command=self._open,
+        )
+        self.set("دولتی")
+
+    def get(self):
+        return self._choice
+
+    def set(self, value):
+        self._choice = value
+        self.configure(text=f"▾   {value}")
+
+    def _open(self):
+            menu = GlassDropdown(
+                self.winfo_toplevel(),
+                self,
+                [(name, None) for name in _UNIVERSITY_TYPES],
+                on_select=lambda path: self.set(path[0]),
+                scale=ctk.ScalingTracker.get_widget_scaling(self),
+            )
+            menu.MIN_W = 0    # هم‌عرض دکمه
+            menu.ROW_H = 28   # ارتفاع هر گزینه
+            menu.PAD = 4
+            menu.RADIUS = 10
+            menu.open()
+
+def _set_placeholder(entry, label, required=False):
+    """متن راهنمای فیلد را تنظیم می‌کند؛ ستاره برای فیلد اجباری."""
+    entry.configure(placeholder_text=f"{label} *" if required else label)
 
 
 class AuthorBlock(ctk.CTkFrame):
@@ -105,6 +164,7 @@ class AuthorBlock(ctk.CTkFrame):
             border_color=theme.CARD_BORDER,
         )
         self.entries = {}
+        self.field_boxes = {}
         self.columnconfigure(0, weight=1, uniform="col")
         self.columnconfigure(1, weight=1, uniform="col")
 
@@ -126,26 +186,6 @@ class AuthorBlock(ctk.CTkFrame):
             command=lambda: on_remove(self),
         ).pack(side="left")
 
-        # انتخاب دانشگاه آزاد
-        self.is_azad = ctk.CTkCheckBox(
-            self,
-            text="دانشگاه آزاد",
-            font=_font(11),
-            text_color=TEXT,
-            fg_color=theme.PRIMARY,
-            hover_color=theme.PRIMARY_HOVER,
-            border_color=theme.BORDER,
-            checkbox_width=20,
-            checkbox_height=20,
-        )
-        self.is_azad.grid(
-            row=1,
-            column=1,
-            sticky="e",
-            padx=0,
-            pady=(4, 8),
-        )
-
         for row, (key, label_fa, label_en) in enumerate(_AUTHOR_ROWS, start=2):
             required = key == "name"
             box_en, entry_en = _field(self, label_en, "en", required=required)
@@ -154,6 +194,8 @@ class AuthorBlock(ctk.CTkFrame):
             box_fa.grid(row=row, column=1, sticky="ew", padx=(4, 8), pady=4)
             self.entries[f"{key}_en"] = entry_en
             self.entries[f"{key}_fa"] = entry_fa
+            self.field_boxes[f"{key}_en"] = box_en
+            self.field_boxes[f"{key}_fa"] = box_fa
 
         box_email, entry_email = _field(self, "Email", "en")
         box_email.grid(
@@ -188,6 +230,8 @@ class AuthorBlock(ctk.CTkFrame):
             checkbox_height=20,
         )
         self.is_responsible.pack(side="right")
+
+        # کنترل واحد نوع دانشگاه (تنها منبع حقیقت برای نوع دانشگاه)
         self.university_type = ctk.CTkOptionMenu(
             options,
             values=list(_UNIVERSITY_TYPES.keys()),
@@ -197,9 +241,40 @@ class AuthorBlock(ctk.CTkFrame):
             fg_color=theme.PRIMARY,
             button_color=theme.PRIMARY_HOVER,
             button_hover_color=theme.PRIMARY_HOVER,
+            command=self._on_university_type_change,
         )
         self.university_type.set("دولتی")
         self.university_type.pack(side="right", padx=(0, 12))
+
+        self._apply_university_layout("dolati")
+
+    def _on_university_type_change(self, choice):
+        self._apply_university_layout(_UNIVERSITY_TYPES.get(choice, "dolati"))
+
+    def _apply_university_layout(self, kind):
+        """فیلدها را مطابق نوع دانشگاه (مثل SetAzadUniversityState در C#) تنظیم می‌کند."""
+        is_azad = kind == "azad"
+
+        if is_azad:
+            faculty_fa, faculty_en = "نام واحد", "Branch"
+        else:
+            faculty_fa, faculty_en = "دانشکده", "Faculty"
+
+        _set_placeholder(self.entries["faculty_fa"], faculty_fa, required=True)
+        _set_placeholder(self.entries["faculty_en"], faculty_en, required=True)
+        _set_placeholder(self.entries["university_fa"], "دانشگاه", required=not is_azad)
+        _set_placeholder(self.entries["university_en"], "University", required=not is_azad)
+
+        for lang in ("fa", "en"):
+            box = self.field_boxes[f"university_{lang}"]
+            if is_azad:
+                box.grid_remove()
+            else:
+                box.grid()
+
+    def reset_university_type(self):
+        self.university_type.set("دولتی")
+        self._apply_university_layout("dolati")
 
     def set_number(self, number):
         self.title_label.configure(text=f"نویسنده {number}")
@@ -207,11 +282,11 @@ class AuthorBlock(ctk.CTkFrame):
     def get(self):
         """دیکشنری خام این نویسنده؛ همان ورودی build_author."""
         data = {key: entry.get() for key, entry in self.entries.items()}
-        data["university_type"] = "azad" if self.is_azad.get() else ""
+        data["university_type"] = _UNIVERSITY_TYPES.get(self.university_type.get(), "")
         data["is_responsible"] = bool(self.is_responsible.get())
         return data
 
-
+        
 class ArticlePage(ctk.CTkFrame):
     """صفحهٔ فرم مقاله. با تأیید، on_submit(form) صدا زده می‌شود."""
 
@@ -359,7 +434,11 @@ class ArticlePage(ctk.CTkFrame):
 
     # ------------------------------------------------------------- نویسنده‌ها
     def add_author(self):
-        block = AuthorBlock(self.authors_frame, on_remove=self.remove_author)
+        block = AuthorBlock(
+            self.authors_frame,
+            on_remove=self.remove_author,
+            on_responsible=self.set_responsible,
+        )
         block.pack(fill="x", pady=6, padx=2)
         self.blocks.append(block)
 
@@ -403,9 +482,34 @@ class ArticlePage(ctk.CTkFrame):
 
         self._renumber()
 
+    def set_responsible(self, block):
+        """هر مقاله فقط یک نویسندهٔ مسئول دارد."""
+        if not block.is_responsible.get():
+            return
+
+        current = next(
+            (b for b in self.blocks
+             if b is not block and b.is_responsible.get()),
+            None,
+        )
+        if current is None:
+            return
+
+        number = self.blocks.index(current) + 1
+        if ask_yes_no(
+            self,
+            "نویسندهٔ مسئول",
+            f"نویسندهٔ {number} نویسندهٔ مسئول است.\n"
+            "آیا می‌خواهید نویسندهٔ مسئول را تغییر دهید؟",
+        ):
+            current.is_responsible.deselect()
+        else:
+            block.is_responsible.deselect()
+
+            
     def remove_author(self, block):
         if len(self.blocks) == 1:
-            self.error_label.configure(text="حداقل یک نویسنده لازم است.")
+            show_error(self, "نویسنده", "حداقل یک نویسنده لازم است.")
             return
         self.blocks.remove(block)
         block.destroy()
@@ -493,7 +597,7 @@ class ArticlePage(ctk.CTkFrame):
                     placeholder_text_color=MUTED,
                 )
 
-            block.is_azad.deselect()
+            block.university_type.set("دولتی")
             block.is_responsible.deselect()
 
         # بازگرداندن رنگ عنوان‌ها به حالت عادی
@@ -536,6 +640,8 @@ class ArticlePage(ctk.CTkFrame):
         for block in self.blocks:
             authors.append(build_author(block.get()))
 
+        if not any(a.is_responsible for a in authors):
+            problems.append("یک نویسنده را به‌عنوان نویسندهٔ مسئول انتخاب کنید.")
         # بررسی اعتبار اطلاعات نویسندگان
         for number, (block, author) in enumerate(zip(self.blocks, authors), start=1):
             author_errors = validate_authors(
@@ -559,10 +665,10 @@ class ArticlePage(ctk.CTkFrame):
 
                 email = block.entries["email"].get().strip()
 
-                if email and not re.fullmatch(
-                    r"[^@\s]+@[^@\s]+\.[^@\s]{2,}",
-                    email,
-                ):
+                if (email and not re.fullmatch(
+                    r"[^@\s]+@[^@\s]+\.[^@\s]{2,}", email
+                )) or (author.is_responsible and not email):
+
                     block.entries["email"].configure(
                         border_color=ERROR,
                         placeholder_text_color=ERROR,
@@ -570,7 +676,9 @@ class ArticlePage(ctk.CTkFrame):
 
                 orcid = block.entries["orcid"].get().strip()
 
-                if orcid and not normalize_orcid(orcid):
+                if (orcid and not normalize_orcid(orcid)) or (
+                    author.is_responsible and not orcid
+                ):
                     block.entries["orcid"].configure(
                         border_color=ERROR,
                         placeholder_text_color=ERROR,
@@ -584,6 +692,9 @@ class ArticlePage(ctk.CTkFrame):
                 print(problem)
 
             print("------------------------\n")
+
+            show_error(self, "خطا در اطلاعات", "\n".join(problems))
+
             return
 
         print("\nاعتبارسنجی با موفقیت انجام شد.")
